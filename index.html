@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexus — The Collector's App</title>
 <meta name="theme-color" content="#0f1b16">
@@ -1074,6 +1075,8 @@ body .tpanel .tval{color:#c3d0c9}
   body.hasvis .top .ctl{margin-bottom:6px}
 }
 
+/* ===== Gesperrt bis zur Anmeldung ===== */
+body.nx-lock main{visibility:hidden}
 /* ===== Konto ===== */
 .acctbtn.in{border-color:rgba(130,235,175,.6)}
 #acctbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0;padding:9px 12px;border-radius:12px;font-size:.85rem;line-height:1.35;color:#ffd9a8;background:rgba(255,170,80,.16);border:1px solid rgba(255,170,80,.4)}
@@ -1106,7 +1109,7 @@ body .tpanel .tval{color:#c3d0c9}
 #toastA.on{opacity:1}
 </style>
 </head>
-<body data-cat="alle">
+<body data-cat="alle" class="nx-lock">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="tcl"><path d="M0 0C-13-10-14-34 0-52C14-34 13-10 0 0Z"/></clipPath></defs></svg>
 <div id="bgfx" aria-hidden="true"><i class="bg-messer"></i><i class="bg-pflanzen"></i><i class="bg-filme"></i><i class="bg-schuhe"></i><i class="bg-filament"></i><i class="bg-werkzeug"></i><i class="bg-rezepte"></i><i class="bg-alle"><canvas id="nxbg"></canvas></i><i class="bg-cust"></i></div>
 <div id="float" aria-hidden="true"><span class="fl" style="left:21%;width:34px;height:34px;color:#d9895e;--d:38s;--dl:-20.0s;--sw:-10vw;--r:269deg;--o:0.17;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18L19 5Q20.500 4 20.800 5.600L12 16Z"/><path d="M4 20L8 16L10 18L6 22Z"/></svg></span><span class="fl" style="left:13%;width:22px;height:22px;color:#6cc17a;--d:39s;--dl:-173.6s;--sw:-10vw;--r:-261deg;--o:0.24;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4C20 13 15 19 5 19Z"/><path d="M5 19L13 11" stroke="#0c0f17" stroke-width="1.200" fill="none"/></svg></span><span class="fl" style="left:82%;width:28px;height:28px;color:#a597e6;--d:46s;--dl:-246.4s;--sw:9vw;--r:-176deg;--o:0.17;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="2.200"/><circle cx="12" cy="7" r="1.800"/><circle cx="12" cy="17" r="1.800"/><circle cx="7" cy="12" r="1.800"/><circle cx="17" cy="12" r="1.800"/><circle cx="12" cy="12" r="1.500"/></svg></span><span class="fl" style="left:55%;width:34px;height:34px;color:#6fb4e8;--d:30s;--dl:-113.6s;--sw:11vw;--r:-146deg;--o:0.26;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 17H22V15Q16 14 14 10L11 9Q9 11 6 10L4 8Q2 9 2 13Z"/></svg></span><span class="fl" style="left:14%;width:14px;height:14px;color:#ffffff;--d:43s;--dl:-26.8s;--sw:-26vw;--r:-247deg;--o:0.42;filter:blur(2px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></span><span class="fl" style="left:61%;width:34px;height:34px;color:#d9895e;--d:44s;--dl:-193.6s;--sw:19vw;--r:-323deg;--o:0.19;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18L19 5Q20.500 4 20.800 5.600L12 16Z"/><path d="M4 20L8 16L10 18L6 22Z"/></svg></span><span class="fl" style="left:75%;width:22px;height:22px;color:#6cc17a;--d:35s;--dl:-220.0s;--sw:23vw;--r:193deg;--o:0.27;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4C20 13 15 19 5 19Z"/><path d="M5 19L13 11" stroke="#0c0f17" stroke-width="1.200" fill="none"/></svg></span><span class="fl" style="left:67%;width:22px;height:22px;color:#a597e6;--d:39s;--dl:-66.4s;--sw:-18vw;--r:227deg;--o:0.17;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="2.200"/><circle cx="12" cy="7" r="1.800"/><circle cx="12" cy="17" r="1.800"/><circle cx="7" cy="12" r="1.800"/><circle cx="17" cy="12" r="1.800"/><circle cx="12" cy="12" r="1.500"/></svg></span><span class="fl" style="left:75%;width:52px;height:52px;color:#6fb4e8;--d:51s;--dl:-133.6s;--sw:18vw;--r:268deg;--o:0.3;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 17H22V15Q16 14 14 10L11 9Q9 11 6 10L4 8Q2 9 2 13Z"/></svg></span><span class="fl" style="left:36%;width:10px;height:10px;color:#ffffff;--d:41s;--dl:-26.8s;--sw:9vw;--r:192deg;--o:0.43;filter:blur(1px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></span><span class="fl" style="left:61%;width:22px;height:22px;color:#d9895e;--d:37s;--dl:-66.4s;--sw:11vw;--r:-175deg;--o:0.3;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18L19 5Q20.500 4 20.800 5.600L12 16Z"/><path d="M4 20L8 16L10 18L6 22Z"/></svg></span><span class="fl" style="left:52%;width:28px;height:28px;color:#6cc17a;--d:38s;--dl:-206.4s;--sw:-10vw;--r:222deg;--o:0.26;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4C20 13 15 19 5 19Z"/><path d="M5 19L13 11" stroke="#0c0f17" stroke-width="1.200" fill="none"/></svg></span><span class="fl" style="left:72%;width:42px;height:42px;color:#a597e6;--d:34s;--dl:-173.6s;--sw:19vw;--r:-158deg;--o:0.17;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="2.200"/><circle cx="12" cy="7" r="1.800"/><circle cx="12" cy="17" r="1.800"/><circle cx="7" cy="12" r="1.800"/><circle cx="17" cy="12" r="1.800"/><circle cx="12" cy="12" r="1.500"/></svg></span><span class="fl" style="left:86%;width:28px;height:28px;color:#6fb4e8;--d:33s;--dl:0s;--sw:-23vw;--r:192deg;--o:0.16;filter:blur(2px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 17H22V15Q16 14 14 10L11 9Q9 11 6 10L4 8Q2 9 2 13Z"/></svg></span><span class="fl" style="left:49%;width:18px;height:18px;color:#ffffff;--d:45s;--dl:-240.0s;--sw:-18vw;--r:-236deg;--o:0.47;filter:blur(2px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></span><span class="fl" style="left:53%;width:42px;height:42px;color:#d9895e;--d:38s;--dl:-40.0s;--sw:23vw;--r:-168deg;--o:0.17;filter:blur(0px)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18L19 5Q20.500 4 20.800 5.600L12 16Z"/><path d="M4 20L8 16L10 18L6 22Z"/></svg></span></div>
@@ -4704,7 +4707,8 @@ const S = {
   de: {
     acct: "Konto", acctGuest: "Anmelden",
     loginTitle: "Willkommen bei Nexus",
-    loginSub: "Mit einem Konto ist deine Sammlung gespeichert und auf iPhone, iPad und Computer dieselbe.",
+    loginSub: "Nexus ist privat. Melde dich mit deinem Konto an.",
+    noConn: "Keine Verbindung zum Konto-Dienst. Bitte prüfe das Internet und versuche es noch einmal.", retry: "Erneut versuchen",
     tabIn: "Anmelden", tabUp: "Registrieren", email: "E-Mail", pw: "Passwort", pw2: "Passwort wiederholen",
     pwHint: "Mindestens 8 Zeichen.", btnIn: "Anmelden", btnUp: "Konto erstellen", forgot: "Passwort vergessen?",
     guest: "Erst ohne Konto ausprobieren", close: "Schließen", working: "Einen Moment …",
@@ -4732,7 +4736,8 @@ const S = {
   en: {
     acct: "Account", acctGuest: "Sign in",
     loginTitle: "Welcome to Nexus",
-    loginSub: "With an account your collection is saved and identical on iPhone, iPad and computer.",
+    loginSub: "Nexus is private. Please sign in with your account.",
+    noConn: "No connection to the account service. Please check your internet and try again.", retry: "Try again",
     tabIn: "Sign in", tabUp: "Sign up", email: "Email", pw: "Password", pw2: "Repeat password",
     pwHint: "At least 8 characters.", btnIn: "Sign in", btnUp: "Create account", forgot: "Forgot password?",
     guest: "Try without an account first", close: "Close", working: "One moment …",
@@ -4973,28 +4978,26 @@ function download(name, text) {
 }
 
 /* ---------- Anmelde-Fenster ---------- */
+/* Nur noch Anmelden: neue Konten und das Ausprobieren ohne Konto gibt es nicht mehr (Seite nur für bestehende Konten) */
 function openAuth(tab, required) {
-  let t = tab || "in";
+  const t = "in";
   dAuth.dataset.req = required ? "1" : "";
   function draw(msg, ok) {
     $("vAuth").innerHTML =
       '<h2 class="acct-h">' + esc(tt("loginTitle")) + "</h2><p class=\"acct-p\">" + esc(tt("loginSub")) + "</p>" +
-      '<div class="acct-tabs" role="tablist"><button type="button" role="tab" data-tab="in" class="' + (t === "in" ? "on" : "") + '">' + esc(tt("tabIn")) + '</button><button type="button" role="tab" data-tab="up" class="' + (t === "up" ? "on" : "") + '">' + esc(tt("tabUp")) + "</button></div>" +
       '<form id="fAuth" novalidate><label for="au-mail">' + esc(tt("email")) + '</label><input id="au-mail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required value="' + esc(draw.mail || "") + '">' +
       '<label for="au-pw">' + esc(tt("pw")) + '</label><input id="au-pw" type="password" autocomplete="' + (t === "in" ? "current-password" : "new-password") + '" required>' +
       (t === "up" ? '<p class="acct-hint">' + esc(tt("pwHint")) + '</p><label for="au-pw2">' + esc(tt("pw2")) + '</label><input id="au-pw2" type="password" autocomplete="new-password" required>' : "") +
       '<p class="acct-msg' + (ok ? " ok" : "") + '" id="au-msg" role="alert">' + esc(msg || "") + "</p>" +
       '<div class="acts acct-acts"><button type="submit" class="primary" id="au-go">' + esc(tt(t === "in" ? "btnIn" : "btnUp")) + "</button></div></form>" +
       '<div class="acct-links">' + (t === "in" ? '<button type="button" class="acct-link" data-do="forgot">' + esc(tt("forgot")) + "</button>" : "") +
-      (required ? '<button type="button" class="acct-link" data-do="guest">' + esc(tt("guest")) + "</button>" : '<button type="button" class="acct-link" data-do="close">' + esc(tt("close")) + "</button>") + "</div>";
+      (required ? "" : '<button type="button" class="acct-link" data-do="close">' + esc(tt("close")) + "</button>") + "</div>";
   }
   draw();
   const v = $("vAuth");
   v.onclick = (e) => {
-    const tb = e.target.closest("[data-tab]"); if (tb) { draw.mail = ($("au-mail") || {}).value || ""; t = tb.dataset.tab; draw(); return; }
     const d = e.target.closest("[data-do]"); if (!d) return;
     if (d.dataset.do === "close") dAuth.close();
-    if (d.dataset.do === "guest") { dAuth.dataset.req = ""; dAuth.close(); startGuest(); }
     if (d.dataset.do === "forgot") {
       const mail = ($("au-mail").value || "").trim();
       if (!mail) { $("au-msg").className = "acct-msg"; $("au-msg").textContent = tt("needEmail"); return; }
@@ -5019,6 +5022,15 @@ function openAuth(tab, required) {
   };
   if (!dAuth.open) dAuth.showModal();
 }
+
+function lockInfo() {
+  dAuth.dataset.req = "1";
+  $("vAuth").innerHTML = '<h2 class="acct-h">' + esc(tt("loginTitle")) + '</h2><p class="acct-p">' + esc(tt("noConn")) + '</p><div class="acts acct-acts"><button type="button" class="primary" data-do="retry">' + esc(tt("retry")) + "</button></div>";
+  $("vAuth").onclick = (e) => { if (e.target.closest('[data-do="retry"]')) location.reload(); };
+  $("vAuth").onsubmit = null;
+  if (!dAuth.open) dAuth.showModal();
+}
+const unlock = () => document.body.classList.remove("nx-lock");
 
 /* ---------- Konto-Fenster ---------- */
 function openAcct() {
@@ -5098,14 +5110,14 @@ if ($("lang")) $("lang").addEventListener("change", () => setTimeout(() => { if 
 /* ---------- Start ---------- */
 async function startGuest() {
   try { localStorage.setItem("ss-guest", "1"); } catch (e) {}
-  mode = "guest";
+  mode = "guest"; unlock();
   guestAdapters = await SS.makeLocal();
   cur = localSrc(guestAdapters);
   SS.boot(guestAdapters[0], guestAdapters[1]);
   drawAcctBtn();
 }
 async function startCloud(u) {
-  user = u; mode = "cloud";
+  user = u; mode = "cloud"; unlock();
   cur = cloudAdapters(u.uid);
   if (SS.setUid) SS.setUid(u.uid);
   SS.boot(cur.db, cur.assets);
@@ -5201,7 +5213,7 @@ async function main() {
     auth = a.getAuth(fa);
     try { fdb = f.initializeFirestore(fa, { localCache: f.persistentLocalCache({ tabManager: f.persistentMultipleTabManager() }) }); }
     catch (e) { fdb = f.getFirestore(fa); }
-  } catch (e) { await startGuest(); return; }
+  } catch (e) { whenSplashGone(lockInfo); return; }
   let tracked = false;
   FB.authMod.onAuthStateChanged(auth, (u) => { if (!tracked) { tracked = true; visTrack(u); } visOwner(u); });
   let first = true;
@@ -5209,10 +5221,7 @@ async function main() {
     FB.authMod.onAuthStateChanged(auth, (u) => {
       if (!first) return; first = false;
       if (u) startCloud(u);
-      else {
-        let g = false; try { g = localStorage.getItem("ss-guest") === "1"; } catch (e) {}
-        if (g) startGuest(); else whenSplashGone(() => openAuth("in", true));
-      }
+      else whenSplashGone(() => openAuth("in", true));
     });
   }
 }
