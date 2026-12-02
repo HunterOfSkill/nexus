@@ -1455,6 +1455,7 @@ body .tpanel .tval{color:#c3d0c9}
     var l=[["new",t("s_new")],["old",t("s_old")],["az",t("s_az")],["za",t("s_za")],["pa",t("s_pa")],["pd",t("s_pd")]];
     if(c==="filme")l.push(["series",t("s_series")]);
     if(c==="pflanzen")l.push(["water",lang==="de"?"💧 Gießen fällig zuerst":"💧 Watering due first"]);
+    if(c==="pflanzen"&&snAny())l.push(["sensor",lang==="de"?"🌱 Sensoren zuerst":"🌱 Sensors first"]);
     var sx=(SORTX[c]||[]).slice();(F[c]||[]).forEach(function(f){if(f[4]==="number"&&f[0]!=="preis"&&sx.indexOf(f[0])===-1)sx.push(f[0]);});
     sx.forEach(function(k){var f=fieldOf(c,k);l.push(["n:"+k+":asc",fl(f)+" ↑"]);l.push(["n:"+k+":desc",fl(f)+" ↓"]);});
     return l;
@@ -1502,6 +1503,7 @@ body .tpanel .tval{color:#c3d0c9}
       var p=numv(a,"teil"),q=numv(b,"teil");if(p!==q){if(p===null)return 1;if(q===null)return -1;return p-q;}
       var j=numv(a,"jahr"),k=numv(b,"jahr");if(j!==k&&j!==null&&k!==null)return j-k;return nm(a,b);};
     if(sort==="water")return function(a,b){var x=wInfo(a),y=wInfo(b),p=x?(x.last?x.rem:-1e15):1e16,q=y?(y.last?y.rem:-1e15):1e16;return p-q||nm(a,b);};
+    if(sort==="sensor")return function(a,b){return snRank(a)-snRank(b)||nm(a,b);};
     if(sort==="old")return function(a,b){return a.ts-b.ts;};
     if(sort==="az")return nm;
     if(sort==="za")return function(a,b){return nm(b,a);};
@@ -4233,6 +4235,10 @@ body .tpanel .tval{color:#c3d0c9}
   function snKeys(){if(!SNF)return [];var s=SNF.s||{};return Object.keys(s).sort(function(a,b){return String((s[a]||{}).n||a).localeCompare(String((s[b]||{}).n||b),"de",{numeric:true});});}
   function snOf(it){if(!SNF||!it||it.cat!=="pflanzen"||!it.data.sensor)return null;var s=(SNF.s||{})[it.data.sensor];return s&&s.m!=null&&!isNaN(+s.m)?s:null;}
   function snMinDef(w){return w==="viel"?35:w==="wenig"?20:25;}
+  /* Sortierung „Sensoren zuerst“: Pflanzen mit Sensor oben, die trockenste (gemessen an ihrem Gießwert) ganz vorn,
+     danach Sensoren ohne aktuelle Werte, dann alle anderen nach Name */
+  function snAny(){return snOn()||items.some(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});}
+  function snRank(it){if(it.cat!=="pflanzen"||!it.data.sensor)return 1e6;var s=snOf(it);if(!s)return 1e5;return Math.round(+s.m)-snMin(it)+(snAge(s)>SN_OLD?1e4:0);}
   function snMin(it){var v=parseInt(it.data.sensorMin,10);return v>=0&&v<=100?v:snMinDef(it.data.wasser);}
   function snLvl(it,m){var mn=snMin(it);return m<mn?"dry":m<mn+15?"mid":"ok";}
   function snAge(s){var at=+s.at||0;return at?Math.max(0,Date.now()-at):Infinity;}
