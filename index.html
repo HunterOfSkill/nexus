@@ -1075,6 +1075,17 @@ body .tpanel .tval{color:#c3d0c9}
   body.hasvis .top .ctl{margin-bottom:6px}
 }
 
+/* ===== Passwort mit Auge ===== */
+.pwbox{position:relative;display:block}
+.acctd .pwbox input{width:100%;box-sizing:border-box;padding-right:50px}
+.pweye{position:absolute;top:0;right:0;bottom:0;width:48px;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;border-radius:0 12px 12px 0;background:transparent;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pweye[hidden]{display:none}
+.pweye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pweye:hover,.pweye[aria-pressed=true]{color:var(--ink)}
+.pweye:focus-visible{outline:2px solid var(--accent);outline-offset:-6px;border-radius:10px}
+.pweye:not([hidden]){animation:pwin .18s ease-out}
+@keyframes pwin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pweye:not([hidden]){animation:none}}
 /* ===== Gesperrt bis zur Anmeldung ===== */
 body.nx-lock main{visibility:hidden}
 /* ===== Konto ===== */
@@ -4718,7 +4729,7 @@ const S = {
     loginTitle: "Willkommen bei Nexus",
     loginSub: "Nexus ist privat. Melde dich mit deinem Konto an.",
     noConn: "Keine Verbindung zum Konto-Dienst. Bitte prüfe das Internet und versuche es noch einmal.", retry: "Erneut versuchen",
-    tabIn: "Anmelden", tabUp: "Registrieren", email: "E-Mail", pw: "Passwort", pw2: "Passwort wiederholen",
+    tabIn: "Anmelden", tabUp: "Registrieren", email: "E-Mail", pw: "Passwort", pw2: "Passwort wiederholen", pwShow: "Passwort anzeigen", pwHide: "Passwort verbergen",
     pwHint: "Mindestens 8 Zeichen.", btnIn: "Anmelden", btnUp: "Konto erstellen", forgot: "Passwort vergessen?",
     guest: "Erst ohne Konto ausprobieren", close: "Schließen", working: "Einen Moment …",
     resetSent: "Wir haben dir eine E-Mail zum Zurücksetzen geschickt. Schau auch im Spam-Ordner nach.",
@@ -4747,7 +4758,7 @@ const S = {
     loginTitle: "Welcome to Nexus",
     loginSub: "Nexus is private. Please sign in with your account.",
     noConn: "No connection to the account service. Please check your internet and try again.", retry: "Try again",
-    tabIn: "Sign in", tabUp: "Sign up", email: "Email", pw: "Password", pw2: "Repeat password",
+    tabIn: "Sign in", tabUp: "Sign up", email: "Email", pw: "Password", pw2: "Repeat password", pwShow: "Show password", pwHide: "Hide password",
     pwHint: "At least 8 characters.", btnIn: "Sign in", btnUp: "Create account", forgot: "Forgot password?",
     guest: "Try without an account first", close: "Close", working: "One moment …",
     resetSent: "We sent you an email to reset your password. Check your spam folder too.",
@@ -4789,6 +4800,34 @@ const dAuth = $("dAuth"), dAcct = $("dAcct"), dMig = $("dMig");
 [dAuth, dAcct, dMig].forEach((d) => d.addEventListener("click", (e) => { if (e.target === d && !d.dataset.req) d.close(); }));
 dAuth.addEventListener("cancel", (e) => { if (dAuth.dataset.req) e.preventDefault(); });
 dMig.addEventListener("cancel", (e) => { if (dMig.dataset.busy) e.preventDefault(); });
+
+/* ---------- Passwortfelder: Auge zum Anzeigen (erscheint, sobald etwas eingetippt ist) ---------- */
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+function pwEyes(root) {
+  root.querySelectorAll('input[type="password"]:not([data-eye])').forEach((inp) => {
+    inp.dataset.eye = "1";
+    const box = document.createElement("span"); box.className = "pwbox";
+    inp.parentNode.insertBefore(box, inp); box.appendChild(inp);
+    const b = document.createElement("button"); b.type = "button"; b.className = "pweye";
+    const set = (show) => {
+      inp.type = show ? "text" : "password"; b.innerHTML = show ? EYE : EYE_OFF;   /* Auge offen = Passwort sichtbar, durchgestrichen = verdeckt */
+      b.setAttribute("aria-pressed", show ? "true" : "false"); b.setAttribute("aria-label", tt(show ? "pwHide" : "pwShow")); b.title = tt(show ? "pwHide" : "pwShow");
+    };
+    const upd = () => { b.hidden = !inp.value; if (!inp.value && inp.type !== "password") set(false); };
+    set(false); upd(); box.appendChild(b);
+    ["input", "change", "focus"].forEach((ev) => inp.addEventListener(ev, upd));
+    b.addEventListener("pointerdown", (e) => e.preventDefault());   /* Fokus und Tastatur bleiben im Feld */
+    b.addEventListener("click", () => {
+      const a = inp.selectionStart, z = inp.selectionEnd;
+      set(inp.type === "password"); inp.focus();
+      /* Der Wechsel des Feldtyps setzt den Cursor an den Anfang – danach wieder dorthin, wo er war */
+      const back = () => { try { if (a != null) inp.setSelectionRange(a, z); } catch (e) {} };
+      back(); requestAnimationFrame(back); setTimeout(back, 30);
+    });
+  });
+}
+["vAuth", "vAcct"].forEach((id) => { const el = $(id); pwEyes(el); new MutationObserver(() => pwEyes(el)).observe(el, { childList: true, subtree: true }); });
 
 /* ---------- Zustand ---------- */
 let FB = null;          // geladene Firebase-Module
