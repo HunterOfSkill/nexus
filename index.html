@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive">
+<script>try{if(sessionStorage.getItem("nx-quick"))document.documentElement.classList.add("nx-quick")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexus — The Collector's App</title>
 <meta name="theme-color" content="#0f1b16">
@@ -1152,6 +1153,7 @@ body .tpanel .tval{color:#c3d0c9}
 @media (prefers-reduced-motion:reduce){.pweye:not([hidden]){animation:none}}
 /* ===== Gesperrt bis zur Anmeldung ===== */
 body.nx-lock main{visibility:hidden}
+html.nx-quick #splash{display:none!important}
 /* ===== Konto ===== */
 .acctbtn.in{border-color:rgba(130,235,175,.6)}
 #acctbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0;padding:9px 12px;border-radius:12px;font-size:.85rem;line-height:1.35;color:#ffd9a8;background:rgba(255,170,80,.16);border:1px solid rgba(255,170,80,.4)}
@@ -4945,10 +4947,24 @@ function authMsg(e) {
   if (/admin-restricted-operation/.test(c)) return tt("e_signupOff");
   return tt("e_other");
 }
+/* Startbildschirm: Er bleibt im Dokument (für die Vorschau in den Einstellungen) –
+   „weg“ heißt, er hat die Klasse „out“ (weggetippt oder abgelaufen). */
+function splashGone() { const s = $("splash"); return !s || s.hidden || s.classList.contains("out") || s.classList.contains("gone"); }
 function whenSplashGone(cb) {
-  let n = 0;
-  (function w() { if (!$("splash") || n++ > 60) cb(); else setTimeout(w, 100); })();
+  const t0 = Date.now();
+  (function w() { if (splashGone() || Date.now() - t0 > 6000) cb(); else setTimeout(w, 60); })();
 }
+/* Nach dem Abmelden (auch nach „Konto löschen“ oder „Erneut versuchen“) geht es ohne Startbildschirm
+   direkt zur Anmeldung. Der Merker gilt nur für das eine Neuladen. */
+const QUICK = "nx-quick";
+function reloadQuick() { try { sessionStorage.setItem(QUICK, "1"); } catch (e) {} location.reload(); }
+(function skipSplash() {
+  let q = false;
+  try { q = !!sessionStorage.getItem(QUICK); sessionStorage.removeItem(QUICK); } catch (e) {}
+  const sp = $("splash");
+  if (q && sp) { sp.classList.add("out", "gone"); sp.click(); }   /* wie Wegtippen: hält auch die Animation an */
+  document.documentElement.classList.remove(QUICK);
+})();
 function blobFromData(url) { return fetch(url).then((r) => r.blob()); }
 function dataFromBlob(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
 /* Bilder werden vor dem Hochladen verkleinert:
@@ -5172,7 +5188,7 @@ function openAuth(tab, required) {
 function lockInfo() {
   dAuth.dataset.req = "1";
   $("vAuth").innerHTML = '<h2 class="acct-h">' + esc(tt("loginTitle")) + '</h2><p class="acct-p">' + esc(tt("noConn")) + '</p><div class="acts acct-acts"><button type="button" class="primary" data-do="retry">' + esc(tt("retry")) + "</button></div>";
-  $("vAuth").onclick = (e) => { if (e.target.closest('[data-do="retry"]')) location.reload(); };
+  $("vAuth").onclick = (e) => { if (e.target.closest('[data-do="retry"]')) reloadQuick(); };
   $("vAuth").onsubmit = null;
   if (!dAuth.open) dAuth.showModal();
 }
@@ -5202,7 +5218,7 @@ function openAcct() {
       try { const d = await exportData(cur); download("nexus-sicherung-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(d)); say(tt("expDone")); } catch (er) { say(tt("e_other"), 1); }
     }
     if (a === "import") $("ac-file").click();
-    if (a === "out") { await FB.authMod.signOut(auth); try { localStorage.removeItem("ss-guest"); } catch (er) {} location.reload(); }
+    if (a === "out") { await FB.authMod.signOut(auth); try { localStorage.removeItem("ss-guest"); } catch (er) {} reloadQuick(); }
     if (a === "del") { $("acct-del").hidden = false; b.hidden = true; $("ad-word").focus(); }
     if (a === "delno") { $("acct-del").hidden = true; $("ad-word").value = ""; $("ad-pw").value = ""; $("ad-go").disabled = true; const db = v.querySelector('[data-a="del"]'); if (db) db.hidden = false; const dz = v.querySelector(".acct-dz"); if (dz) dz.open = false; }
     if (a === "delgo") {
@@ -5216,7 +5232,7 @@ function openAcct() {
         await cur.wipe();
         await FB.authMod.deleteUser(auth.currentUser);
         try { Object.keys(localStorage).filter((k) => /^ss-/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (er) {}
-        location.reload();
+        reloadQuick();
       } catch (er) { b.disabled = false; m.textContent = authMsg(er); }
     }
   };
