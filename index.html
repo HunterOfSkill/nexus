@@ -4728,6 +4728,7 @@ const S = {
     acct: "Konto", acctGuest: "Anmelden",
     loginTitle: "Willkommen bei Nexus",
     loginSub: "Nexus ist privat. Melde dich mit deinem Konto an.",
+    regSub: "Neu hier? Bis {t} Uhr kannst du dir unter „Registrieren“ ein Konto erstellen.", regClosed: "Die Registrierung ist inzwischen geschlossen. Melde dich mit einem bestehenden Konto an.", e_signupOff: "Neue Konten sind im Konto-Dienst gerade gesperrt.",
     noConn: "Keine Verbindung zum Konto-Dienst. Bitte prüfe das Internet und versuche es noch einmal.", retry: "Erneut versuchen",
     tabIn: "Anmelden", tabUp: "Registrieren", email: "E-Mail", pw: "Passwort", pw2: "Passwort wiederholen", pwShow: "Passwort anzeigen", pwHide: "Passwort verbergen",
     pwHint: "Mindestens 8 Zeichen.", btnIn: "Anmelden", btnUp: "Konto erstellen", forgot: "Passwort vergessen?",
@@ -4757,6 +4758,7 @@ const S = {
     acct: "Account", acctGuest: "Sign in",
     loginTitle: "Welcome to Nexus",
     loginSub: "Nexus is private. Please sign in with your account.",
+    regSub: "New here? Until {t} you can create an account under “Sign up”.", regClosed: "Sign-up has closed. Please sign in with an existing account.", e_signupOff: "New accounts are currently blocked by the account service.",
     noConn: "No connection to the account service. Please check your internet and try again.", retry: "Try again",
     tabIn: "Sign in", tabUp: "Sign up", email: "Email", pw: "Password", pw2: "Repeat password", pwShow: "Show password", pwHide: "Hide password",
     pwHint: "At least 8 characters.", btnIn: "Sign in", btnUp: "Create account", forgot: "Forgot password?",
@@ -4860,6 +4862,7 @@ function authMsg(e) {
   if (/network/.test(c)) return tt("e_net");
   if (/unauthorized-domain/.test(c)) return tt("e_domain");
   if (/operation-not-allowed|configuration-not-found/.test(c)) return tt("e_off");
+  if (/admin-restricted-operation/.test(c)) return tt("e_signupOff");
   return tt("e_other");
 }
 function whenSplashGone(cb) {
@@ -5026,13 +5029,19 @@ function download(name, text) {
 }
 
 /* ---------- Anmelde-Fenster ---------- */
-/* Nur noch Anmelden: neue Konten und das Ausprobieren ohne Konto gibt es nicht mehr (Seite nur für bestehende Konten) */
+/* Nexus ist nur für bestehende Konten. Registrieren geht nur in einem Zeitfenster, danach schließt es sich von selbst.
+   (Ausprobieren ohne Konto gibt es nicht mehr.) */
+const REG_UNTIL = Date.parse("2026-12-06T15:20:00Z");   /* 06.12.2026, 16:20 Uhr deutscher Zeit */
+const regOpen = () => Date.now() < REG_UNTIL;
+const regTime = () => new Date(REG_UNTIL).toLocaleTimeString(L() === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" });
 function openAuth(tab, required) {
-  const t = "in";
+  let t = tab === "up" && regOpen() ? "up" : "in";
   dAuth.dataset.req = required ? "1" : "";
   function draw(msg, ok) {
+    const reg = regOpen(); if (!reg) t = "in";
     $("vAuth").innerHTML =
-      '<h2 class="acct-h">' + esc(tt("loginTitle")) + "</h2><p class=\"acct-p\">" + esc(tt("loginSub")) + "</p>" +
+      '<h2 class="acct-h">' + esc(tt("loginTitle")) + "</h2><p class=\"acct-p\">" + esc(reg ? tt("regSub", { t: regTime() }) : tt("loginSub")) + "</p>" +
+      (reg ? '<div class="acct-tabs" role="tablist"><button type="button" role="tab" data-tab="in" aria-selected="' + (t === "in") + '" class="' + (t === "in" ? "on" : "") + '">' + esc(tt("tabIn")) + '</button><button type="button" role="tab" data-tab="up" aria-selected="' + (t === "up") + '" class="' + (t === "up" ? "on" : "") + '">' + esc(tt("tabUp")) + "</button></div>" : "") +
       '<form id="fAuth" novalidate><label for="au-mail">' + esc(tt("email")) + '</label><input id="au-mail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required value="' + esc(draw.mail || "") + '">' +
       '<label for="au-pw">' + esc(tt("pw")) + '</label><input id="au-pw" type="password" autocomplete="' + (t === "in" ? "current-password" : "new-password") + '" required>' +
       (t === "up" ? '<p class="acct-hint">' + esc(tt("pwHint")) + '</p><label for="au-pw2">' + esc(tt("pw2")) + '</label><input id="au-pw2" type="password" autocomplete="new-password" required>' : "") +
@@ -5042,8 +5051,16 @@ function openAuth(tab, required) {
       (required ? "" : '<button type="button" class="acct-link" data-do="close">' + esc(tt("close")) + "</button>") + "</div>";
   }
   draw();
+  /* Läuft das Zeitfenster ab, während das Fenster offen ist: zurück auf „Anmelden“ */
+  clearTimeout(openAuth.tm);
+  if (regOpen()) openAuth.tm = setTimeout(() => {
+    if (!dAuth.open || !$("au-mail")) return;
+    const was = t; draw.mail = $("au-mail").value || ""; t = "in"; draw(was === "up" ? tt("regClosed") : "");
+  }, Math.min(REG_UNTIL - Date.now() + 1000, 2e9));
   const v = $("vAuth");
   v.onclick = (e) => {
+    const tb = e.target.closest("[data-tab]");
+    if (tb) { draw.mail = ($("au-mail") || {}).value || ""; t = tb.dataset.tab === "up" && regOpen() ? "up" : "in"; draw(); return; }
     const d = e.target.closest("[data-do]"); if (!d) return;
     if (d.dataset.do === "close") dAuth.close();
     if (d.dataset.do === "forgot") {
@@ -5057,6 +5074,7 @@ function openAuth(tab, required) {
     e.preventDefault();
     const mail = $("au-mail").value.trim(), pw = $("au-pw").value;
     const msg = (m) => { $("au-msg").className = "acct-msg"; $("au-msg").textContent = m; };
+    if (t === "up" && !regOpen()) { draw.mail = mail; t = "in"; draw(tt("regClosed")); return; }
     if (!mail || !/^\S+@\S+\.\S+$/.test(mail)) return msg(tt("e_invalid"));
     if (t === "up") { if (pw.length < 8) return msg(tt("e_weak")); if (pw !== $("au-pw2").value) return msg(tt("e_mismatch")); }
     else if (!pw) return msg(tt("e_cred"));
