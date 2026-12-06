@@ -1110,6 +1110,27 @@ body .tpanel .tval{color:#c3d0c9}
   .nxvis{top:62px}
   body.hasvis .top .ctl{margin-bottom:6px}
 }
+/* Kleine Bildschirme und große Schrift (z. B. Android mit vergrößerter Systemschrift):
+   Knopfzeilen in Fenstern brechen um, statt seitlich überzustehen */
+.acts{flex-wrap:wrap}
+.acts>button{min-width:0;max-width:100%}
+@media (max-width:480px){
+  .acts>button{flex:1 1 auto}
+  #fAdd .acts button,#dView .acts button{padding-left:14px;padding-right:14px}
+  #fCat .acts .delb{order:3;flex-basis:100%}
+}
+/* Fenster-Kopf: langer Titel bricht um, das × bleibt im Fenster; Stückzahl-Zeile darf umbrechen */
+.mh{gap:8px}
+.mh h2{min-width:0;overflow-wrap:anywhere}
+.mh .xb{flex:none}
+.vqty{flex-wrap:wrap;gap:8px}
+/* Teilen-Fenster: App-Symbole und Untertitel passen sich der Breite an */
+.shgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shapp{min-width:0;overflow-wrap:anywhere}
+.shprev span{display:block;overflow-wrap:anywhere}
+@media (max-width:340px){.shgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Tablet und PC: der rote Löschen-Knopf steht in der Zeile neben der Eintragszahl (oben im Kopf sitzen dort die Regler) */
+@media (min-width:640px){.bar .tdel{position:static;flex:none}}
 @media (max-width:520px){
   /* Handy: „Transparenz“ als kleine Zeile über dem Regler – in der Breite ist neben dem Admin-Kästchen kein Platz */
   .tpanel{display:grid;grid-template-columns:auto auto;grid-template-areas:"l l" "r v";align-items:center;column-gap:7px;row-gap:0;padding:5px 12px 3px;border-radius:16px}
@@ -5315,12 +5336,37 @@ async function visShow() {
     const de = L() === "de", n = all.data().count, t = today.data().count, v = tot.exists() ? tot.data().n || 0 : 0, fmt = (x) => x.toLocaleString(de ? "de-DE" : "en-GB");
     el.innerHTML = '<em>★ Admin</em><div><b>👁 ' + fmt(n) + '</b> <span>' + (de ? "Besucher" : "visitors") + '</span></div><div><b>' + fmt(t) + '</b> <span>' + (de ? "heute" : "today") + '</span> · <b>' + fmt(v) + '</b> <span>' + (de ? "Aufrufe" : "views") + "</span></div>";
     el.title = de ? "Nur für dich sichtbar" : "Only visible to you";
-    el.hidden = false; document.body.classList.add("hasvis");
+    el.hidden = false; document.body.classList.add("hasvis"); requestAnimationFrame(visFit);
     if (!localStorage.getItem("nx-admin")) { localStorage.setItem("nx-admin", "1"); await visForgetMe(user0); visShow(); }
   } catch (e) { el.hidden = true; document.body.classList.remove("hasvis"); }
 }
 let visTimer = null;
 let user0 = null;
+/* Admin-Kästchen: nie über den Knöpfen oben. Wird es eng (kleines Handy, große Systemschrift), rutscht es unter die
+   Knöpfe und schiebt den Schriftzug nur so weit nach unten wie nötig. Läuft bei jeder Größenänderung neu. */
+function visFit() {
+  const v = $("nxVis"), ctl = document.querySelector(".top .ctl"), ttl = document.querySelector(".top .ttl");
+  if (!v || !ctl) return;
+  v.style.top = ""; if (ttl) ttl.style.marginTop = "";
+  if (v.hidden) return;
+  const hit = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+  const parts = [...ctl.querySelectorAll("#bAcct,#bSet,#lang,.tpanel,.tbtn")].map((k) => k.getBoundingClientRect()).filter((r) => r.width);
+  let vb = v.getBoundingClientRect();
+  if (parts.some((r) => hit(r, vb))) {
+    const low = Math.max(...parts.filter((r) => r.left < vb.right).map((r) => r.bottom));
+    const ob = (v.offsetParent || document.body).getBoundingClientRect();
+    v.style.top = Math.round(low - ob.top + 8) + "px";
+    vb = v.getBoundingClientRect();
+  }
+  if (ttl) { const tb = ttl.getBoundingClientRect(); if (hit(vb, tb)) ttl.style.marginTop = Math.ceil(vb.bottom - tb.top + 6) + "px"; }
+}
+(() => {
+  let tm = 0; const later = () => { clearTimeout(tm); tm = setTimeout(visFit, 60); };
+  addEventListener("resize", later); addEventListener("orientationchange", later);
+  const ctl = document.querySelector(".top .ctl"); if (ctl && window.ResizeObserver) new ResizeObserver(later).observe(ctl);
+  const v = $("nxVis"); if (v) new MutationObserver(later).observe(v, { attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true, characterData: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+})();
 function visOwner(u) {
   user0 = u;
   const el = $("nxVis"); if (!el) return;
