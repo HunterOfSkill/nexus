@@ -1080,6 +1080,13 @@ body .tpanel .tval{color:#c3d0c9}
   .nxvis{top:62px}
   body.hasvis .top .ctl{margin-bottom:6px}
 }
+@media (max-width:520px){
+  /* Handy: „Transparenz“ als kleine Zeile über dem Regler – in der Breite ist neben dem Admin-Kästchen kein Platz */
+  .tpanel{display:grid;grid-template-columns:auto auto;grid-template-areas:"l l" "r v";align-items:center;column-gap:7px;row-gap:0;padding:5px 12px 3px;border-radius:16px}
+  .tpanel label{display:block;grid-area:l;font-size:.7rem;line-height:1.15;padding-left:2px}
+  .tpanel input[type=range]{grid-area:r}
+  .tpanel .tval{grid-area:v}
+}
 
 /* ===== Passwort mit Auge ===== */
 .pwbox{position:relative;display:block}
