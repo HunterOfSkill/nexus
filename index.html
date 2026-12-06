@@ -4231,8 +4231,10 @@ body.nx-lock main{visibility:hidden}
   ["pointerup","pointercancel"].forEach(function(ev){document.addEventListener(ev,function(){if(wDragging){var r=wDragging;wDragging=null;wInt(r,true);}},true);});
   /* ---------- Pflanzen: Feuchtigkeitssensoren (Home Assistant → Firebase → Nexus) ----------
      Home Assistant schreibt die Messwerte alle 10 Minuten in ein eigenes Dokument (users/<uid>/sensorfeed/<geheime ID>).
-     Steigt die Bodenfeuchte eines Sensors sprunghaft, meldet Home Assistant zusätzlich „gegossen“ –
-     Nexus trägt das dann bei der verknüpften Pflanze als „Zuletzt gegossen“ ein (rückgängig machbar wie sonst auch). */
+     Steigt die Bodenfeuchte eines Sensors sprunghaft, meldet Home Assistant zusätzlich „gegossen“.
+     Weil immer alle Zimmerpflanzen zusammen gegossen werden, trägt Nexus dann bei ALLEN Pflanzen außer den
+     winterharten „Zuletzt gegossen“ ein (rückgängig machbar wie sonst auch). Winterharte stehen draußen: ihre Sensoren
+     lösen das nicht aus (auch Regen nicht), sie bekommen nur ihr eigenes Gießen eingetragen. */
   var NX_UID=null,SNF=null,snDone={},SN_OLD=12*36e5;
   function snOn(){return !!(NX_UID&&SNF);}
   function snKeys(){if(!SNF)return [];var s=SNF.s||{};return Object.keys(s).sort(function(a,b){return String((s[a]||{}).n||a).localeCompare(String((s[b]||{}).n||b),"de",{numeric:true});});}
@@ -4289,18 +4291,23 @@ body.nx-lock main{visibility:hidden}
     snApply();
   }
   function wStr(t){var d=new Date(t),z=function(n){return (n<10?"0":"")+n;};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes());}
-  /* Gießen erkannt → bei der verknüpften Pflanze „Zuletzt gegossen“ setzen (jedes Ereignis nur einmal) */
+  /* Gießen erkannt → alle Pflanzen außer den winterharten als gegossen eintragen (jedes Ereignis nur einmal).
+     Auslöser: das neueste Gießen eines Sensors an einer nicht winterharten Pflanze. Winterharte Pflanzen mit
+     eigenem Sensor bekommen nur ihr eigenes Gießen. Pflanzen, die erst danach angelegt wurden, bleiben, wie sie sind. */
+  function snHardy(it){return it.data.winterhart==="ja";}
   function snApply(){
     if(!SNF||!itemsCol||!loaded)return;
-    var hit=[],now=Date.now();
+    var W=SNF.w||{},now=Date.now(),ev=0,hit=[];
+    var evOf=function(it){var w=+W[it.data.sensor]||0;return w&&w<=now+6e5?w:0;};
+    items.forEach(function(it){if(it.cat==="pflanzen"&&it.data.sensor&&!snHardy(it)){var w=evOf(it);if(w>ev)ev=w;}});
     items.forEach(function(it){
-      if(it.cat!=="pflanzen"||!it.data.sensor)return;
-      var w=+((SNF.w||{})[it.data.sensor])||0;
-      if(!w||w<=(+it.data.gegossenSensor||0)||w<=(snDone[it.id]||0))return;
+      if(it.cat!=="pflanzen")return;
+      var w=snHardy(it)?(it.data.sensor?evOf(it):0):ev;
+      if(!w||w<=(+it.ts||0)||w<=(+it.data.gegossenSensor||0)||w<=(snDone[it.id]||0))return;
       snDone[it.id]=w;
       it.data.gegossenSensor=String(w);
       /* Schon von Hand als gegossen markiert (bis 2 Std. vorher)? Dann ist es dasselbe Gießen – nichts ändern */
-      if(w>wParse(it.data.gegossen)+72e5&&w<=now+6e5){
+      if(w>wParse(it.data.gegossen)+72e5){
         it.data.gegossenPrev=it.data.gegossen||"";it.data.gegossen=wStr(w);
         if(!parseInt(it.data.giessen,10))it.data.giessen=String(wStartIv(it));
         hit.push(it);
@@ -4309,7 +4316,8 @@ body.nx-lock main{visibility:hidden}
     });
     if(!hit.length)return;
     wTick();
-    var de=lang==="de",ids=hit.map(function(x){return x.id;}),nm=hit.map(function(x){return x.name;}).slice(0,3).join(", ")+(hit.length>3?" …":"");
+    var de=lang==="de",ids=hit.map(function(x){return x.id;});
+    var nm=hit.length>3?hit.length+(de?" Pflanzen als gegossen eingetragen":" plants marked as watered"):hit.map(function(x){return x.name;}).join(", ");
     toastS((de?"💧 Gießen erkannt: ":"💧 Watering detected: ")+nm,de?"Rückgängig":"Undo",function(){ids.forEach(function(id){wUndo(id);});});
   }
   /* Auswahl im Pflanzen-Formular */
@@ -4353,6 +4361,7 @@ body.nx-lock main{visibility:hidden}
     if(!SNF)h+='<div class="autohint">'+(de?"Verbinde Nexus mit Home Assistant: Dann siehst du bei jeder Pflanze die Bodenfeuchte, und wenn du gießt, trägt Nexus das automatisch ein.<br><b>1.</b> Regel kopieren und in der Firebase-Konsole unter <b>Firestore Database → Regeln</b> einfügen, dann „Veröffentlichen“.<br><b>2.</b> Verbindung erstellen.":"Connect Nexus to Home Assistant: you'll see the soil moisture of each plant, and watering is recorded automatically.<br><b>1.</b> Copy the rule and paste it in the Firebase console under <b>Firestore Database → Rules</b>, then “Publish”.<br><b>2.</b> Create the connection.")+'</div>'+
       '<div class="acts"><button type="button" class="ghost" data-snrule>📋 '+(de?"1. Regel kopieren":"1. Copy rule")+'</button><button type="button" class="primary" data-snnew>'+(de?"2. Verbindung erstellen":"2. Create connection")+'</button></div>';
     else h+='<div class="autohint" id="snStat">'+snStatTxt()+'</div>'+
+      '<div class="autohint">💧 '+(de?"Erkennt ein Sensor das Gießen, trägt Nexus alle Pflanzen außer den winterharten als gegossen ein.":"When a sensor detects watering, Nexus marks all plants except hardy ones as watered.")+'</div>'+
       '<div class="acts"><button type="button" class="primary" data-sncopy>📋 '+(de?"Code für Home Assistant":"Home Assistant code")+'</button><button type="button" class="ghost" data-snrule>📋 '+(de?"Firebase-Regel":"Firebase rule")+'</button><button type="button" class="ghost" data-sndel>'+(de?"Trennen":"Disconnect")+'</button></div>';
     return h+'<div class="autohint" id="snMsg"></div></div>';
   }
