@@ -578,8 +578,23 @@ body[data-custom] #thm{display:block}
 #thm.th-beauty .b2{width:var(--s)}
 #thm.th-beauty .b3{width:calc(var(--s)*.28)}
 #thm.th-beauty .e.sp{top:var(--y);bottom:auto;width:var(--s);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:none;opacity:0;animation:sparkle var(--d) ease-in-out var(--dl) infinite}
-@keyframes btFly{0%{transform:translate(0,0) rotate(var(--r));opacity:0}8%{opacity:.6}50%{transform:translate(var(--dr),-62vh) rotate(calc(var(--r)*-1))}92%{opacity:.6}100%{transform:translate(calc(var(--dr)*-.5),-128vh) rotate(var(--r));opacity:0}}
+@keyframes btFly{0%{transform:translate(0,0) rotate(var(--r));opacity:0}8%{opacity:.85}50%{transform:translate(var(--dr),-62vh) rotate(calc(var(--r)*-1))}92%{opacity:.85}100%{transform:translate(calc(var(--dr)*-.5),-128vh) rotate(var(--r));opacity:0}}
 dialog select option{background-color:#1c211f;color:#f1f5f3}
+/* Beauty: helle Pastellfarben (Rosé, Flieder, Pfirsich, Mint); Schrift direkt auf dem Hintergrund in dunklem Pflaume */
+body[data-custom][data-th=beauty] #bgfx .bg-cust{background:radial-gradient(ellipse 70% 45% at 12% 8%,#ffd1e5,transparent 70%),radial-gradient(ellipse 60% 42% at 92% 30%,#e2cfff,transparent 70%),radial-gradient(ellipse 75% 50% at 22% 88%,#ffdccc,transparent 70%),radial-gradient(ellipse 65% 45% at 90% 92%,#cfeee2,transparent 70%),linear-gradient(165deg,#fbe2ee,#efe1fb 50%,#fde6de)}
+html:has(body[data-custom][data-th=beauty]){background-color:#f8e3ee}
+body[data-custom][data-th=beauty] :is(.top h1,.top .sub,.gh){color:#5b2a55}
+body[data-custom][data-th=beauty] :is(.count,.empty,.gh .gf,.gh small){color:#7a4a72}
+body[data-custom][data-th=beauty] .empty{border-color:rgba(122,74,114,.4)}
+body[data-custom][data-th=beauty] .gh{border-bottom-color:rgba(91,42,85,.22)}
+body[data-custom][data-th=beauty] #thm.th-beauty .e{filter:drop-shadow(0 4px 10px rgba(120,50,100,.25))}
+/* Glas auf Pastell: pflaumenfarben statt grün-grau, damit die helle Schrift darauf gut lesbar bleibt (hell wie dunkel) */
+body[data-custom][data-th=beauty] main{--surface:#4a2346}
+body[data-custom][data-th=beauty] button.add{background:linear-gradient(135deg,color-mix(in srgb,var(--cat) 50%,#5b2152),color-mix(in srgb,var(--cat) 32%,#5b2152));color:#fff;border-color:rgba(255,255,255,.45)}
+body[data-custom][data-th=beauty] :is(.tbtn,.langrow #lang){background-color:rgba(74,35,70,.55)}
+body[data-custom][data-th=beauty] .tbtn:hover{background-color:rgba(74,35,70,.72)}
+body[data-custom][data-th=beauty] .bar select#cat{background-color:rgba(74,35,70,.5)}
+body[data-custom][data-th=beauty] #thm.th-beauty .e.sp{background:#e3a3c6;filter:none}
 /* Sonst: Leuchtkugeln */
 #thm.th-orbs .e{top:auto;bottom:-12vh;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 60%,transparent 72%);opacity:.3;animation:orbUp var(--d) ease-in-out var(--dl) infinite}
 @keyframes orbUp{0%{transform:translate(0,0)}50%{transform:translate(var(--dr),-62vh)}100%{transform:translate(calc(var(--dr)*-.6),-128vh)}}
@@ -2899,6 +2914,7 @@ body.nx-lock main{visibility:hidden}
   function seedOf(str){var x=2166136261;for(var i=0;i<str.length;i++){x^=str.charCodeAt(i);x=Math.imul(x,16777619);}return x>>>0;}
   function applyTheme(cc,key){
     var r=themeFor(cc.n[0],cc.doc&&cc.doc.th),tag=r.id+":"+key+":"+(r.em?r.em.join(""):"");
+    document.body.setAttribute("data-th",r.id);
     if(tag===curTheme)return;
     curTheme=tag;buildTheme(r.id,seedOf(String(key)+r.id),r.em);
   }
@@ -2940,7 +2956,7 @@ body.nx-lock main{visibility:hidden}
   function updateCustomUi(c){
     var cc=CATS[c]&&CATS[c].custom?CATS[c]:null;
     if(cc){applyTheme(cc,c);document.body.setAttribute("data-custom","1");document.body.style.setProperty("--cc",cc.color);}
-    else{document.body.removeAttribute("data-custom");document.body.style.removeProperty("--cc");}
+    else{document.body.removeAttribute("data-custom");document.body.removeAttribute("data-th");document.body.style.removeProperty("--cc");}
     if(bCatEdit){bCatEdit.hidden=!cc;bCatEditT.textContent=t("catEdit");}
     var bn=document.getElementById("bCatNew");if(bn){bn.hidden=c!=="alle";document.getElementById("bCatNewT").textContent=t("catNew");document.getElementById("bCatNewS").textContent=t("catNewS");bn.title=t("catNew");bn.setAttribute("aria-label",t("catNew"));}
     var bd=document.getElementById("bCatDel");if(bd){bd.hidden=!CATS[c];document.getElementById("bCatDelT").textContent=t("cDel");bd.title=t("cDel");bd.setAttribute("aria-label",t("cDel"));}
