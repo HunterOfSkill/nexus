@@ -5267,7 +5267,7 @@ function drawAcctBtn() {
     bar.innerHTML = "<span>" + esc(tt("guestBar")) + '</span><button type="button">' + esc(hasCfg ? tt("guestBarBtn") : tt("acct")) + "</button>";
   } else if (bar) bar.remove();
 }
-if ($("lang")) $("lang").addEventListener("change", () => setTimeout(() => { if (mode !== "none") drawAcctBtn(); }, 0));
+if ($("lang")) $("lang").addEventListener("change", () => setTimeout(() => { if (mode !== "none") drawAcctBtn(); visDraw(); }, 0));
 
 /* ---------- Start ---------- */
 async function startGuest() {
@@ -5313,15 +5313,26 @@ async function maybeMigrate(uid) {
 }
 
 /* ---------- Besucherzähler ----------
-   Jeder Besuch wird anonym gezählt (eine zufällige Geräte-Kennung, keine Namen oder E-Mails).
-   Lesen darf die Zahlen laut Firestore-Regeln nur das Konto des Seiten-Besitzers – alle anderen sehen nichts. */
+   Jeder Besuch wird anonym gezählt (zufällige Geräte-Kennung bzw. Konto-Kennung, keine Namen oder E-Mails).
+   Lesen darf die Zahlen laut Firestore-Regeln nur das Konto des Seiten-Besitzers – alle anderen sehen nichts.
+   - Besucher = Personen: Ein Konto zählt einmal, egal auf wie vielen Geräten. Geräte ohne Konto zählen einzeln.
+   - Aufruf = höchstens einer pro Gerät alle 30 Minuten (Neuladen, An-/Abmelden, kurz raus und wieder rein zählen nicht extra).
+   - Deine eigenen Besuche (Admin) zählen nie mit. */
+const VIS_GAP = 30 * 60 * 1000;
 function visTrack(u) {
   try {
     if (localStorage.getItem("nx-admin")) return;            /* Admin-Geräte zählen nie mit */
     const f = FB.fs; let did = localStorage.getItem("nx-did");
     if (!did) { did = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("nx-did", did); }
+    /* Angemeldet: Vermerk „dieses Gerät gehört zu einem Konto“ (nur Kennungen). So zählen Besuche ohne Anmeldung
+       auf diesem Gerät – etwa der erste mit der Anmeldeseite – nicht als zusätzliche Person. */
+    if (u && !localStorage.getItem("nx-lk-" + u.uid))
+      f.setDoc(f.doc(fdb, "visits", "l_" + did + "_" + u.uid), { n: 0, last: f.serverTimestamp() })
+        .then(() => localStorage.setItem("nx-lk-" + u.uid, "1"), () => {});
+    const now = Date.now(), prev = +localStorage.getItem("nx-vis-t") || 0;
+    if (prev && now >= prev && now - prev < VIS_GAP) return;  /* innerhalb von 30 Minuten: kein neuer Aufruf */
+    localStorage.setItem("nx-vis-t", String(now));
     const id = u ? "u_" + u.uid : did;                        /* angemeldet: eine Person = ein Besucher, egal welches Gerät */
-    if (sessionStorage.getItem("nx-vis")) return; sessionStorage.setItem("nx-vis", id);
     const known = localStorage.getItem("nx-vk-" + id); localStorage.setItem("nx-vk-" + id, "1");
     const v = { last: f.serverTimestamp(), n: f.increment(1) }; if (!known) v.first = f.serverTimestamp();
     f.setDoc(f.doc(fdb, "visits", id), v, { merge: true }).catch(() => {});
@@ -5331,31 +5342,42 @@ function visTrack(u) {
 /* Admin erkannt: eigene Besuche wieder herausnehmen und dieses Gerät künftig nicht mehr zählen */
 async function visForgetMe(u) {
   try {
-    const f = FB.fs, ids = []; let did = localStorage.getItem("nx-did"); if (did) ids.push(did); ids.push("u_" + u.uid);
+    const f = FB.fs, did = localStorage.getItem("nx-did"), ids = ["u_" + u.uid];
+    if (did) ids.push(did, "l_" + did + "_" + u.uid);
+    /* erst den eben gezählten Besuch beim Server ankommen lassen – sonst käme er nach dem Löschen wieder */
+    await soft(f.waitForPendingWrites(fdb)).catch(() => {});
     let views = 0;
     for (const id of ids) {
       const r = f.doc(fdb, "visits", id), d = await f.getDocFromServer(r).catch(() => null);
-      if (d && d.exists()) { views += d.data().n || 0; await f.deleteDoc(r).catch(() => {}); }
+      if (d && d.exists()) { views += +d.data().n || 0; await f.deleteDoc(r).catch(() => {}); }
     }
     if (views) await f.setDoc(f.doc(fdb, "stats", "total"), { n: f.increment(-views) }, { merge: true }).catch(() => {});
   } catch (e) {}
 }
-async function visShow() {
-  const el = $("nxVis"); if (!el) return;
-  try {
-    const f = FB.fs, col = f.collection(fdb, "visits"), d0 = new Date(); d0.setHours(0, 0, 0, 0);
-    const [all, today, tot] = await Promise.all([
-      f.getCountFromServer(col),
-      f.getCountFromServer(f.query(col, f.where("last", ">=", f.Timestamp.fromDate(d0)))),
-      f.getDocFromServer(f.doc(fdb, "stats", "total")),
-    ]);
-    const de = L() === "de", n = all.data().count, t = today.data().count, v = tot.exists() ? tot.data().n || 0 : 0, fmt = (x) => x.toLocaleString(de ? "de-DE" : "en-GB");
-    el.innerHTML = '<em>★ Admin</em><div><b>👁 ' + fmt(n) + '</b> <span>' + (de ? "Besucher" : "visitors") + '</span></div><div><b>' + fmt(t) + '</b> <span>' + (de ? "heute" : "today") + '</span> · <b>' + fmt(v) + '</b> <span>' + (de ? "Aufrufe" : "views") + "</span></div>";
-    el.title = de ? "Nur für dich sichtbar" : "Only visible to you";
-    el.hidden = false; document.body.classList.add("hasvis"); requestAnimationFrame(visFit);
-    if (!localStorage.getItem("nx-admin")) { localStorage.setItem("nx-admin", "1"); await visForgetMe(user0); visShow(); }
-  } catch (e) { el.hidden = true; document.body.classList.remove("hasvis"); }
+/* Zahlen für das Admin-Kästchen. Person = Konto; Besuche ohne Anmeldung auf einem Gerät, das zu einem Konto gehört,
+   zählen zu dieser Person; übrige Geräte zählen einzeln. Alles, was zu deinem eigenen Konto gehört, fällt heraus. */
+function visCount(docs, me) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const t0 = d0.getTime(), link = {}, who = {}, today = {}; let views = 0;
+  docs.forEach((d) => { const m = /^l_([^_]+)_(.+)$/.exec(d.id); if (m) link[m[1]] = m[2]; });
+  docs.forEach((d) => {
+    if (/^l_/.test(d.id)) return;
+    const p = /^u_/.test(d.id) ? d.id.slice(2) : link[d.id] || "d_" + d.id, n = +d.n || 0;
+    if (p === me || n <= 0) return;
+    views += n; who[p] = 1;
+    if (d.last && typeof d.last.toMillis === "function" && d.last.toMillis() >= t0) today[p] = 1;
+  });
+  return { n: Object.keys(who).length, t: Object.keys(today).length, v: views };
 }
+let visDocs = null, visUnsub = null;
+function visDraw() {
+  const el = $("nxVis"); if (!el || !visDocs) return;
+  const c = visCount(visDocs, user0 && user0.uid), de = L() === "de", fmt = (x) => x.toLocaleString(de ? "de-DE" : "en-GB");
+  el.innerHTML = '<em>★ Admin</em><div><b>👁 ' + fmt(c.n) + '</b> <span>' + (de ? "Besucher" : "visitors") + '</span></div><div><b>' + fmt(c.t) + '</b> <span>' + (de ? "heute" : "today") + '</span> · <b>' + fmt(c.v) + '</b> <span>' + (de ? "Aufrufe" : "views") + "</span></div>";
+  el.title = de ? "Nur für dich sichtbar · ohne deine eigenen Besuche · höchstens ein Aufruf pro Gerät alle 30 Minuten" : "Only visible to you · without your own visits · at most one view per device every 30 minutes";
+  el.hidden = false; document.body.classList.add("hasvis"); requestAnimationFrame(visFit);
+}
+function visHide() { const el = $("nxVis"); if (el) el.hidden = true; document.body.classList.remove("hasvis"); }
 let visTimer = null;
 let user0 = null;
 /* Admin-Kästchen: nie über den Knöpfen oben. Wird es eng (kleines Handy, große Systemschrift), rutscht es unter die
@@ -5385,10 +5407,24 @@ function visFit() {
 })();
 function visOwner(u) {
   user0 = u;
-  const el = $("nxVis"); if (!el) return;
-  clearInterval(visTimer); el.hidden = true; document.body.classList.remove("hasvis");
-  if (!u) return;
-  visShow(); visTimer = setInterval(() => { if (!document.hidden) visShow(); }, 120000);
+  clearInterval(visTimer); visTimer = null;
+  if (visUnsub) { try { visUnsub(); } catch (e) {} visUnsub = null; }
+  visDocs = null; visHide();
+  if (!u || !$("nxVis")) return;
+  try {
+    const f = FB.fs;
+    /* Live: Neue Besuche erscheinen sofort. Nur das Konto des Besitzers bekommt Daten vom Server, alle anderen einen Fehler –
+       Zwischenstände nur aus dem Gerätespeicher zählen deshalb erst, wenn der Server einmal geantwortet hat.
+       includeMetadataChanges: sonst meldet Firestore die Server-Bestätigung nicht, wenn sich seit dem letzten Mal nichts geändert hat. */
+    visUnsub = f.onSnapshot(f.collection(fdb, "visits"), { includeMetadataChanges: true }, (s) => {
+      if (!visDocs && s.metadata && s.metadata.fromCache) return;
+      visDocs = s.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+      visDraw();
+      /* einmal pro Gerät (auch noch einmal nach diesem Update): eigene, früher gezählte Besuche entfernen */
+      if (localStorage.getItem("nx-admin") !== "2") { localStorage.setItem("nx-admin", "2"); visForgetMe(u); }
+    }, () => { if (visUnsub) { try { visUnsub(); } catch (e) {} visUnsub = null; } visDocs = null; visHide(); });
+    visTimer = setInterval(() => { if (visDocs && !document.hidden) visDraw(); }, 60000);   /* „heute“ springt um Mitternacht um */
+  } catch (e) { visHide(); }
 }
 
 async function main() {
