@@ -902,39 +902,39 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 body[data-cat="pflanzen"] .gi.g-s .hasp .info{padding-right:calc(min(24%,40px) + 6px)}
 .gi.g-s .name{-webkit-hyphens:auto;hyphens:auto}
 @media (max-width:340px){.gi.g-s .snl .snm,.gi.g-s .snl .snb{padding:1px 5px;font-size:.72rem}}
-/* ---------- Sensoren-Übersicht: alle Pflanzen mit Sensor untereinander, mit Feuchte-Kurve (nur für den Besitzer) ---------- */
+/* ---------- Sensoren-Ansicht: alle Pflanzen mit Sensor untereinander, mit Feuchte-Kurve – direkt dort, wo sonst die Karten sind (nur für den Besitzer) ---------- */
 body:not(.nx-own) #bSnList{display:none!important}
-dialog.sndlg{width:min(94vw,760px);--sn-dry:#c43d2c;--sn-mid:#946e00;--sn-ok:#1d8a4b}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) dialog.sndlg{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0}}
-:root[data-theme="dark"] dialog.sndlg{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0}
-@media (pointer:coarse) and (max-width:700px){dialog.sndlg{max-height:calc(100dvh - 110px)}}
-.sndlg .snhint{margin:-2px 0 12px;font-size:.8rem;color:var(--muted)}
-.sndlg .snhint i{display:inline-block;width:18px;border-top:2px dashed color-mix(in srgb,var(--ink) 45%,transparent);vertical-align:middle;margin-right:4px}
-.snlist{display:flex;flex-direction:column;gap:8px}
-.snrow{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(96px,34%) auto;align-items:center;gap:10px;width:100%;padding:8px 10px 8px 8px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);background:color-mix(in srgb,var(--ink) 5%,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.snrow:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.snrow .th{width:48px;height:48px;border-radius:11px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--c-pflanzen,#6cc17a) 22%,transparent);color:var(--c-pflanzen,#6cc17a);font-weight:700;font-size:1.2rem}
+#bSnList.on{border-color:rgba(127,224,160,.85);background:rgba(46,150,90,.42)}
+.snmode{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0;--sn-mu:rgba(241,245,243,.74)}
+.snmhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:2px 2px 12px;color:#f1f5f3;font-size:.86rem;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.snmhead span{min-width:0}.snmhead b{font-size:1rem}
+.snmhead i{display:inline-block;width:18px;border-top:2px dashed rgba(241,245,243,.6);vertical-align:middle;margin:0 4px 0 2px}
+.snmhead .tbtn{padding:6px 12px;font-size:.84rem;text-shadow:none}
+.snmhint{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(14,24,19,.62);border:1px solid rgba(255,255,255,.22);color:#f1f5f3;font-size:.84rem;line-height:1.4}
+.snlist{display:flex;flex-direction:column;gap:10px}
+.snrow.card{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(96px,36%) auto;align-items:center;gap:12px;width:100%;padding:10px 12px 10px 10px;text-align:left;font:inherit;color:#f1f5f3}
+.snrow .th{position:relative;z-index:1;width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:rgba(108,193,122,.22);color:#9fe0ad;font-weight:700;font-size:1.25rem}
 .snrow .th img{width:100%;height:100%;object-fit:cover;display:block}
-.snrow .tx{min-width:0;display:flex;flex-direction:column;gap:3px}
-.snrow .nm{font-weight:600;line-height:1.2;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
-.snrow .sub{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:.76rem;line-height:1.3;color:var(--muted)}
+.snrow .tx{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.snrow .nm{font-weight:600;font-size:1.02rem;line-height:1.2;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.snrow .sub{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:.78rem;line-height:1.3;color:var(--sn-mu)}
 .snrow .sub .dry,.snrow .sub .bl{color:var(--sn-dry)}.snrow .sub .mid{color:var(--sn-mid)}.snrow .sub .ok{color:var(--sn-ok)}
-.snsp{display:block;width:100%;height:46px;overflow:visible}
-div.snsp{display:grid;place-items:center;padding:0 4px;border:1px dashed color-mix(in srgb,var(--ink) 20%,transparent);border-radius:8px;font-size:.7rem;line-height:1.2;color:var(--muted);text-align:center}
-.snsp .tl{fill:none;stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
-.snsp .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.snsp{position:relative;z-index:1;display:block;width:100%;height:48px;overflow:visible}
+div.snsp{display:grid;place-items:center;padding:0 4px;border:1px dashed rgba(241,245,243,.28);border-radius:8px;font-size:.72rem;line-height:1.2;color:var(--sn-mu);text-align:center}
+.snsp .tl{fill:none;stroke:rgba(241,245,243,.5);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.snsp .ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .snsp .pt{fill:none;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .snsp.ok .ln,.snsp.ok .pt{stroke:var(--sn-ok)}.snsp.mid .ln,.snsp.mid .pt{stroke:var(--sn-mid)}.snsp.dry .ln,.snsp.dry .pt{stroke:var(--sn-dry)}
 .snsp.old{filter:grayscale(1);opacity:.6}
-.snv{min-width:54px;padding:5px 8px;border-radius:10px;border:1px solid;font-weight:700;font-size:1.02rem;text-align:center;white-space:nowrap}
-.snv.ok{color:var(--sn-ok);background:color-mix(in srgb,var(--sn-ok) 13%,transparent);border-color:color-mix(in srgb,var(--sn-ok) 50%,transparent)}
-.snv.mid{color:var(--sn-mid);background:color-mix(in srgb,var(--sn-mid) 13%,transparent);border-color:color-mix(in srgb,var(--sn-mid) 50%,transparent)}
-.snv.dry{color:var(--sn-dry);background:color-mix(in srgb,var(--sn-dry) 13%,transparent);border-color:color-mix(in srgb,var(--sn-dry) 50%,transparent)}
+.snv{position:relative;z-index:1;min-width:58px;padding:6px 9px;border-radius:11px;border:1px solid;font-weight:700;font-size:1.08rem;text-align:center;white-space:nowrap}
+.snv.ok{color:var(--sn-ok);background:rgba(127,224,160,.14);border-color:rgba(127,224,160,.55)}
+.snv.mid{color:var(--sn-mid);background:rgba(245,211,107,.14);border-color:rgba(245,211,107,.55)}
+.snv.dry{color:var(--sn-dry);background:rgba(255,155,138,.15);border-color:rgba(255,155,138,.6)}
 .snv.old{filter:grayscale(1);opacity:.6}
-.snv.none{color:var(--muted);border-color:color-mix(in srgb,var(--ink) 20%,transparent)}
-@media (min-width:640px){.snrow{grid-template-columns:48px minmax(0,1fr) minmax(96px,40%) auto}}
-@media (max-width:440px){dialog.sndlg{width:97vw}.sndlg .dpad{padding:14px 12px}.snrow{grid-template-columns:42px minmax(0,1fr) minmax(78px,30%) auto;gap:8px;padding:7px 8px 7px 7px}.snrow .th{width:42px;height:42px}.snrow .nm{font-size:.95rem}.snv{min-width:46px;padding:4px 6px;font-size:.95rem}}
-@media (max-width:380px){.snrow{grid-template-columns:38px minmax(0,1fr) minmax(68px,27%) auto;gap:7px}.snrow .th{width:38px;height:38px;border-radius:10px}.snv{min-width:44px;padding:4px 5px;font-size:.9rem}}
+.snv.none{color:var(--sn-mu);border-color:rgba(241,245,243,.3)}
+@media (min-width:640px){.snsp{height:56px}.snrow.card{grid-template-columns:56px minmax(0,1fr) minmax(120px,42%) auto;padding:12px 16px 12px 12px;gap:16px}.snrow .th{width:56px;height:56px}}
+@media (max-width:440px){.snrow.card{grid-template-columns:44px minmax(0,1fr) minmax(80px,31%) auto;gap:9px;padding:8px 9px 8px 8px}.snrow .th{width:44px;height:44px}.snrow .nm{font-size:.96rem}.snv{min-width:48px;padding:5px 6px;font-size:.98rem}}
+@media (max-width:380px){.snrow.card{grid-template-columns:40px minmax(0,1fr) minmax(70px,28%) auto;gap:7px}.snrow .th{width:40px;height:40px;border-radius:10px}.snv{min-width:44px;padding:4px 5px;font-size:.92rem}}
 .snl small{color:var(--muted)}
 .snp{margin:14px 0 0;padding:14px;border-radius:16px;background:rgba(76,208,125,.08);border:1px solid rgba(76,208,125,.3)}
 .snp.mid{background:rgba(255,190,60,.09);border-color:rgba(255,190,60,.35)}
@@ -1368,7 +1368,6 @@ html.nx-quick #splash{display:none!important}
 <dialog id="dLay" class="mini"></dialog>
 <dialog id="dSet" class="mini"></dialog>
 <dialog id="dSort" class="mini"></dialog>
-<dialog id="dSn" class="sndlg" aria-label="Sensoren"></dialog>
 <dialog id="dCatDel" class="mini"><div class="dpad"><h2 id="cdT"></h2><p class="sub" id="cdP"></p><div class="acts"><button type="button" class="ghost" id="cdNo"></button><button type="button" class="delb" id="cdYes"></button></div></div></dialog>
 <dialog id="dCat" class="mini"><form id="fCat" class="dpad"></form></dialog>
 <dialog id="dShare" class="mini"><div class="dpad" id="vShare"></div></dialog>
@@ -1752,12 +1751,12 @@ html.nx-quick #splash{display:none!important}
   document.getElementById("bSort").addEventListener("click",function(){fillSort();dSort.showModal();});
   dLay.addEventListener("click",function(e){
     if(e.target===dLay||e.target.closest("[data-x]")){dLay.close();return;}
-    var o=e.target.closest("[data-lay]");if(o){setVS(cat.value,{lay:o.getAttribute("data-lay")});dLay.close();}
+    var o=e.target.closest("[data-lay]");if(o){snMode=false;setVS(cat.value,{lay:o.getAttribute("data-lay")});dLay.close();}
   });
   dSort.addEventListener("click",function(e){
     if(e.target===dSort||e.target.closest("[data-x]")){dSort.close();return;}
-    var o=e.target.closest("[data-s]");if(o){setVS(cat.value,{sort:o.getAttribute("data-s")});fillSort();return;}
-    o=e.target.closest("[data-g]");if(o){setVS(cat.value,{group:o.getAttribute("data-g")});fillSort();}
+    var o=e.target.closest("[data-s]");if(o){snMode=false;setVS(cat.value,{sort:o.getAttribute("data-s")});fillSort();return;}
+    o=e.target.closest("[data-g]");if(o){snMode=false;setVS(cat.value,{group:o.getAttribute("data-g")});fillSort();}
   });
 
   function render(){
@@ -1793,6 +1792,9 @@ html.nx-quick #splash{display:none!important}
       grid.innerHTML='<div class="empty">'+msg+'</div>';
       return;
     }
+    if(c!=="pflanzen")snMode=false;
+    if(snModeOn()){var sh=snModeHtml(shown);if(sh!==snModeLast||!grid.querySelector(".snmode")){grid.innerHTML=sh;snModeLast=sh;}return;}
+    snModeLast="";
     var gi=0,usedPl={};
     function cardHtml(it){
       var idx=gi++,img=it.images[0];
@@ -4357,7 +4359,7 @@ html.nx-quick #splash{display:none!important}
     if(pn&&dView.open&&cur&&cur.id===pn.getAttribute("data-wpanel"))wPanelUpd(pn,cur);
     wAllUi();
     snUi();
-    if(dSn&&dSn.open)fillSn(true);
+    snModeRefresh();
   }
   setInterval(wTick,60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)wTick();});
@@ -4435,13 +4437,13 @@ html.nx-quick #splash{display:none!important}
     if(had!==!!SNF||before!==snKeys().join(",")){render();if(dView.open&&cur&&cur.cat==="pflanzen")drawView();}
     else snUi();
     if(dSet&&dSet.open&&had!==!!SNF)fillSet();
-    if(dSn&&dSn.open)fillSn(true);
+    snModeRefresh();
     snApply();
   }
   /* ---------- Sensoren-Übersicht ----------
      Verlauf: Home Assistant legt alle 2 Stunden einen Wert ab, 14 Tage lang (168 Plätze, der älteste wird überschrieben).
      Feld h.<Sensor>.k<Platz> = Zeitfenster*1000 + Feuchte; Zeitfenster = Millisekunden seit 1970 / 2 Std. */
-  var dSn=document.getElementById("dSn"),SN_SLOT=72e5,SN_N=168,snLast="";
+  var SN_SLOT=72e5,SN_N=168;
   function snHist(key){
     var h=SNF&&SNF.h&&SNF.h[key],out=[];if(!h||typeof h!=="object")return out;
     var now=Math.floor(Date.now()/SN_SLOT);
@@ -4476,32 +4478,35 @@ html.nx-quick #splash{display:none!important}
       sub='<span class="'+lv+'">'+esc(snStTxt(lv))+'</span>'+(b!=null?'<span'+(b<=SN_LOW?' class="bl"':'')+' title="'+esc(snBatTxt(b))+'">🔋 '+b+' %</span>':'')+(old?'<span>'+(de?"keine neuen Werte":"no new data")+'</span>':'');
       v='<span class="snv '+lv+(old?' old':'')+'" title="'+esc((de?"Bodenfeuchte ":"Soil moisture ")+m+" %")+'">'+m+' %</span>';
     }else{sub='<span>'+(de?"Sensor sendet gerade nichts":"Sensor is not sending")+'</span>';v='<span class="snv none">–</span>';}
-    return '<button type="button" class="snrow" data-snopen="'+esc(it.id)+'"><span class="th">'+(img?'<img src="'+esc(thumbUrl(img))+'" alt="" loading="lazy">':esc(CATS.pflanzen.ini||"P"))+'</span>'+
+    return '<button type="button" class="card pflanzen snrow" data-open="'+esc(it.id)+'"><span class="th">'+(img?'<img src="'+esc(thumbUrl(img))+'" alt="" loading="lazy">':esc(CATS.pflanzen.ini||"P"))+'</span>'+
       '<span class="tx"><span class="nm">'+esc(it.name)+'</span><span class="sub">'+sub+'</span></span>'+snSpark(it)+v+'</button>';
   }
   function snPlants(){return items.filter(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});}
-  function fillSn(keep){
-    var de=lang==="de",list=snPlants().sort(function(a,b){return snRank(a)-snRank(b)||String(a.name).localeCompare(String(b.name),"de",{numeric:true});});
-    var anyH=list.some(function(it){return snHist(it.data.sensor).length>1;});
-    var g=function(k){return '<linearGradient id="snG'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sn-'+k+');stop-opacity:.32"/><stop offset="1" style="stop-color:var(--sn-'+k+');stop-opacity:0"/></linearGradient>';};
-    var h='<div class="dpad">'+head("📈 "+(de?"Sensoren":"Sensors"))+
-      '<p class="snhint">'+(de?"Bodenfeuchte der letzten 14 Tage · <i></i>ab hier gießen · antippen öffnet die Pflanze":"Soil moisture, last 14 days · <i></i>water below this · tap to open the plant")+'</p>'+
-      (anyH||!list.length?'':'<div class="autohint">📈 '+(de?"Für die Kurven: In den Einstellungen unter „Pflanzensensoren“ den <b>Code für Home Assistant</b> und die <b>Firebase-Regel</b> neu kopieren und den alten Nexus-Block jeweils ersetzen. Danach kommt alle 2 Stunden ein Punkt dazu.":"For the curves: in Settings → Plant sensors, copy the <b>Home Assistant code</b> and the <b>Firebase rule</b> again and replace the old Nexus block in each. A new point is then added every 2 hours.")+'</div>')+
+  /* Sensoren-Ansicht an/aus: ersetzt in „Pflanzen“ die Karten durch die Liste (Knopf „📈 Sensoren“, nur Besitzer) */
+  var snMode=false,snModeLast="";
+  function snModeOn(){return snMode&&cat.value==="pflanzen"&&snOn()&&document.body.classList.contains("nx-own");}
+  function snModeHtml(list){
+    var de=lang==="de",ps=list.filter(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;})
+      .sort(function(a,b){return snRank(a)-snRank(b)||String(a.name).localeCompare(String(b.name),"de",{numeric:true});});
+    var anyH=ps.some(function(it){return snHist(it.data.sensor).length>1;});
+    var g=function(k){return '<linearGradient id="snG'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sn-'+k+');stop-opacity:.34"/><stop offset="1" style="stop-color:var(--sn-'+k+');stop-opacity:0"/></linearGradient>';};
+    return '<div class="snmode"><div class="snmhead"><span>📈 <b>'+(de?"Sensoren":"Sensors")+'</b> · '+(de?"Bodenfeuchte der letzten 14 Tage":"soil moisture, last 14 days")+' · <i></i>'+(de?"ab hier gießen":"water below this")+'</span>'+
+      '<button type="button" class="tbtn" data-snmode="0">'+(de?"Alle Pflanzen zeigen":"Show all plants")+'</button></div>'+
+      (anyH||!ps.length?'':'<div class="snmhint">📈 '+(de?"Für die Kurven: In den Einstellungen unter „Pflanzensensoren“ den <b>Code für Home Assistant</b> und die <b>Firebase-Regel</b> neu kopieren und den alten Nexus-Block jeweils ersetzen. Danach kommt alle 2 Stunden ein Punkt dazu.":"For the curves: in Settings → Plant sensors, copy the <b>Home Assistant code</b> and the <b>Firebase rule</b> again and replace the old Nexus block in each. A new point is then added every 2 hours.")+'</div>')+
       '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'+g("ok")+g("mid")+g("dry")+'</defs></svg>'+
-      '<div class="snlist">'+(list.length?list.map(snRow).join(""):'<p class="sub">'+(de?"Noch keine Pflanze mit Sensor.":"No plant with a sensor yet.")+'</p>')+'</div></div>';
-    if(keep&&h===snLast)return;
-    var y=dSn.scrollTop;dSn.innerHTML=h;snLast=h;if(keep)dSn.scrollTop=y;
+      '<div class="snlist">'+(ps.length?ps.map(snRow).join(""):'<div class="empty">'+(de?"Keine Pflanze mit Sensor gefunden.":"No plant with a sensor found.")+'</div>')+'</div></div>';
   }
+  /* neue Werte / jede Minute: Liste nur neu zeichnen, wenn sich etwas geändert hat */
+  function snModeRefresh(){if(snModeOn())render();}
   function snListUi(){
     var b=document.getElementById("bSnList");if(!b)return;
-    b.hidden=!(cat.value==="pflanzen"&&snOn()&&snPlants().length);
+    var on=cat.value==="pflanzen"&&snOn()&&snPlants().length>0;
+    b.hidden=!on;if(!on)snMode=false;
+    b.classList.toggle("on",snModeOn());b.setAttribute("aria-pressed",snModeOn()?"true":"false");
     document.getElementById("bSnListT").textContent=lang==="de"?"Sensoren":"Sensors";
   }
-  document.getElementById("bSnList").addEventListener("click",function(){fillSn();dSn.showModal();});
-  dSn.addEventListener("click",function(e){
-    if(e.target===dSn||e.target.closest("[data-x]")){dSn.close();return;}
-    var r=e.target.closest("[data-snopen]");if(r)openById(r.getAttribute("data-snopen"));
-  });
+  document.getElementById("bSnList").addEventListener("click",function(){snMode=!snModeOn();render();});
+  grid.addEventListener("click",function(e){if(e.target.closest("[data-snmode]")){snMode=false;render();}});
   function wStr(t){var d=new Date(t),z=function(n){return (n<10?"0":"")+n;};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes());}
   /* Gießen erkannt → alle Pflanzen außer den winterharten als gegossen eintragen (jedes Ereignis nur einmal).
      Auslöser: das neueste Gießen eines Sensors an einer nicht winterharten Pflanze. Winterharte Pflanzen mit
