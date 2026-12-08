@@ -890,6 +890,18 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 .snl.mid .snm{background:rgba(255,190,60,.16);border-color:rgba(255,190,60,.55);color:#ffe2a6}
 .snl.dry .snm{background:rgba(255,80,60,.18);border-color:rgba(255,90,70,.6);color:#ffb3a6}
 .snl.old .snm{opacity:.55;filter:grayscale(1)}
+.snl .snb{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.26)}
+.snl .snb.low{background:rgba(255,80,60,.18);border-color:rgba(255,90,70,.6);color:#ffb3a6}
+.snl.old .snb{opacity:.55;filter:grayscale(1)}
+/* Werte nie mitten im Kästchen umbrechen („30 %“ bleibt zusammen) */
+.snl .snm,.snl .snb{white-space:nowrap}
+/* Raster klein: Kästchen etwas schmaler, Pflanzen-Zeichnung kleiner – so haben Name, Feuchte und Akku Platz */
+.gi.g-s .snl{gap:5px 6px}
+.gi.g-s .snl .snm,.gi.g-s .snl .snb{padding:1px 7px;gap:3px}
+.gi.g-s .pl{width:min(24%,40px);right:6px;bottom:6px}
+body[data-cat="pflanzen"] .gi.g-s .hasp .info{padding-right:calc(min(24%,40px) + 6px)}
+.gi.g-s .name{-webkit-hyphens:auto;hyphens:auto}
+@media (max-width:340px){.gi.g-s .snl .snm,.gi.g-s .snl .snb{padding:1px 5px;font-size:.72rem}}
 .snl small{color:var(--muted)}
 .snp{margin:14px 0 0;padding:14px;border-radius:16px;background:rgba(76,208,125,.08);border:1px solid rgba(76,208,125,.3)}
 .snp.mid{background:rgba(255,190,60,.09);border-color:rgba(255,190,60,.35)}
@@ -4341,10 +4353,16 @@ html.nx-quick #splash{display:none!important}
   function snLvl(it,m){var mn=snMin(it);return m<mn?"dry":m<mn+15?"mid":"ok";}
   function snAge(s){var at=+s.at||0;return at?Math.max(0,Date.now()-at):Infinity;}
   function snStTxt(lv){var de=lang==="de";return lv==="dry"?(de?"Gießen!":"Water now!"):lv==="mid"?(de?"Bald gießen":"Water soon"):(de?"Feucht genug":"Moist enough");}
+  /* Akku des Sensors (falls Home Assistant ihn mitschickt); ab 20 % und weniger rot */
+  var SN_LOW=20;
+  function snBat(s){return s&&s.b!=null&&s.b!==""&&!isNaN(+s.b)?Math.max(0,Math.min(100,Math.round(+s.b))):null;}
+  function snBatTxt(b){var de=lang==="de";return (de?"Akku ":"Battery ")+b+" %"+(b<=SN_LOW?(de?" – fast leer":" – almost empty"):"");}
   function snHtml(it){
     var s=snOf(it);if(!s)return "";
-    var m=Math.round(+s.m),old=snAge(s)>SN_OLD,de=lang==="de";
-    return '<div class="snl '+snLvl(it,m)+(old?' old':'')+'" data-sn="'+esc(it.id)+'"><span class="snm">🌱 <b>'+m+' %</b></span>'+(old?'<small>'+(de?"keine neuen Werte":"no new data")+'</small>':'')+'</div>';
+    var m=Math.round(+s.m),old=snAge(s)>SN_OLD,de=lang==="de",b=snBat(s);
+    return '<div class="snl '+snLvl(it,m)+(old?' old':'')+'" data-sn="'+esc(it.id)+'"><span class="snm" title="'+(de?"Bodenfeuchte ":"Soil moisture ")+m+' %">🌱 <b>'+m+' %</b></span>'+
+      (b!=null?'<span class="snb'+(b<=SN_LOW?' low':'')+'" title="'+esc(snBatTxt(b))+'" aria-label="'+esc(snBatTxt(b))+'">🔋 <b>'+b+' %</b></span>':'')+
+      (old?'<small>'+(de?"keine neuen Werte":"no new data")+'</small>':'')+'</div>';
   }
   function snPanel(it){
     if(!snOn()||it.cat!=="pflanzen"||!it.data.sensor)return "";
@@ -4356,7 +4374,7 @@ html.nx-quick #splash{display:none!important}
       '<div class="snbar"><i style="width:'+Math.max(0,Math.min(100,m))+'%"></i></div>'+
       '<dl class="wdl">'+
       '<dt>'+(de?"Gießen ab":"Water below")+'</dt><dd>'+snMin(it)+' %</dd>'+
-      (s.b!=null&&!isNaN(+s.b)?'<dt>'+(de?"Akku":"Battery")+'</dt><dd>🔋 '+Math.round(+s.b)+' %</dd>':'')+
+      (snBat(s)!=null?'<dt>'+(de?"Akku":"Battery")+'</dt><dd'+(snBat(s)<=SN_LOW?' class="snwarn"':'')+'>🔋 '+snBat(s)+' %'+(snBat(s)<=SN_LOW?(de?" – fast leer":" – almost empty"):"")+'</dd>':'')+
       (s.t!=null&&!isNaN(+s.t)?'<dt>'+(de?"Temperatur":"Temperature")+'</dt><dd>🌡 '+esc((+s.t).toLocaleString(de?"de-DE":"en-GB",{maximumFractionDigits:1}))+' °C</dd>':'')+
       '<dt>'+(de?"Messwert":"Reading")+'</dt><dd'+(old?' class="snwarn"':'')+'>'+(isFinite(age)?esc((de?"vor ":"")+wDur(age)+(de?"":" ago")):"–")+(old?(de?" – keine neuen Werte":" – no new data"):"")+'</dd>'+
       (w?'<dt>'+(de?"Gießen erkannt":"Watering detected")+'</dt><dd>'+esc(wDate(w))+'</dd>':'')+
