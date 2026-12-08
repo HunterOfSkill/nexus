@@ -902,6 +902,39 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 body[data-cat="pflanzen"] .gi.g-s .hasp .info{padding-right:calc(min(24%,40px) + 6px)}
 .gi.g-s .name{-webkit-hyphens:auto;hyphens:auto}
 @media (max-width:340px){.gi.g-s .snl .snm,.gi.g-s .snl .snb{padding:1px 5px;font-size:.72rem}}
+/* ---------- Sensoren-Übersicht: alle Pflanzen mit Sensor untereinander, mit Feuchte-Kurve (nur für den Besitzer) ---------- */
+body:not(.nx-own) #bSnList{display:none!important}
+dialog.sndlg{width:min(94vw,760px);--sn-dry:#c43d2c;--sn-mid:#946e00;--sn-ok:#1d8a4b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) dialog.sndlg{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0}}
+:root[data-theme="dark"] dialog.sndlg{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0}
+@media (pointer:coarse) and (max-width:700px){dialog.sndlg{max-height:calc(100dvh - 110px)}}
+.sndlg .snhint{margin:-2px 0 12px;font-size:.8rem;color:var(--muted)}
+.sndlg .snhint i{display:inline-block;width:18px;border-top:2px dashed color-mix(in srgb,var(--ink) 45%,transparent);vertical-align:middle;margin-right:4px}
+.snlist{display:flex;flex-direction:column;gap:8px}
+.snrow{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(96px,34%) auto;align-items:center;gap:10px;width:100%;padding:8px 10px 8px 8px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);background:color-mix(in srgb,var(--ink) 5%,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.snrow:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.snrow .th{width:48px;height:48px;border-radius:11px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--c-pflanzen,#6cc17a) 22%,transparent);color:var(--c-pflanzen,#6cc17a);font-weight:700;font-size:1.2rem}
+.snrow .th img{width:100%;height:100%;object-fit:cover;display:block}
+.snrow .tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.snrow .nm{font-weight:600;line-height:1.2;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.snrow .sub{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:.76rem;line-height:1.3;color:var(--muted)}
+.snrow .sub .dry,.snrow .sub .bl{color:var(--sn-dry)}.snrow .sub .mid{color:var(--sn-mid)}.snrow .sub .ok{color:var(--sn-ok)}
+.snsp{display:block;width:100%;height:46px;overflow:visible}
+div.snsp{display:grid;place-items:center;padding:0 4px;border:1px dashed color-mix(in srgb,var(--ink) 20%,transparent);border-radius:8px;font-size:.7rem;line-height:1.2;color:var(--muted);text-align:center}
+.snsp .tl{fill:none;stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.snsp .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.snsp .pt{fill:none;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.snsp.ok .ln,.snsp.ok .pt{stroke:var(--sn-ok)}.snsp.mid .ln,.snsp.mid .pt{stroke:var(--sn-mid)}.snsp.dry .ln,.snsp.dry .pt{stroke:var(--sn-dry)}
+.snsp.old{filter:grayscale(1);opacity:.6}
+.snv{min-width:54px;padding:5px 8px;border-radius:10px;border:1px solid;font-weight:700;font-size:1.02rem;text-align:center;white-space:nowrap}
+.snv.ok{color:var(--sn-ok);background:color-mix(in srgb,var(--sn-ok) 13%,transparent);border-color:color-mix(in srgb,var(--sn-ok) 50%,transparent)}
+.snv.mid{color:var(--sn-mid);background:color-mix(in srgb,var(--sn-mid) 13%,transparent);border-color:color-mix(in srgb,var(--sn-mid) 50%,transparent)}
+.snv.dry{color:var(--sn-dry);background:color-mix(in srgb,var(--sn-dry) 13%,transparent);border-color:color-mix(in srgb,var(--sn-dry) 50%,transparent)}
+.snv.old{filter:grayscale(1);opacity:.6}
+.snv.none{color:var(--muted);border-color:color-mix(in srgb,var(--ink) 20%,transparent)}
+@media (min-width:640px){.snrow{grid-template-columns:48px minmax(0,1fr) minmax(96px,40%) auto}}
+@media (max-width:440px){dialog.sndlg{width:97vw}.sndlg .dpad{padding:14px 12px}.snrow{grid-template-columns:42px minmax(0,1fr) minmax(78px,30%) auto;gap:8px;padding:7px 8px 7px 7px}.snrow .th{width:42px;height:42px}.snrow .nm{font-size:.95rem}.snv{min-width:46px;padding:4px 6px;font-size:.95rem}}
+@media (max-width:380px){.snrow{grid-template-columns:38px minmax(0,1fr) minmax(68px,27%) auto;gap:7px}.snrow .th{width:38px;height:38px;border-radius:10px}.snv{min-width:44px;padding:4px 5px;font-size:.9rem}}
 .snl small{color:var(--muted)}
 .snp{margin:14px 0 0;padding:14px;border-radius:16px;background:rgba(76,208,125,.08);border:1px solid rgba(76,208,125,.3)}
 .snp.mid{background:rgba(255,190,60,.09);border-color:rgba(255,190,60,.35)}
@@ -1325,7 +1358,7 @@ html.nx-quick #splash{display:none!important}
   <div class="status" id="status" role="status" hidden></div>
   <div class="sbox"><input id="q" class="search" type="search" autocomplete="off" data-ph="search" data-al="search"></div>
   <div class="bar"><select id="cat" data-al="catSel"></select><span class="count" id="count"></span><button type="button" class="tbtn tdel" id="bCatDel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span id="bCatDelT"></span></button></div>
-  <div class="tools"><button type="button" class="tbtn" id="bLay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span id="bLayT"></span></button><button type="button" class="tbtn" id="bSort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="bSortT"></span></button><button type="button" class="tbtn tnew" id="bCatNew" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tnl" id="bCatNewT"></span><span class="tns" id="bCatNewS"></span></button><button type="button" class="tbtn" id="bCatEdit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span id="bCatEditT"></span></button><button type="button" class="tbtn wall" id="bWAll" role="switch" aria-checked="false" hidden><span class="wsw" aria-hidden="true"><i></i></span><span>💧 <span id="bWAllT"></span></span></button></div>
+  <div class="tools"><button type="button" class="tbtn" id="bLay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span id="bLayT"></span></button><button type="button" class="tbtn" id="bSort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="bSortT"></span></button><button type="button" class="tbtn tnew" id="bCatNew" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tnl" id="bCatNewT"></span><span class="tns" id="bCatNewS"></span></button><button type="button" class="tbtn" id="bCatEdit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span id="bCatEditT"></span></button><button type="button" class="tbtn wall" id="bWAll" role="switch" aria-checked="false" hidden><span class="wsw" aria-hidden="true"><i></i></span><span>💧 <span id="bWAllT"></span></span></button><button type="button" class="tbtn" id="bSnList" hidden><span aria-hidden="true">📈</span><span id="bSnListT"></span></button></div>
   <div class="addbar" id="addbar"></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -1335,6 +1368,7 @@ html.nx-quick #splash{display:none!important}
 <dialog id="dLay" class="mini"></dialog>
 <dialog id="dSet" class="mini"></dialog>
 <dialog id="dSort" class="mini"></dialog>
+<dialog id="dSn" class="sndlg" aria-label="Sensoren"></dialog>
 <dialog id="dCatDel" class="mini"><div class="dpad"><h2 id="cdT"></h2><p class="sub" id="cdP"></p><div class="acts"><button type="button" class="ghost" id="cdNo"></button><button type="button" class="delb" id="cdYes"></button></div></div></dialog>
 <dialog id="dCat" class="mini"><form id="fCat" class="dpad"></form></dialog>
 <dialog id="dShare" class="mini"><div class="dpad" id="vShare"></div></dialog>
@@ -4279,6 +4313,7 @@ html.nx-quick #splash{display:none!important}
   var WALLK="nexus-wall";
   function wAllRec(){try{var r=JSON.parse(localStorage.getItem(WALLK)||"null");if(r&&Date.now()-r.at<DAY&&items.some(function(x){return x.cat==="pflanzen"&&x.data.gegossen===r.t&&(x.id in r.prev);}))return r;}catch(e){}return null;}
   function wAllUi(){
+    snListUi();
     var b=document.getElementById("bWAll");if(!b)return;
     var on=cat.value==="pflanzen"&&items.some(function(x){return x.cat==="pflanzen";});b.hidden=!on;if(!on)return;
     var r=wAllRec();b.setAttribute("aria-checked",r?"true":"false");b.classList.toggle("on",!!r);
@@ -4322,6 +4357,7 @@ html.nx-quick #splash{display:none!important}
     if(pn&&dView.open&&cur&&cur.id===pn.getAttribute("data-wpanel"))wPanelUpd(pn,cur);
     wAllUi();
     snUi();
+    if(dSn&&dSn.open)fillSn(true);
   }
   setInterval(wTick,60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)wTick();});
@@ -4395,12 +4431,77 @@ html.nx-quick #splash{display:none!important}
   function snFeed(list){
     var best=null;(list||[]).forEach(function(o){if(o&&o.id&&(!best||(+o.created||0)>(+best.created||0)))best=o;});
     var had=!!SNF,before=snKeys().join(",");
-    SNF=best?{id:best.id,s:best.s||{},w:best.w||{},ts:+best.ts||0,created:+best.created||0}:null;
+    SNF=best?{id:best.id,s:best.s||{},w:best.w||{},h:best.h&&typeof best.h==="object"?best.h:{},ts:+best.ts||0,created:+best.created||0}:null;
     if(had!==!!SNF||before!==snKeys().join(",")){render();if(dView.open&&cur&&cur.cat==="pflanzen")drawView();}
     else snUi();
     if(dSet&&dSet.open&&had!==!!SNF)fillSet();
+    if(dSn&&dSn.open)fillSn(true);
     snApply();
   }
+  /* ---------- Sensoren-Übersicht ----------
+     Verlauf: Home Assistant legt alle 2 Stunden einen Wert ab, 14 Tage lang (168 Plätze, der älteste wird überschrieben).
+     Feld h.<Sensor>.k<Platz> = Zeitfenster*1000 + Feuchte; Zeitfenster = Millisekunden seit 1970 / 2 Std. */
+  var dSn=document.getElementById("dSn"),SN_SLOT=72e5,SN_N=168,snLast="";
+  function snHist(key){
+    var h=SNF&&SNF.h&&SNF.h[key],out=[];if(!h||typeof h!=="object")return out;
+    var now=Math.floor(Date.now()/SN_SLOT);
+    Object.keys(h).forEach(function(k){var v=+h[k];if(!(v>0))return;var sl=Math.floor(v/1000),m=v%1000;if(sl>now-SN_N&&sl<=now+1&&m<=100)out.push([sl,m]);});
+    return out.sort(function(a,b){return a[0]-b[0];});
+  }
+  /* Kleine Linie: Feuchte der letzten 14 Tage, gestrichelt der Gießwert, Punkt = letzter Wert */
+  function snSpark(it){
+    var de=lang==="de",pts=snHist(it.data.sensor),s=snOf(it);
+    if(pts.length<2)return '<div class="snsp">'+(de?"Verlauf wird gesammelt …":"Collecting history …")+'</div>';
+    var W=200,H=46,P=4,mn=snMin(it),lv=s?snLvl(it,Math.round(+s.m)):"ok",old=!s||snAge(s)>SN_OLD,t0=Date.now()/SN_SLOT-SN_N;
+    var ms=pts.map(function(p){return p[1];}),lo=Math.min.apply(null,ms.concat(mn))-4,hi=Math.max.apply(null,ms.concat(mn))+4;
+    if(hi-lo<30){var c=(hi+lo)/2;lo=c-15;hi=c+15;}if(lo<0){hi-=lo;lo=0;}if(hi>100){lo=Math.max(0,lo-(hi-100));hi=100;}
+    function X(sl){return (P+(sl+0.5-t0)/SN_N*(W-2*P)).toFixed(1);}
+    function Y(m){return (P+(hi-m)/(hi-lo)*(H-2*P)).toFixed(1);}
+    var segs=[],g=[];pts.forEach(function(p,i){if(i&&p[0]-pts[i-1][0]>3){segs.push(g);g=[];}g.push(p);});segs.push(g);   /* Lücke über 6 Std.: Linie absetzen */
+    var line="",area="";
+    segs.forEach(function(q){
+      var d=q.map(function(p,i){return (i?"L":"M")+X(p[0])+" "+Y(p[1]);}).join("");
+      line+=d+(q.length===1?"l.01 0":"");
+      if(q.length>1)area+=d+"L"+X(q[q.length-1][0])+" "+(H-P)+"L"+X(q[0][0])+" "+(H-P)+"Z";
+    });
+    var la=pts[pts.length-1];
+    return '<svg class="snsp '+lv+(old?' old':'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc((de?"Verlauf: ":"History: ")+Math.min.apply(null,ms)+"–"+Math.max.apply(null,ms)+" %")+'">'+
+      (area?'<path d="'+area+'" fill="url(#snG'+lv+')"/>':'')+
+      '<path class="tl" d="M0 '+Y(mn)+'H'+W+'"/><path class="ln" d="'+line+'"/><path class="pt" d="M'+X(la[0])+' '+Y(la[1])+'l.01 0"/></svg>';
+  }
+  function snRow(it){
+    var de=lang==="de",s=snOf(it),img=it.images&&it.images[0],sub,v;
+    if(s){
+      var m=Math.round(+s.m),lv=snLvl(it,m),old=snAge(s)>SN_OLD,b=snBat(s);
+      sub='<span class="'+lv+'">'+esc(snStTxt(lv))+'</span>'+(b!=null?'<span'+(b<=SN_LOW?' class="bl"':'')+' title="'+esc(snBatTxt(b))+'">🔋 '+b+' %</span>':'')+(old?'<span>'+(de?"keine neuen Werte":"no new data")+'</span>':'');
+      v='<span class="snv '+lv+(old?' old':'')+'" title="'+esc((de?"Bodenfeuchte ":"Soil moisture ")+m+" %")+'">'+m+' %</span>';
+    }else{sub='<span>'+(de?"Sensor sendet gerade nichts":"Sensor is not sending")+'</span>';v='<span class="snv none">–</span>';}
+    return '<button type="button" class="snrow" data-snopen="'+esc(it.id)+'"><span class="th">'+(img?'<img src="'+esc(thumbUrl(img))+'" alt="" loading="lazy">':esc(CATS.pflanzen.ini||"P"))+'</span>'+
+      '<span class="tx"><span class="nm">'+esc(it.name)+'</span><span class="sub">'+sub+'</span></span>'+snSpark(it)+v+'</button>';
+  }
+  function snPlants(){return items.filter(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});}
+  function fillSn(keep){
+    var de=lang==="de",list=snPlants().sort(function(a,b){return snRank(a)-snRank(b)||String(a.name).localeCompare(String(b.name),"de",{numeric:true});});
+    var anyH=list.some(function(it){return snHist(it.data.sensor).length>1;});
+    var g=function(k){return '<linearGradient id="snG'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sn-'+k+');stop-opacity:.32"/><stop offset="1" style="stop-color:var(--sn-'+k+');stop-opacity:0"/></linearGradient>';};
+    var h='<div class="dpad">'+head("📈 "+(de?"Sensoren":"Sensors"))+
+      '<p class="snhint">'+(de?"Bodenfeuchte der letzten 14 Tage · <i></i>ab hier gießen · antippen öffnet die Pflanze":"Soil moisture, last 14 days · <i></i>water below this · tap to open the plant")+'</p>'+
+      (anyH||!list.length?'':'<div class="autohint">📈 '+(de?"Für die Kurven: In den Einstellungen unter „Pflanzensensoren“ den <b>Code für Home Assistant</b> und die <b>Firebase-Regel</b> neu kopieren und den alten Nexus-Block jeweils ersetzen. Danach kommt alle 2 Stunden ein Punkt dazu.":"For the curves: in Settings → Plant sensors, copy the <b>Home Assistant code</b> and the <b>Firebase rule</b> again and replace the old Nexus block in each. A new point is then added every 2 hours.")+'</div>')+
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'+g("ok")+g("mid")+g("dry")+'</defs></svg>'+
+      '<div class="snlist">'+(list.length?list.map(snRow).join(""):'<p class="sub">'+(de?"Noch keine Pflanze mit Sensor.":"No plant with a sensor yet.")+'</p>')+'</div></div>';
+    if(keep&&h===snLast)return;
+    var y=dSn.scrollTop;dSn.innerHTML=h;snLast=h;if(keep)dSn.scrollTop=y;
+  }
+  function snListUi(){
+    var b=document.getElementById("bSnList");if(!b)return;
+    b.hidden=!(cat.value==="pflanzen"&&snOn()&&snPlants().length);
+    document.getElementById("bSnListT").textContent=lang==="de"?"Sensoren":"Sensors";
+  }
+  document.getElementById("bSnList").addEventListener("click",function(){fillSn();dSn.showModal();});
+  dSn.addEventListener("click",function(e){
+    if(e.target===dSn||e.target.closest("[data-x]")){dSn.close();return;}
+    var r=e.target.closest("[data-snopen]");if(r)openById(r.getAttribute("data-snopen"));
+  });
   function wStr(t){var d=new Date(t),z=function(n){return (n<10?"0":"")+n;};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes());}
   /* Gießen erkannt → alle Pflanzen außer den winterharten als gegossen eintragen (jedes Ereignis nur einmal).
      Auslöser: das neueste Gießen eines Sensors an einer nicht winterharten Pflanze. Winterharte Pflanzen mit
@@ -4472,6 +4573,7 @@ html.nx-quick #splash{display:none!important}
     if(!SNF)h+='<div class="autohint">'+(de?"Verbinde Nexus mit Home Assistant: Dann siehst du bei jeder Pflanze die Bodenfeuchte, und wenn du gießt, trägt Nexus das automatisch ein.<br><b>1.</b> Regel kopieren und in der Firebase-Konsole unter <b>Firestore Database → Regeln</b> einfügen, dann „Veröffentlichen“.<br><b>2.</b> Verbindung erstellen.":"Connect Nexus to Home Assistant: you'll see the soil moisture of each plant, and watering is recorded automatically.<br><b>1.</b> Copy the rule and paste it in the Firebase console under <b>Firestore Database → Rules</b>, then “Publish”.<br><b>2.</b> Create the connection.")+'</div>'+
       '<div class="acts"><button type="button" class="ghost" data-snrule>📋 '+(de?"1. Regel kopieren":"1. Copy rule")+'</button><button type="button" class="primary" data-snnew>'+(de?"2. Verbindung erstellen":"2. Create connection")+'</button></div>';
     else h+='<div class="autohint" id="snStat">'+snStatTxt()+'</div>'+
+      (SNF.ts&&!Object.keys(SNF.h||{}).length?'<div class="autohint">📈 '+(de?"<b>Neu: Feuchte-Verlauf</b> für die Sensoren-Übersicht. Kopiere den Code für Home Assistant und die Firebase-Regel noch einmal und ersetze jeweils den alten Nexus-Block.":"<b>New: moisture history</b> for the sensor overview. Copy the Home Assistant code and the Firebase rule again and replace the old Nexus block in each.")+'</div>':'')+
       '<div class="autohint">💧 '+(de?"Erkennt ein Sensor das Gießen, trägt Nexus alle Pflanzen außer den winterharten als gegossen ein.":"When a sensor detects watering, Nexus marks all plants except hardy ones as watered.")+'</div>'+
       '<div class="acts"><button type="button" class="primary" data-sncopy>📋 '+(de?"Code für Home Assistant":"Home Assistant code")+'</button><button type="button" class="ghost" data-snrule>📋 '+(de?"Firebase-Regel":"Firebase rule")+'</button><button type="button" class="ghost" data-sndel>'+(de?"Trennen":"Disconnect")+'</button></div>';
     return h+'<div class="autohint" id="snMsg"></div></div>';
@@ -4724,8 +4826,10 @@ html.nx-quick #splash{display:none!important}
 <!-- Vorlagen für die Pflanzensensoren: Home-Assistant-Code und Firebase-Regel (werden in den Einstellungen kopiert) -->
 <script type="text/plain" id="snYamlTpl">
 # ===== Nexus: Pflanzensensoren -> Nexus-App =====
-# Diesen ganzen Block unten an die configuration.yaml anhaengen, speichern
-# und Home Assistant neu starten. Neue Bodenfeuchte-Sensoren kommen automatisch dazu.
+# Version 2 (mit Verlauf fuer die Feuchte-Kurven)
+# Diesen ganzen Block unten an die configuration.yaml anhaengen (einen aelteren Nexus-Block
+# vorher loeschen), speichern und Home Assistant neu starten. Neue Bodenfeuchte-Sensoren
+# kommen automatisch dazu.
 # Nicht oeffentlich teilen - der Block enthaelt deine persoenliche Verbindungsadresse.
 rest_command:
   nexus_werte:
@@ -4750,6 +4854,43 @@ rest_command:
       {%- endif -%}
       {%- endfor -%}
       {"fields":{"ts":{"integerValue":"{{ (as_timestamp(now()) * 1000) | int }}"},"s":{"mapValue":{"fields":{ {{- ns.p | join(',') -}} }}}}}
+  # Verlauf fuer die Kurven: alle 2 Stunden ein Wert je Sensor, 14 Tage lang (168 Plaetze, der aelteste wird ueberschrieben).
+  # Wert = Zeitfenster * 1000 + Feuchte. Sensoren, die seit 6 Stunden nichts gemeldet haben, bekommen keinen neuen Punkt.
+  nexus_verlauf:
+    url: >-
+      __NEXUS_URL__?currentDocument.exists=true&updateMask.fieldPaths=h.x
+      {%- for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'moisture' and is_number(s.state) -%}
+      {%- set dev = device_id(s.entity_id) -%}
+      {%- if dev -%}
+      {%- set ids = device_entities(dev) -%}
+      {%- set x = namespace(at=0) -%}
+      {%- for e in states.sensor if e.entity_id in ids and is_number(e.state) -%}
+      {%- set r = as_timestamp(e.last_reported if e.last_reported is defined else e.last_updated, 0) -%}
+      {%- if r > x.at -%}{%- set x.at = r -%}{%- endif -%}
+      {%- endfor -%}
+      {%- if as_timestamp(now()) - x.at < 21600 -%}&updateMask.fieldPaths=h.z{{ dev }}.k{{ (slot | int) % 168 }}{%- endif -%}
+      {%- endif -%}
+      {%- endfor -%}
+    method: patch
+    content_type: "application/json"
+    payload: >-
+      {%- set ns = namespace(p=[]) -%}
+      {%- for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'moisture' and is_number(s.state) -%}
+      {%- set dev = device_id(s.entity_id) -%}
+      {%- if dev -%}
+      {%- set ids = device_entities(dev) -%}
+      {%- set x = namespace(at=0) -%}
+      {%- for e in states.sensor if e.entity_id in ids and is_number(e.state) -%}
+      {%- set r = as_timestamp(e.last_reported if e.last_reported is defined else e.last_updated, 0) -%}
+      {%- if r > x.at -%}{%- set x.at = r -%}{%- endif -%}
+      {%- endfor -%}
+      {%- if as_timestamp(now()) - x.at < 21600 -%}
+      {%- set m = [[(s.state | float | round(0) | int), 0] | max, 999] | min -%}
+      {%- set ns.p = ns.p + ['"z' ~ dev ~ '":{"mapValue":{"fields":{"k' ~ ((slot | int) % 168) ~ '":{"integerValue":"' ~ ((slot | int) * 1000 + m) ~ '"}}}}'] -%}
+      {%- endif -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {"fields":{"h":{"mapValue":{"fields":{ {{- ns.p | join(',') -}} }}}}}
   nexus_gegossen:
     url: "__NEXUS_URL__?updateMask.fieldPaths=w.z{{ dev }}&updateMask.fieldPaths=ts&currentDocument.exists=true"
     method: patch
@@ -4775,6 +4916,10 @@ automation nexus:
         then:
           - delay: "00:01:00"
       - action: rest_command.nexus_werte
+      - action: rest_command.nexus_verlauf
+        continue_on_error: true
+        data:
+          slot: "{{ (as_timestamp(now()) / 7200) | int }}"
   - id: nexus_giessen_erkennen
     alias: "Nexus: Giessen erkennen"
     description: "Steigt die Bodenfeuchte eines Sensors auf einen Schlag um 8 Prozentpunkte oder mehr, gilt die Pflanze als gegossen."
@@ -4798,20 +4943,25 @@ automation nexus:
           dev: "{{ device_id(trigger.event.data.entity_id) }}"
       - delay: "00:00:02"
       - action: rest_command.nexus_werte
+      - action: rest_command.nexus_verlauf
+        continue_on_error: true
+        data:
+          slot: "{{ (as_timestamp(now()) / 7200) | int }}"
 </script>
 <script type="text/plain" id="snRuleTpl">
     // ===== Nexus: Pflanzensensoren (Home Assistant) =====
     // Firebase-Konsole -> Firestore Database -> Regeln:
-    // Diesen Block direkt UNTER die Zeile  match /databases/{database}/documents {  einfuegen,
-    // dann "Veroeffentlichen" tippen.
+    // Diesen Block direkt UNTER die Zeile  match /databases/{database}/documents {  einfuegen
+    // (einen aelteren Nexus-Sensorblock vorher loeschen), dann "Veroeffentlichen" tippen.
     match /users/{uid}/sensorfeed/{feed} {
       allow read, create, delete: if request.auth != null && request.auth.uid == uid;
       allow update: if (request.auth != null && request.auth.uid == uid)
         || (feed.size() >= 24
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'w', 'ts'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'w', 'ts', 'h'])
             && request.resource.data.s is map && request.resource.data.w is map
             && request.resource.data.ts is int
-            && request.resource.data.s.size() <= 50 && request.resource.data.w.size() <= 50);
+            && request.resource.data.s.size() <= 50 && request.resource.data.w.size() <= 50
+            && (!('h' in request.resource.data) || (request.resource.data.h is map && request.resource.data.h.size() <= 50)));
     }
 </script>
 <script src="firebase-config.js"></script>
@@ -5393,9 +5543,9 @@ function visDraw() {
   const c = visCount(visDocs, user0 && user0.uid), de = L() === "de", fmt = (x) => x.toLocaleString(de ? "de-DE" : "en-GB");
   el.innerHTML = '<em>★ Admin</em><div><b>👁 ' + fmt(c.n) + '</b> <span>' + (de ? "Besucher" : "visitors") + '</span></div><div><b>' + fmt(c.t) + '</b> <span>' + (de ? "heute" : "today") + '</span> · <b>' + fmt(c.v) + '</b> <span>' + (de ? "Aufrufe" : "views") + "</span></div>";
   el.title = de ? "Nur für dich sichtbar · ohne deine eigenen Besuche · höchstens ein Aufruf pro Gerät alle 30 Minuten" : "Only visible to you · without your own visits · at most one view per device every 30 minutes";
-  el.hidden = false; document.body.classList.add("hasvis"); requestAnimationFrame(visFit);
+  el.hidden = false; document.body.classList.add("hasvis", "nx-own"); requestAnimationFrame(visFit);   /* nx-own: Besitzer bestätigt (z. B. Knopf „Sensoren“) */
 }
-function visHide() { const el = $("nxVis"); if (el) el.hidden = true; document.body.classList.remove("hasvis"); }
+function visHide() { const el = $("nxVis"); if (el) el.hidden = true; document.body.classList.remove("hasvis", "nx-own"); }
 let visTimer = null;
 let user0 = null;
 /* Admin-Kästchen: nie über den Knöpfen oben. Wird es eng (kleines Handy, große Systemschrift), rutscht es unter die
