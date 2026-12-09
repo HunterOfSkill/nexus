@@ -3225,7 +3225,8 @@ html.nx-quick #splash{display:none!important}
         var sx=cx+(hx[k][0]-cx)*pk,sy=cy+(hx[k][1]-cy)*pk;
         ctx.strokeStyle="rgba(120,205,255,"+(.7*pk)+")";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(sx,sy);ctx.stroke();
         var sk=hx[(k+2)%6];ctx.strokeStyle="rgba(235,160,110,"+(.28*pk)+")";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(hx[k][0],hx[k][1]);ctx.lineTo(hx[k][0]+(sk[0]-hx[k][0])*pk,hx[k][1]+(sk[1]-hx[k][1])*pk);ctx.stroke();
-        if(T>6.4){var ph=(T*.5+k*.16)%1;glow(cx+(hx[k][0]-cx)*ph,cy+(hx[k][1]-cy)*ph,5,"170,225,255",.85*Math.sin(ph*3.1416));}
+        /* Lichtpunkte fließen auf den Speichen von den äußeren Punkten (Kategorien) ins Zentrum */
+        if(T>6.4){var ph=(T*.5+k*.16)%1,iw=1-ph;glow(cx+(hx[k][0]-cx)*iw,cy+(hx[k][1]-cy)*iw,5,"170,225,255",.85*Math.sin(ph*3.1416));}
       }
       for(k=0;k<6;k++){var tn=5.3+k*.18,pn=ez((T-tn)/.5);if(pn<=0)continue;var pul=1+.18*Math.sin(T*2.2+k*1.1);
         glow(hx[k][0],hx[k][1],S*.17*pn*pul,"70,170,255",.55*pn);
