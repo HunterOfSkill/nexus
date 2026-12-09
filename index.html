@@ -901,6 +901,14 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 .gi.g-s .pl{width:min(24%,40px);right:6px;bottom:6px}
 body[data-cat="pflanzen"] .gi.g-s .hasp .info{padding-right:calc(min(24%,40px) + 6px)}
 .gi.g-s .name{-webkit-hyphens:auto;hyphens:auto}
+/* Pflanze mit Zeichnung + Sensor (Raster groß/mittel): Feuchte und Akku nebeneinander über die volle Breite,
+   die Zeichnung sitzt rechts direkt darüber – bricht die Zeile doch einmal um, wandert sie mit */
+body[data-cat="pflanzen"] .gi.g-m .snl.wpl,body[data-cat="pflanzen"] .gi.g-l .snl.wpl{position:relative;margin-right:-60px}
+body[data-cat="pflanzen"] .gi.g-m .snl.wpl>.pl,body[data-cat="pflanzen"] .gi.g-l .snl.wpl>.pl{right:-3.5px;bottom:calc(100% + 2px)}
+@media (max-width:520px){body[data-cat="pflanzen"] .gi.g-m .snl.wpl,body[data-cat="pflanzen"] .gi.g-l .snl.wpl{margin-right:-48px}body[data-cat="pflanzen"] .gi.g-m .snl.wpl>.pl,body[data-cat="pflanzen"] .gi.g-l .snl.wpl>.pl{right:-5.5px}}
+/* Handy, Raster mittel: Kästchen etwas kompakter, damit Feuchte und Akku (auch „100 %“) nebeneinander passen */
+@media (max-width:520px){.gi.g-m .snl{gap:5px}.gi.g-m .snl .snm,.gi.g-m .snl .snb{padding:2px 6px;gap:3px}}
+@media (max-width:380px){.gi.g-m .snl .snm,.gi.g-m .snl .snb{padding:2px 5px;font-size:.72rem}}
 @media (max-width:340px){.gi.g-s .snl .snm,.gi.g-s .snl .snb{padding:1px 5px;font-size:.72rem}}
 /* ---------- Sensoren-Ansicht: alle Pflanzen mit Sensor untereinander, mit Feuchte-Kurve – direkt dort, wo sonst die Karten sind (nur für den Besitzer) ---------- */
 body:not(.nx-own) #bSnList{display:none!important}
@@ -1800,11 +1808,14 @@ html.nx-quick #splash{display:none!important}
       var idx=gi++,img=it.images[0];
       var pl=(c==="pflanzen"&&it.cat==="pflanzen")?plantFor(it.id,idx,usedPl):"";
       var qy=it.cat==="filament"?'<div class="qty" role="group" aria-label="'+(lang==="de"?"Stückzahl":"Quantity")+'"><button type="button" data-qty="-1" data-qid="'+esc(it.id)+'" aria-label="'+(lang==="de"?"Eins weniger":"One less")+'">−</button><b>'+(parseInt(it.data.stueck,10)||0)+'</b><button type="button" data-qty="1" data-qid="'+esc(it.id)+'" aria-label="'+(lang==="de"?"Eins mehr":"One more")+'">+</button></div>':"";
+      /* Pflanze mit Zeichnung und Sensorwerten: Zeichnung in die Werte-Zeile, damit Feuchte und Akku nebeneinander Platz haben */
+      var sh=it.cat==="pflanzen"?snHtml(it):"",plc=pl;
+      if(pl&&sh){sh=sh.replace('class="snl ','class="snl wpl ').replace(/<\/div>$/,pl+'</div>');plc="";}
       var wi=it.cat==="pflanzen"?wInfo(it):null,wb=wi?'<button type="button" class="wbtn" data-water="'+esc(it.id)+'" title="'+(lang==="de"?"Jetzt gegossen":"Watered now")+'" aria-label="'+(lang==="de"?"Jetzt gegossen":"Watered now")+'">💧</button>':"";
-      return '<div class="cw'+(pl?' hasp':'')+(qy?' hasq':'')+(wb?' hasw':'')+'">'+pl+qy+wb+'<button type="button" class="card '+it.cat+'" data-open="'+esc(it.id)+'"><div class="ph">'+
+      return '<div class="cw'+(pl?' hasp':'')+(qy?' hasq':'')+(wb?' hasw':'')+'">'+plc+qy+wb+'<button type="button" class="card '+it.cat+'" data-open="'+esc(it.id)+'"><div class="ph">'+
         (img?'<img src="'+esc(thumbUrl(img))+'" alt="'+esc(it.name)+'" loading="lazy">':(it.cat==="filament"?spoolSvg(it.data.farbhex):'<span class="ini">'+CATS[it.cat].ini+'</span>'))+
         (it.images.length>1?'<span class="badge">'+it.images.length+'</span>':'')+(it.cat==="filament"&&it.data.logo?'<span class="blogo'+(it.data.logocut?' cut':'')+'"><img src="'+esc(thumbUrl(it.data.logo))+'" alt="'+esc(it.data.marke||"")+'"></span>':'')+'</div>'+
-        '<div class="info"><div class="name">'+esc(it.name)+'</div><div class="tag">'+esc(CATS[it.cat].n[L()])+'</div>'+(function(){var fl=it.cat==="filme"&&it.data.format==="digital"&&it.data.logo?'<span class="flogo'+(it.data.logocut?' cut':'')+'"><img src="'+esc(thumbUrl(it.data.logo))+'" alt="'+esc(it.data.anbieter||"")+'"></span>':'',ch=chips(it);if(fl)return ch?ch.replace(/<\/div>$/,fl+'</div>'):'<div class="chips">'+fl+'</div>';return ch||'<div class="sum">'+summary(it)+'</div>';})()+(wi?wHtml(it,wi):'')+(it.cat==="pflanzen"?snHtml(it):'')+'</div></button></div>';
+        '<div class="info"><div class="name">'+esc(it.name)+'</div><div class="tag">'+esc(CATS[it.cat].n[L()])+'</div>'+(function(){var fl=it.cat==="filme"&&it.data.format==="digital"&&it.data.logo?'<span class="flogo'+(it.data.logocut?' cut':'')+'"><img src="'+esc(thumbUrl(it.data.logo))+'" alt="'+esc(it.data.anbieter||"")+'"></span>':'',ch=chips(it);if(fl)return ch?ch.replace(/<\/div>$/,fl+'</div>'):'<div class="chips">'+fl+'</div>';return ch||'<div class="sum">'+summary(it)+'</div>';})()+(wi?wHtml(it,wi):'')+sh+'</div></button></div>';
     }
     var cls="gi g-"+st.lay;
     if(st.group&&!term){
@@ -4422,9 +4433,13 @@ html.nx-quick #splash{display:none!important}
   /* Werte auffrischen, ohne die Liste neu aufzubauen */
   function snUi(){
     [].forEach.call(document.querySelectorAll("[data-sn]"),function(el){
-      var it=find(el.getAttribute("data-sn")),h=it?snHtml(it):"";
-      if(!h){if(el.parentNode)el.parentNode.removeChild(el);return;}
-      var tmp=document.createElement("div");tmp.innerHTML=h;el.parentNode.replaceChild(tmp.firstChild,el);
+      var it=find(el.getAttribute("data-sn")),h=it?snHtml(it):"",pl=el.querySelector(":scope > .pl");
+      if(!h&&!pl){if(el.parentNode)el.parentNode.removeChild(el);return;}
+      var tmp=document.createElement("div");tmp.innerHTML=h||'<div class="snl" data-sn="'+esc(el.getAttribute("data-sn"))+'"></div>';var nw=tmp.firstChild;
+      if(!pl){el.parentNode.replaceChild(nw,el);return;}
+      el.className=nw.className+" wpl";
+      [].slice.call(el.childNodes).forEach(function(n){if(n!==pl)el.removeChild(n);});
+      [].slice.call(nw.childNodes).forEach(function(n){el.insertBefore(n,pl);});
     });
     var pn=document.querySelector("[data-snp]");
     if(pn&&dView.open&&cur&&cur.id===pn.getAttribute("data-snp")){var tmp2=document.createElement("div");tmp2.innerHTML=snPanel(cur);if(tmp2.firstChild)pn.parentNode.replaceChild(tmp2.firstChild,pn);else pn.parentNode.removeChild(pn);}
