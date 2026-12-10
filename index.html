@@ -964,6 +964,34 @@ body:not(.nx-own) #bSnList{display:none!important}
 .snp.mid .snbar i{background:linear-gradient(90deg,#ffd35a,#ff9f2e)}
 .snp.dry .snbar i{background:linear-gradient(90deg,#ff7a59,#ff3b3b)}
 .snp .wdl{margin-bottom:0}.snp .snwarn{color:#c77700}
+.snp{margin:12px 0 14px}
+/* großes Diagramm in der Pflanzenkarte */
+.snbc{--sn-dry:#c43d2c;--sn-mid:#946e00;--sn-ok:#1d8a4b;margin:2px 0 14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .snbc{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0}}
+:root[data-theme="dark"] .snbc{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0}
+.snbh{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.snbh span{color:var(--muted);font-size:.85rem}
+.snbw{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:4px;height:150px}
+.snbp{position:relative;min-width:0;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.snbp .snsp{width:100%;height:100%}
+.snbc .snsp .gl{stroke:color-mix(in srgb,var(--ink) 11%,transparent)}
+.snbc .snsp .dl{fill:none;stroke:color-mix(in srgb,var(--ink) 7%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
+.snbc .snsp .tl{stroke:color-mix(in srgb,var(--ink) 50%,transparent)}
+.snbc .snsp .ln{stroke-width:2.4}.snbc .snsp .pt{stroke-width:9}
+.snbc .snax{width:30px}.snbc .snax i{font-size:10px;color:var(--muted)}
+.snbc .snax .tk1{stroke:color-mix(in srgb,var(--ink) 70%,transparent)}
+.snbc .snax .tk2{stroke:color-mix(in srgb,var(--ink) 35%,transparent)}
+.snbc .snax .tax{stroke:color-mix(in srgb,var(--ink) 28%,transparent)}
+.sntl{position:absolute;left:4px;transform:translateY(-118%);font-size:.7rem;line-height:1.2;color:var(--muted);white-space:nowrap;pointer-events:none}
+.snbx{position:relative;height:16px;margin:5px 34px 0 0}
+.snbx i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:.68rem;color:var(--muted);white-space:nowrap}
+@media (max-width:440px){.snbx i span{display:none}}   /* Handy: nur der Wochentag, das genaue Datum zeigt das Antippen */
+.snbs{margin-top:6px;font-size:.78rem;line-height:1.4;color:var(--muted)}.snbs b{color:var(--ink)}
+.snbnone{padding:14px;border:1px dashed color-mix(in srgb,var(--ink) 25%,transparent);border-radius:10px;font-size:.85rem;color:var(--muted);text-align:center}
+.snscrub{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed color-mix(in srgb,var(--ink) 60%,transparent);pointer-events:none;z-index:2}
+.snscrub i{position:absolute;left:-7px;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:var(--sn-ok);border:2px solid var(--surface)}
+.snbp.mid .snscrub i{background:var(--sn-mid)}.snbp.dry .snscrub i{background:var(--sn-dry)}
+.snscrub b{position:absolute;left:8px;transform:translateY(-140%);padding:4px 9px;border-radius:9px;background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);font-size:.76rem;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.snscrub.r b{left:auto;right:8px}.snscrub.lo b{transform:translateY(40%)}
 .snform select{width:100%}.snform .wform{margin-top:10px}.snform .wform span{white-space:nowrap;font-size:.9rem}
 .snset .acts{flex-wrap:wrap;justify-content:flex-start}
 /* Werkzeug: Blaupause – Werkzeuge werden als technische Zeichnung Strich für Strich gezeichnet und vermessen */
@@ -2417,9 +2445,9 @@ html.nx-quick #splash{display:none!important}
       '<button type="button" class="vx" data-close="1" title="'+esc(t("close"))+'" aria-label="'+esc(t("close"))+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
       bigHtml(it)+
       (it.images.length>1?'<div class="thumbs">'+it.images.map(function(s,i){return '<img src="'+esc(thumbUrl(s))+'" alt="" data-th="'+i+'" class="'+(i===curIdx?"on":"")+'">';}).join("")+'</div>':'')+
-      '<div class="dpad"><button type="button" class="shareb" data-share="1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'+esc(t("share"))+'</button><div class="tagd">'+esc(CATS[it.cat].n[L()])+'</div><h2>'+esc(it.name)+'</h2>'+(rows?'<dl class="det">'+rows+'</dl>':'')+recipeHtml(it)+
+      '<div class="dpad"><button type="button" class="shareb" data-share="1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'+esc(t("share"))+'</button><div class="tagd">'+esc(CATS[it.cat].n[L()])+'</div><h2>'+esc(it.name)+'</h2>'+(it.cat==="pflanzen"?snPanel(it):'')+(rows?'<dl class="det">'+rows+'</dl>':'')+recipeHtml(it)+
       (it.note?'<p class="nt">'+esc(it.note)+'</p>':'')+
-      (it.cat==="pflanzen"?snPanel(it)+wPanel(it):'')+
+      (it.cat==="pflanzen"?wPanel(it):'')+
       (it.cat==="filament"?'<div class="vqty"><span>'+(lang==="de"?"Stückzahl":"Quantity")+'</span><div class="qty big"><button type="button" data-qty="-1" data-qid="'+esc(it.id)+'" aria-label="−">−</button><b>'+(parseInt(d.stueck,10)||0)+'</b><button type="button" data-qty="1" data-qid="'+esc(it.id)+'" aria-label="+">+</button></div></div>'+
         '<div class="nfcrow" style="margin-bottom:64px"><button type="button" class="ghost" data-nfcw="1">📶 '+(lang==="de"?"NFC-Tag beschreiben":"Write NFC tag")+'</button></div>':'')+
       '<div class="acts"><button type="button" class="ghost" data-edit="1">'+esc(t("edit"))+'</button><button type="button" class="primary" data-close="1">'+esc(t("close"))+'</button></div></div>';
@@ -4425,11 +4453,11 @@ html.nx-quick #splash{display:none!important}
   function snPanel(it){
     if(!snOn()||it.cat!=="pflanzen"||!it.data.sensor)return "";
     var de=lang==="de",s=snOf(it);
-    if(!s)return '<div class="snp old" data-snp="'+esc(it.id)+'"><div class="snbig"><span>🌱</span><span>'+(de?"Der Sensor meldet sich gerade nicht":"The sensor isn't reporting right now")+'</span></div><div class="autohint">'+(de?"Prüfe in Home Assistant, ob er noch verbunden ist (Batterie, Reichweite).":"Check in Home Assistant whether it's still connected (battery, range).")+'</div></div>';
+    if(!s)return '<div class="snp old" data-snp="'+esc(it.id)+'"><div class="snbig"><span>🌱</span><span>'+(de?"Der Sensor meldet sich gerade nicht":"The sensor isn't reporting right now")+'</span></div><div class="autohint">'+(de?"Prüfe in Home Assistant, ob er noch verbunden ist (Batterie, Reichweite).":"Check in Home Assistant whether it's still connected (battery, range).")+'</div>'+snBig(it)+'</div>';
     var m=Math.round(+s.m),lv=snLvl(it,m),age=snAge(s),old=age>SN_OLD,w=+((SNF.w||{})[it.data.sensor])||0;
     return '<div class="snp '+lv+(old?' old':'')+'" data-snp="'+esc(it.id)+'">'+
       '<div class="snbig"><span>🌱</span><b>'+m+' %</b><span class="snst">'+esc(snStTxt(lv))+'</span><small>'+(de?"Bodenfeuchte":"Soil moisture")+(s.n?' · '+esc(s.n):'')+'</small></div>'+
-      '<div class="snbar"><i style="width:'+Math.max(0,Math.min(100,m))+'%"></i></div>'+
+      '<div class="snbar"><i style="width:'+Math.max(0,Math.min(100,m))+'%"></i></div>'+snBig(it)+
       '<dl class="wdl">'+
       '<dt>'+(de?"Gießen ab":"Water below")+'</dt><dd>'+snMin(it)+' %</dd>'+
       (snBat(s)!=null?'<dt>'+(de?"Akku":"Battery")+'</dt><dd'+(snBat(s)<=SN_LOW?' class="snwarn"':'')+'>🔋 '+snBat(s)+' %'+(snBat(s)<=SN_LOW?(de?" – fast leer":" – almost empty"):"")+'</dd>':'')+
@@ -4450,7 +4478,8 @@ html.nx-quick #splash{display:none!important}
       [].slice.call(nw.childNodes).forEach(function(n){el.insertBefore(n,pl);});
     });
     var pn=document.querySelector("[data-snp]");
-    if(pn&&dView.open&&cur&&cur.id===pn.getAttribute("data-snp")){var tmp2=document.createElement("div");tmp2.innerHTML=snPanel(cur);if(tmp2.firstChild)pn.parentNode.replaceChild(tmp2.firstChild,pn);else pn.parentNode.removeChild(pn);}
+    if(pn&&dView.open&&cur&&cur.id===pn.getAttribute("data-snp")){var tmp2=document.createElement("div");tmp2.innerHTML=snPanel(cur);if(tmp2.firstChild)pn.parentNode.replaceChild(tmp2.firstChild,pn);else pn.parentNode.removeChild(pn);
+      var bp=vView.querySelector(".snbp");if(bp&&snScrubLast&&snScrubLast.id===cur.id&&Date.now()-snScrubLast.at<120000)snScrub(bp,snScrubLast.f);}
     var st=document.getElementById("snStat");if(st)st.innerHTML=snStatTxt();
   }
   /* Neue Daten aus Firebase */
@@ -4499,6 +4528,62 @@ html.nx-quick #splash{display:none!important}
       '<path class="gl" d="M0 0H'+W+'M0 50H'+W+'M0 100H'+W+'"/>'+(area?'<path d="'+area+'" fill="url(#snG'+lv+')"/>':'')+
       '<path class="tl" d="M0 '+Y(mn)+'H'+W+'"/><path class="ln" d="'+line+'"/><path class="pt" d="M'+X(la[0])+' '+Y(la[1])+'l.01 0"/></svg>'+SN_AX+'</span>';
   }
+  /* ---------- Großes Diagramm in der Pflanzenkarte ----------
+     14 Tage, unten die Tage, rechts die Skala (bei „jetzt“), gestrichelt der Gießwert.
+     Antippen / mit Finger oder Maus darüberfahren zeigt den genauen Wert zu jedem 2-Stunden-Fenster. */
+  var SNB_W=1000,SN_WD={de:["So","Mo","Di","Mi","Do","Fr","Sa"],en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]},snScrubLast=null;
+  var SNB_AX=(function(){var lab="",mj="",mi="";for(var v=0;v<=100;v+=5){var y=100-v;if(v%25===0){lab+='<i style="top:'+y+'%">'+v+'</i>';mj+="M0 "+y+"H6";}else mi+="M0 "+y+"H3";}
+    return '<span class="snax" aria-hidden="true">'+lab+'<svg viewBox="0 0 6 100" preserveAspectRatio="none" focusable="false"><path class="tk1" d="'+mj+'"/><path class="tk2" d="'+mi+'"/><path class="tax" d="M0 0V100"/></svg></span>';})();
+  function snBX(t,t0){return 4+(t-t0)/SN_N*(SNB_W-8);}   /* t, t0 in 2-Stunden-Fenstern */
+  function snBig(it){
+    var de=lang==="de",pts=snHist(it.data.sensor),s=snOf(it);
+    var hd='<div class="snbh"><b>📈 '+(de?"Verlauf":"History")+'</b><span>'+(de?"letzte 14 Tage":"last 14 days")+'</span></div>';
+    if(pts.length<2)return '<div class="snbc">'+hd+'<div class="snbnone">'+(de?"Verlauf wird gesammelt … – alle 2 Stunden kommt ein Punkt dazu.":"Collecting history … – a new point every 2 hours.")+'</div></div>';
+    var mn=snMin(it),lv=s?snLvl(it,Math.round(+s.m)):"ok",old=!s||snAge(s)>SN_OLD,now=Date.now(),t0=now/SN_SLOT-SN_N;
+    var X=function(sl){return snBX(sl+0.5,t0).toFixed(1);},Y=function(m){return (100-Math.max(0,Math.min(100,m))).toFixed(1);};
+    var segs=[],g=[];pts.forEach(function(p,i){if(i&&p[0]-pts[i-1][0]>3){segs.push(g);g=[];}g.push(p);});segs.push(g);
+    var line="",area="";
+    segs.forEach(function(q){
+      var d=q.map(function(p,i){return (i?"L":"M")+X(p[0])+" "+Y(p[1]);}).join("");
+      line+=d+(q.length===1?"l.01 0":"");
+      if(q.length>1)area+=d+"L"+X(q[q.length-1][0])+" 100L"+X(q[0][0])+" 100Z";
+    });
+    /* Mitternacht: feine Linie; Tagesname (jeder 2. Tag, ab heute) mittig im sichtbaren Teil des Tages */
+    var dl="",lab="",d0=new Date(now);d0.setHours(0,0,0,0);
+    for(var i=0;i<15;i++){
+      var a=new Date(d0);a.setDate(a.getDate()-i);var b=new Date(a);b.setDate(b.getDate()+1);
+      var xa=snBX(a.getTime()/SN_SLOT,t0),xb=snBX(Math.min(b.getTime(),now)/SN_SLOT,t0);
+      if(xa>4&&xa<SNB_W-4)dl+="M"+xa.toFixed(1)+" 0V100";
+      var xc=(Math.max(xa,4)+xb)/2;
+      if(i%2===0&&xb-Math.max(xa,4)>20)lab+='<i style="left:'+(xc/SNB_W*100).toFixed(2)+'%">'+(i===0?(de?"heute":"today"):SN_WD[de?"de":"en"][a.getDay()]+'<span> '+a.getDate()+(de?".":"")+'</span>')+'</i>';
+    }
+    var ms=pts.map(function(p){return p[1];}),la=pts[pts.length-1];
+    var gr='<defs><linearGradient id="snBG'+lv+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sn-'+lv+');stop-opacity:.34"/><stop offset="1" style="stop-color:var(--sn-'+lv+');stop-opacity:0"/></linearGradient></defs>';
+    return '<div class="snbc">'+hd+'<div class="snbw"><div class="snbp '+lv+'" data-pts="'+esc(JSON.stringify(pts))+'" data-t0="'+t0+'" data-snbi="'+esc(it.id)+'">'+
+      '<svg class="snsp '+lv+(old?' old':'')+'" viewBox="0 0 '+SNB_W+' 100" preserveAspectRatio="none" role="img" aria-label="'+esc((de?"Verlauf 14 Tage: ":"14-day history: ")+Math.min.apply(null,ms)+"–"+Math.max.apply(null,ms)+" %")+'">'+gr+
+      '<path class="gl" d="M0 0H'+SNB_W+'M0 25H'+SNB_W+'M0 50H'+SNB_W+'M0 75H'+SNB_W+'M0 100H'+SNB_W+'"/>'+(dl?'<path class="dl" d="'+dl+'"/>':'')+
+      (area?'<path d="'+area+'" fill="url(#snBG'+lv+')"/>':'')+'<path class="tl" d="M0 '+Y(mn)+'H'+SNB_W+'"/><path class="ln" d="'+line+'"/><path class="pt" d="M'+X(la[0])+' '+Y(la[1])+'l.01 0"/></svg>'+
+      '<span class="sntl" style="top:'+Y(mn)+'%">'+(de?"gießen ab ":"water below ")+mn+' %</span><span class="snscrub" hidden><i></i><b></b></span></div>'+SNB_AX+'</div>'+
+      '<div class="snbx">'+lab+'</div>'+
+      '<div class="snbs">'+(de?"Tiefster Wert ":"Lowest ")+'<b>'+Math.min.apply(null,ms)+' %</b> · '+(de?"höchster ":"highest ")+'<b>'+Math.max.apply(null,ms)+' %</b> · '+(de?"Antippen oder darüberfahren zeigt den genauen Wert":"Tap or hover for the exact value")+'</div></div>';
+  }
+  /* genauen Wert an der Stelle zeigen (nächstes 2-Stunden-Fenster) */
+  function snScrub(p,fx){
+    var pts=JSON.parse(p.getAttribute("data-pts")||"[]"),t0=+p.getAttribute("data-t0"),best=null,de=lang==="de";
+    pts.forEach(function(q){var x=snBX(q[0]+0.5,t0),d=Math.abs(x-fx*SNB_W);if(!best||d<best.d)best={d:d,x:x,q:q};});
+    if(!best)return;
+    var sc=p.querySelector(".snscrub"),a=new Date(best.q[0]*SN_SLOT),b=new Date((best.q[0]+1)*SN_SLOT),xp=best.x/SNB_W*100;
+    var day=SN_WD[de?"de":"en"][a.getDay()]+" "+a.getDate()+"."+(a.getMonth()+1)+".";
+    var hrs=de?a.getHours()+"–"+b.getHours()+" Uhr":("0"+a.getHours()).slice(-2)+":00–"+("0"+b.getHours()).slice(-2)+":00";
+    sc.hidden=false;sc.style.left=xp+"%";sc.classList.toggle("r",xp>62);
+    sc.querySelector("i").style.top=(100-best.q[1])+"%";sc.querySelector("b").style.top=(100-best.q[1])+"%";sc.classList.toggle("lo",best.q[1]>=60);   /* Wert oben: Schild darunter, sonst darüber */
+    sc.querySelector("b").textContent=day+", "+hrs+" · "+best.q[1]+" %";
+    snScrubLast={id:p.getAttribute("data-snbi"),f:fx,at:Date.now()};
+  }
+  function snScrubAt(p,cx){var r=p.getBoundingClientRect();if(r.width)snScrub(p,Math.max(0,Math.min(1,(cx-r.left)/r.width)));}
+  vView.addEventListener("pointerdown",function(e){var p=e.target.closest(".snbp");if(p)snScrubAt(p,e.clientX);});
+  vView.addEventListener("pointermove",function(e){var p=e.target.closest(".snbp");if(p&&(e.pointerType==="mouse"||e.buttons||e.pressure))snScrubAt(p,e.clientX);});
+  vView.addEventListener("pointerout",function(e){var p=e.target.closest(".snbp");if(p&&e.pointerType==="mouse"&&!p.contains(e.relatedTarget)){var sc=p.querySelector(".snscrub");if(sc)sc.hidden=true;snScrubLast=null;}});
   function snRow(it){
     var de=lang==="de",s=snOf(it),img=it.images&&it.images[0],sub,v;
     if(s){
@@ -4534,7 +4619,16 @@ html.nx-quick #splash{display:none!important}
     document.getElementById("bSnListT").textContent=lang==="de"?"Sensoren":"Sensors";
   }
   document.getElementById("bSnList").addEventListener("click",function(){snMode=!snModeOn();render();});
-  grid.addEventListener("click",function(e){if(e.target.closest("[data-snmode]")){snMode=false;render();}});
+  grid.addEventListener("click",function(e){
+    if(e.target.closest("[data-snmode]")){snMode=false;render();return;}
+    /* aus der Sensoren-Liste geöffnet: so weit scrollen, dass das ganze Diagramm über den Knöpfen unten zu sehen ist */
+    if(e.target.closest(".snrow[data-open]"))requestAnimationFrame(function(){
+      var c=vView.querySelector(".snbc"),ft=vView.querySelector(".acts");if(!c||!dView.open)return;
+      var cr=c.getBoundingClientRect(),dr=dView.getBoundingClientRect(),fb=ft?ft.getBoundingClientRect().top:dr.bottom;
+      var over=cr.bottom-(Math.min(fb,dr.bottom)-10),room=cr.top-dr.top-8;
+      if(over>0)dView.scrollBy({top:Math.min(over,Math.max(0,room)),behavior:"smooth"});
+    });
+  });
   function wStr(t){var d=new Date(t),z=function(n){return (n<10?"0":"")+n;};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes());}
   /* Gießen erkannt → alle Pflanzen außer den winterharten als gegossen eintragen (jedes Ereignis nur einmal).
      Auslöser: das neueste Gießen eines Sensors an einer nicht winterharten Pflanze. Winterharte Pflanzen mit
