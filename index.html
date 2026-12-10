@@ -44,7 +44,7 @@ input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line
 textarea{resize:vertical;min-height:84px;line-height:1.45}
 .nt{white-space:pre-line}
 body:not(.nx-own) .katonl{display:none!important}
-.onla{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}.katoth{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.katoth .onlb{padding:5px 11px;font-size:.8rem}
+.onla{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}.onlh .katdbg{padding:3px 10px;font-size:.75rem;margin-left:4px}.katoth{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.katoth .onlb{padding:5px 11px;font-size:.8rem}
 .onl{margin-top:8px}.onlb{padding:8px 14px;font-size:.9rem;border-radius:999px}.onlh{white-space:pre-line}.onlh.busy::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;animation:onlsp .8s linear infinite}@keyframes onlsp{to{transform:rotate(360deg)}}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .status{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:12px;color:var(--muted);font-size:.9rem}
@@ -2300,14 +2300,15 @@ html.nx-quick #splash{display:none!important}
           var oth=r.others.length?'<div class="katoth">'+esc(kde()?"Anderes Modell?":"Different model?")+' '+r.others.map(function(u){return '<button type="button" class="ghost onlb" data-katurl="'+esc(u)+'">'+esc(katNice(u).slice(0,48))+'</button>';}).join(" ")+'</div>':"";
           kSet('🔪 '+esc(kde()?"Gefunden bei Knivesandtools: ":"Found on Knivesandtools: ")+'<b>'+esc(r.title)+'</b> <a class="onla" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(kde()?"Seite ↗":"Page ↗")+'</a><br>'+
             esc(did.length?(kde()?"Ergänzt: ":"Filled in: ")+did.join(", "):(Object.keys(r.fields).some(function(k){return r.fields[k]!=null;})?(kde()?"Alles war schon ausgefüllt.":"Everything was already filled in."):(kde()?"Die Seite ließ sich nicht auslesen.":"Couldn't read the page.")))+
-            (did.length?'':(katLast.page?' <button type="button" class="ghost onlb" data-katdbg="1">'+esc(kde()?"Details kopieren":"Copy details")+'</button>':''))+oth);
+            ((document.getElementById("f-typ")||{}).value||(document.getElementById("f-bauart")||{}).value?'':'<br>'+esc(kde()?"Typ und Bauart habe ich auf der Seite nicht erkannt – bitte selbst wählen.":"Couldn't detect type and construction – please choose them."))+
+            (katLast.page?' <button type="button" class="ghost onlb katdbg" data-katdbg="1">'+esc(kde()?"Details kopieren":"Copy details")+'</button>':'')+oth);
         }).catch(function(e){kRun=false;if(kBtn)kBtn.disabled=false;katLast.err=String(e&&e.message||e);kFail(q,kde()?"Die Suche bei Knivesandtools hat gerade nicht geklappt.":"The Knivesandtools lookup didn't work right now.");});
       };
       if(kBtn)kBtn.addEventListener("click",function(){kRunNow(true);});
       if(kH)kH.addEventListener("click",function(e){
         var b=e.target.closest("[data-katurl]");if(b){kEinhand=null;kTypText="";KIDS.forEach(function(id){if(kauto[id]&&!kman[id])kPut(id,"");});kRunNow(true,b.getAttribute("data-katurl"));return;}
         if(e.target.closest("[data-katdbg]")){var dbg="Nexus Messer-Suche\nName: "+(katLast.q||"")+"\nFehler: "+(katLast.err||"–")+"\n\n--- Suche ---\n"+String(katLast.search||"").slice(0,1500)+"\n\n--- Seite ---\n"+String(katLast.page||"").slice(0,5000);
-          try{navigator.clipboard.writeText(dbg).then(function(){toastS(kde()?"Details kopiert – schick sie mir im Chat.":"Details copied.");});}catch(er){}}
+          try{navigator.clipboard.writeText(dbg).then(function(){toastS(kde()?"Details kopiert – schick sie Claude im Chat.":"Details copied.");});}catch(er){}}
       });
       if(!editId){kN.addEventListener("change",function(){clearTimeout(kTm);kTm=setTimeout(function(){kRunNow(false);},300);});kN.addEventListener("input",function(){clearTimeout(kTm);kTm=setTimeout(function(){kRunNow(false);},1800);});}
       kBau();k42();
@@ -3026,34 +3027,58 @@ html.nx-quick #splash{display:none!important}
   function katScore(q,url){
     var slug=katNorm(url.replace(/^.*\/pt\/-/,"").replace(/\.htm$/,"")),qt=katNorm(q).split(" ").filter(Boolean),st=slug.split(" ");
     if(!qt.length)return 0;var hit=qt.filter(function(w){return st.some(function(x){return x===w||(/\d/.test(w)&&x.indexOf(w)===0);})||(w.length>=4&&slug.indexOf(w)!==-1);}).length;
-    return hit/qt.length-Math.max(0,st.length-qt.length-1)*0.03;
+    return hit/qt.length-Math.min(0.3,Math.max(0,st.length-qt.length-1)*0.02);
   }
-  var KAT_LBL={marke:/^(marke|brand|hersteller)$/,serie:/^(serie|series)$/,artnr:/^(produktnummer|product number|artikelnummer)$/,typ:/^(typ|type)$/,
-    oeff:/^(öffnungssystem|öffnungsmechanismus|opening( system| mechanism)?)$/,einhand:/^(einhandöffnung|einhändig (zu )?öffnen|einhandmesser|one.?hand(ed)? opening)$/,erl:/^(erl|erlart|erltyp|angel|tang|tang type)$/,arret:/^(arretierung|verriegelung|lock|locking( mechanism| system)?|lock type)$/,
-    form:/^(klingenform|blade shape)$/,laenge:/^(klingenlänge|blade length)$/,staerke:/^(klingenstärke|klingendicke|blade thickness)$/,
-    stahl:/^(klingenstahl|klingenmaterial|stahlsorte|blade steel|blade material|steel type)$/,haerte:/^(härte|härtegrad|hardness)( ?\(?hrc\)?)?$/,
-    griff:/^(griffmaterial|handle material)$/,gewicht:/^(gewicht|weight)$/,gzu:/^(gesamtlänge geschlossen|länge geschlossen|length closed|closed length)$/,
-    gauf:/^(gesamtlänge geöffnet|gesamtlänge|länge geöffnet|overall length|length open(ed)?|total length)$/};
-  function katLab(s){s=String(s||"").toLowerCase().replace(/[:：]\s*$/,"").trim();for(var k in KAT_LBL)if(KAT_LBL[k].test(s))return k;return null;}
-  /* Datenblatt lesen: „Beschriftung“ und Wert nebeneinander, untereinander oder als Tabelle; dazu die Kurzbeschreibung des Shops */
+  /* Beschriftungen auf Knivesandtools (deutsch und englisch). "=" vorne: nur als ganze Zeile („Länge“ ⏎ „14 cm“), nie als Zeilenanfang */
+  var KAT_LBL={marke:["marke","brand","hersteller","manufacturer"],serie:["serie","series"],artnr:["produktnummer","artikelnummer","product number","article number"],
+    typ:["=typ","=type","messertyp","messerart","art des messers","produkttyp","produktart","type of knife","knife type","=kategorie","=category"],
+    oeff:["öffnungssystem","öffnungsmechanismus","öffnungsart","öffnungshilfe","art der öffnung","=öffnung","opening system","opening mechanism","opening type","type of opening","=opening"],
+    einhand:["einhandöffnung","einhändig zu öffnen","einhändig öffnen","einhändig bedienbar","einhandmesser","one-handed opening","one hand opening","one-hand opening","one-handed knife","one hand knife","=einhändig","=one-handed"],
+    erl:["erlart","erltyp","=erl","=angel","tang type","=tang"],
+    arret:["arretierung","klingenarretierung","art der arretierung","verriegelungssystem","verriegelung","=verschluss","=sperre","locking mechanism","locking system","lock type","type of lock","blade lock","=lock"],
+    form:["klingenform","form der klinge","blade shape","blade style"],
+    laenge:["klingenlänge","länge der klinge","blade length"],
+    staerke:["klingenstärke","klingendicke","blade thickness"],
+    stahl:["klingenstahl","klingenmaterial","stahlsorte","stahltyp","material klinge","blade steel","blade material","type of steel","steel type","material blade","=stahl","=steel"],
+    haerte:["härtegrad","härte (hrc)","härte hrc","härte","hardness (hrc)","hardness hrc","hardness"],
+    griff:["griffmaterial","material griff","material des griffs","handle material","material handle","=griff","=handle"],
+    gewicht:["gewicht","weight"],
+    gzu:["gesamtlänge geschlossen","gesamtlänge eingeklappt","länge geschlossen","länge eingeklappt","length closed","closed length","length folded","folded length"],
+    gauf:["gesamtlänge geöffnet","gesamtlänge offen","gesamtlänge ausgeklappt","länge geöffnet","länge offen","länge ausgeklappt","gesamtlänge","overall length","total length","length open","length opened","length unfolded","=länge","=length"]};
+  var KAT_EX={},KAT_PRE=[];
+  (function(){for(var k in KAT_LBL)KAT_LBL[k].forEach(function(x){var ex=x.charAt(0)==="=";x=ex?x.slice(1):x;KAT_EX[x]=k;if(!ex)KAT_PRE.push([x,k]);});KAT_PRE.sort(function(a,b){return b[0].length-a[0].length;});})();
+  function katLab(s){s=String(s||"").toLowerCase().replace(/\s*[:：]\s*$/,"").replace(/\s+/g," ").trim();return KAT_EX[s]||null;}
+  /* „Marke Benchmade“ in einer Zeile: bekannte Beschriftung am Anfang, kurzer Wert dahinter (kein Satz) */
+  function katLabPre(l){
+    if(l.length>90)return null;var low=l.toLowerCase();
+    for(var i=0;i<KAT_PRE.length;i++){var p=KAT_PRE[i][0];if(low.indexOf(p)!==0)continue;var rest=l.slice(p.length);
+      if(!/^\s*[:：]?\s+\S/.test(rest)&&!/^[:：]\S/.test(rest))continue;var v=rest.replace(/^\s*[:：]?\s*/,"").trim();
+      if(v&&v.length<=60&&v.split(" ").length<=8&&!/[.!?]$/.test(v)&&!katLab(v))return [KAT_PRE[i][1],v];}
+    return null;
+  }
+  /* Datenblatt lesen: Beschriftung und Wert untereinander, mit Doppelpunkt, in einer Zeile oder als Tabelle; dazu Titel, Überschrift und Kurzbeschreibung */
   function katParse(txt){
-    var t=String(txt||""),r={title:((t.match(/^Title:\s*(.+)$/m)||[])[1]||"").replace(/\s*[|–-]\s*Knivesandtools.*$/i,"").trim()};
-    var L=t.split(/\n/).map(function(l){return l.replace(/!\[[^\]]*\]\([^)]*\)/g," ").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[*_`#>]+/g," ").replace(/\s+/g," ").trim();}).filter(Boolean);
+    var t=String(txt||""),r={title:((t.match(/^Title:\s*(.+)$/m)||[])[1]||"").replace(/\s*\|[^|]*knivesandtools[^|]*$/i,"").replace(/\s*[–-]\s*knivesandtools.*$/i,"").trim()};
+    var h1=t.match(/^#\s+(.+)$/m);if(h1)r.h1=h1[1].replace(/[*_`]/g,"").trim();
+    var L=t.split(/\n/).map(function(l){return l.replace(/!\[([^\]]*)\]\([^)]*\)/g," $1 ").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*+•]|\d+\.)\s+/,"").replace(/[*_`#>]+/g," ").replace(/\s+/g," ").trim();}).filter(Boolean);
     L.forEach(function(l,i){
       if(l.indexOf("|")!==-1){var c=l.split("|").map(function(x){return x.trim();}).filter(Boolean);if(c.length>=2){var k0=katLab(c[0]);if(k0&&r[k0]==null)r[k0]=c[1];}return;}
       var mm=l.match(/^([^:]{2,40}):\s*(.+)$/);if(mm){var k1=katLab(mm[1]);if(k1){if(r[k1]==null)r[k1]=mm[2];return;}}
-      var k=katLab(l);if(k&&r[k]==null){var v=L[i+1];if(v&&!katLab(v)&&v.length<=80)r[k]=v;}
+      var k=katLab(l);if(k&&r[k]==null){var v=L[i+1];if(v&&!katLab(v)&&!katLabPre(v)&&v.length<=80)r[k]=v;}
     });
+    L.forEach(function(l){var pv=katLabPre(l);if(pv&&r[pv[0]]==null)r[pv[0]]=pv[1];});
     var sm=t.replace(/\*\*/g,"").match(/Griffmaterial\s*\/\s*Klingenstahl:\s*([^\/\n]+?)\s*\/\s*([^\n]+?)\s+(?:Klingenlänge|Gesamtlänge):\s*([\d.,]+)\s*cm\s+Gewicht:\s*([\d.,]+)\s*g/i);
     if(sm){if(r.griff==null)r.griff=sm[1];if(r.stahl==null)r.stahl=sm[2];if(r.laenge==null)r.laenge=sm[3]+" cm";if(r.gewicht==null)r.gewicht=sm[4]+" g";}
     /* Abschnitt „Größe und Gewicht“ ohne Beschriftung: größte cm-Angabe vor „Gesamtlänge“ = Klingenlänge, die g-Angabe = Gewicht */
-    var gi=L.findIndex(function(l){return /^(größe und gewicht|size and weight)$/i.test(l);});
-    if(gi>=0){var sec=L.slice(gi+1,gi+30),cut=sec.findIndex(function(l){return /^(material|features|merkmale|features & funktionen)/i.test(l);});if(cut>0)sec=sec.slice(0,cut);
+    var gi=L.findIndex(function(l){return /^(größe|maße|abmessungen|dimensions|size)\s*(und|&|and)\s*(gewicht|weight)$/i.test(l);});
+    if(gi>=0&&(r.laenge==null||r.gewicht==null)){var sec=L.slice(gi+1,gi+30),cut=sec.findIndex(function(l){return /^(material|features|merkmale|features & funktionen)/i.test(l);});if(cut>0)sec=sec.slice(0,cut);
       var cms=[],gz=null;sec.some(function(l){if(/gesamtlänge|overall|length/i.test(l))return true;var c=l.match(/^([\d]+[.,]?\d*)\s*cm$/);if(c)cms.push(parseFloat(c[1].replace(",",".")));return false;});
       sec.forEach(function(l){var g=l.match(/^([\d]+[.,]?\d*)\s*(g|kg)$/i);if(g&&gz==null)gz=l;});
       if(r.laenge==null&&cms.length)r.laenge=Math.max.apply(null,cms)+" cm";if(r.gewicht==null&&gz)r.gewicht=gz;}
     if(r.haerte==null){var hl=L.filter(function(l){return /^\d{2}(?:\s*[-–]\s*\d{2})?\s*HRC$/i.test(l);})[0];if(hl)r.haerte=hl;}
-    var pm=t.match(/(\d{1,4}(?:\.\d{3})*,\d{2})\s*€/)||t.match(/€\s*(\d{1,4}(?:,\d{3})*\.\d{2})/);if(pm)r.preis=pm[1];
+    /* Preis: der erste nach der Produkt-Überschrift (davor stehen oft Werbe-Banner) */
+    var tp=t.slice(Math.max(0,t.search(/^#\s+/m))),PR1=/(\d{1,4}(?:\.\d{3})*,\d{2})\s*€/,PR2=/€\s*(\d{1,4}(?:,\d{3})*\.\d{2})/;
+    var pm=tp.match(PR1)||tp.match(PR2)||t.match(PR1)||t.match(PR2);if(pm)r.preis=pm[1];
     return r;
   }
   function katNum(v,unit){
@@ -3063,12 +3088,14 @@ html.nx-quick #splash{display:none!important}
     return isFinite(n)?Math.round(n):null;
   }
   function katPrice(v){var s=String(v||"");if(/,\d{2}$/.test(s))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"");var n=parseFloat(s);return isFinite(n)?n:null;}
+  function katOnePiece(r){return /one ?piece|from one piece|einem stuck|einteilig|integral/.test(katNorm((r.griff||"")+" "+(r.erl||"")));}
   function katTyp(title,r){
     var s=katNorm(title+" "+(r.typ||""));
     if(/kochmesser|santoku|brotmesser|kuchenmesser|gyuto|nakiri|petty|schalmesser|officemesser|filetiermesser|ausbeinmesser|tomatenmesser|steakmesser|kiritsuke|bunka|deba|yanagiba|chef s knife|kitchen knife|bread knife|paring knife/.test(s))return "kueche";
-    if(/taschenmesser|klappmesser|einhandmesser|slipjoint|slip joint|schweizer|pocket knife|folding knife|zweihandmesser/.test(s))return "tasche";
-    if(/feststehend|outdoormesser|jagdmesser|bushcraft|neck knife|survival|fixed blade|fixed knife|dolch|tauchermesser|machete|gurtelmesser/.test(s))return "fest";
-    if(r.arret||r.oeff||r.gzu)return "tasche";
+    if(/taschenmesser|klappmesser|einhandmesser|slipjoint|slip joint|schweizer|pocket ?knife|folding|folder|zweihandmesser|flipper|frame ?lock|liner ?lock|back ?lock|lockback/.test(s))return "tasche";
+    if(r.arret||r.oeff||r.gzu||/^(ja|yes)\b/i.test(String(r.einhand||"").trim()))return "tasche";
+    if(/feststehend|outdoormesser|jagdmesser|bushcraft|neck ?knife|halsmesser|survival|fixed|dolch|tauchermesser|machete|gurtelmesser|schreibtischmesser|desk knife|brief ?offner|letter opener|skinner|bowie|kukri/.test(s))return "fest";
+    if(katOnePiece(r))return "fest";
     return null;
   }
   /* alles zusammen: liefert {title,url,others:[…],fields:{…}} oder null */
@@ -3093,10 +3120,10 @@ html.nx-quick #splash{display:none!important}
   /* Bauart: Klappmesser oder feststehend – bei feststehenden, wenn bekannt, mit Full Tang oder Steckangel */
   function katNice(u){return u.replace(/^.*\/pt\/-/,"").replace(/\.htm$/,"").split("-").map(function(w){return /\d/.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1);}).join(" ");}
   function katBauart(typKey,r,title){
-    var s=katNorm(title+" "+(r.typ||"")),e=katNorm(r.erl||"");
-    if(/taschenmesser|klappmesser|einhandmesser|zweihandmesser|folder|folding|pocket knife|slip ?joint|friction/.test(s)||r.arret||r.oeff||r.gzu||typKey==="tasche")return "klapp";
-    if(!(typKey==="fest"||typKey==="kueche"||/feststehend|fixed|full tang/.test(s)||e))return null;
-    if(/full|durchgehend|voll|ganz|integral/.test(e)||/full tang/.test(s))return "full";
+    var s=katNorm(title+" "+(r.typ||"")),e=katNorm(r.erl||""),one=katOnePiece(r);
+    if(typKey==="tasche")return "klapp";
+    if(!(typKey==="fest"||typKey==="kueche"||/feststehend|fixed|full ?tang/.test(s)||e||one))return null;
+    if(one||/full|durchgehend|voll|ganz|integral/.test(e)||/full ?tang/.test(s))return "full";
     if(/steck|hidden|stick|rat ?tail|partial|halb|teil|push|through|verdeckt/.test(e)||/hidden tang|steckangel/.test(s))return "steck";
     return "fest";
   }
@@ -3108,13 +3135,13 @@ html.nx-quick #splash{display:none!important}
     return pick.then(function(us){
       if(!us.length)return null;
       return katText(us[0],25000).then(function(t){
-        katLast.page=t;var r=katParse(t),title=r.title||katNice(us[0]);
-        var f={hersteller:r.marke||null,typ:katTyp(title,r),stahl:r.stahl||null,griff:r.griff||null,laenge:katNum(r.laenge,"mm"),
+        katLast.page=t;var r=katParse(t),title=r.title||r.h1||katNice(us[0]),all=[title,r.h1||"",us[0].replace(/^.*\/pt\/-/,"").replace(/\.htm$/,"").replace(/-/g," ")].join(" ");
+        var f={hersteller:r.marke||null,typ:katTyp(all,r),stahl:r.stahl||null,griff:r.griff||null,laenge:katNum(r.laenge,"mm"),
           gesamt:katNum(r.gauf,"mm"),gewicht:katNum(r.gewicht,"g"),haerte:r.haerte?String(r.haerte).replace(/\s*hrc\s*/i," HRC").trim():null,
           form:r.form||null,arret:r.arret||null,oeff:r.oeff||null,preis:katPrice(r.preis)};
         if(f.haerte&&!/hrc/i.test(f.haerte))f.haerte+=" HRC";
-        var eh=String(r.einhand||"").toLowerCase().trim();f.bauart=katBauart(f.typ,r,title);
-        return {title:title,url:us[0],others:us.slice(1,5),fields:f,einhand:/^(ja|yes|true)\b/.test(eh)?true:/^(nein|no|false)\b/.test(eh)?false:null,typText:String(r.typ||"")+" "+title};
+        var eh=String(r.einhand||"").toLowerCase().trim();f.bauart=katBauart(f.typ,r,all);
+        return {title:title,url:us[0],others:us.slice(1,5),fields:f,einhand:/^(ja|yes|true)\b/.test(eh)?true:/^(nein|no|false)\b/.test(eh)?false:null,typText:String(r.typ||"")+" "+all};
       });
     });
   }
