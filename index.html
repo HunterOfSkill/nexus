@@ -744,6 +744,29 @@ dl.det dd .p42i{margin-right:5px}
 .chip.fsk{font-weight:700;color:#111;border:0}
 .chip.fsk0{background:#f2f2f2}.chip.fsk6{background:#f7d82a}.chip.fsk12{background:#3cb371}.chip.fsk16{background:#3a8ee6;color:#fff}.chip.fsk18{background:#e53935;color:#fff}
 .gi.g-c .card .chips,.gi.g-s .card .chips{display:none}
+/* Messer-Karten: feste Ordnung */
+.kcard .chips{margin-top:7px;flex-direction:column;align-items:flex-start}
+.kdl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:9px 0 0;font-size:.8rem;line-height:1.3}
+.kdl dt{color:rgba(233,238,242,.58);padding:4px 10px 4px 0;border-top:1px solid rgba(255,255,255,.08)}
+.kdl dd{margin:0;padding:4px 0;color:#eef2f5;text-align:right;border-top:1px solid rgba(255,255,255,.08);overflow-wrap:break-word;hyphens:auto}
+.kdl dt:first-of-type,.kdl dt:first-of-type+dd{border-top:0}
+.kdl dd.kty{grid-column:1/-1;text-align:left;font-weight:600;color:#fff;border-top:0;padding:0 0 5px}
+.kdl dd.kty~dt:first-of-type,.kdl dd.kty~dt:first-of-type+dd{border-top:1px solid rgba(255,255,255,.08)}
+/* Raster: Namen immer zwei Zeilen hoch und Preis ganz unten – so stehen Felder in Karten nebeneinander auf gleicher Höhe */
+.gi.g-m .card.messer .name,.gi.g-l .card.messer .name{line-height:1.35;min-height:2.7em}
+.gi.g-m .card.messer .info,.gi.g-l .card.messer .info{display:flex;flex-direction:column}
+.gi.g-m .card.messer .kcard,.gi.g-l .card.messer .kcard{flex:1;display:flex;flex-direction:column}
+.gi.g-m .card.messer .kpr,.gi.g-l .card.messer .kpr{margin-top:auto}
+.gi.g-m .card.messer .kdl,.gi.g-l .card.messer .kdl{margin-bottom:6px}
+.kpr{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.14);text-align:right;font-weight:700;font-size:.95rem;color:#fff}
+.gi.g-c .card .kcard,.gi.g-s .card .kcard{display:none}
+/* Liste: alles kompakt in einer Zeile */
+.gi.g-list .kdl{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:2px;margin-top:6px;color:#eef2f5}
+.gi.g-list .kdl dt{display:none}
+.gi.g-list .kdl dd{border:0;padding:0;text-align:left;white-space:nowrap}
+.gi.g-list .kdl dd.kty{flex-basis:100%;white-space:normal;padding-bottom:2px}
+.gi.g-list .kdl dd.kty~dt:first-of-type+dd{border-top:0}
+.gi.g-list .kpr{border:0;padding:0;margin-top:5px;text-align:left}
 .fhint{display:block;margin-top:4px;font-size:.78rem;opacity:.75}
 .bg-rezepte{background:
  radial-gradient(ellipse at 30% 20%,rgba(255,220,170,.12),transparent 55%),
@@ -1594,12 +1617,20 @@ html.nx-quick #splash{display:none!important}
       if(d.hersteller)ch("🏷",d.hersteller);
       if(d.artnr)ch("#",d.artnr);
     }else if(c==="messer"){
+      /* feste Ordnung: oben Hersteller und § 42a, darunter immer gleiche Zeilen (Typ, Klinge, Stahl, Gewicht), unten rechts der Preis */
       if(d.hersteller)ch("🏷",d.hersteller,"hi");
-      if(d.typ)ch("🔪",ol("typ"));
       if(d.p42a){var p42=d.p42a==="ja";ch(p42?"✓":"✗",p42?(de?"§ 42a-konform":"§ 42a compliant"):d.p42a==="verbot"?(de?"Verbotener Gegenstand":"Prohibited item"):(de?"§ 42a: Führverbot":"§ 42a: carry ban"),p42?"p42ok":"p42no");}
-      if(d.laenge)ch("📏",d.laenge+" mm");
-      if(d.stahl)ch("⚙",d.stahl);
-      if(d.gewicht)ch("⚖",d.gewicht+" g");
+      var kr=[],ty=d.typ?ol("typ"):"",ba=d.bauart==="full"?"Full Tang":d.bauart==="steck"?(de?"Steckangel":"Hidden tang"):"";
+      if(!ty&&d.bauart)ty=ol("bauart");else if(ty&&ba)ty+=" · "+ba;
+      if(ty)kr.push(["",ty]);
+      if(d.laenge)kr.push([de?"Klinge":"Blade",d.laenge+" mm"]);
+      if(d.stahl)kr.push([de?"Stahl":"Steel",d.stahl]);
+      if(d.gewicht)kr.push([de?"Gewicht":"Weight",d.gewicht+" g"]);
+      var kp=d.preis?optLabel(fieldOf(c,"preis"),d.preis):"";
+      if(!o.length&&!kr.length&&!kp)return "";
+      return '<div class="kcard">'+(o.length?'<div class="chips">'+o.join("")+'</div>':'')+
+        (kr.length?'<dl class="kdl">'+kr.map(function(x){return x[0]?'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>':'<dd class="kty">'+esc(x[1])+'</dd>';}).join("")+'</dl>':'')+
+        (kp?'<div class="kpr">'+esc(kp)+'</div>':'')+'</div>';
     }else if(c==="schuhe"){
       if(d.groesse)ch("📐","EU "+d.groesse,"hi");
       if(d.typ)ch("👟",ol("typ")+(d.hoehe?" · "+ol("hoehe"):""));
