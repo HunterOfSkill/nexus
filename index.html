@@ -926,6 +926,8 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 .snl .snb{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.26)}
 .snl .snb.low{background:rgba(255,80,60,.18);border-color:rgba(255,90,70,.6);color:#ffb3a6}
 .snl.old .snb{opacity:.55;filter:grayscale(1)}
+.gi.g-s .snl .snpg{display:none}
+.snrate{color:var(--muted);font-weight:400}
 /* Werte nie mitten im Kästchen umbrechen („30 %“ bleibt zusammen) */
 .snl .snm,.snl .snb{white-space:nowrap}
 /* Raster klein: Kästchen etwas schmaler, Pflanzen-Zeichnung kleiner – so haben Name, Feuchte und Akku Platz */
@@ -4710,6 +4712,7 @@ html.nx-quick #splash{display:none!important}
     var m=Math.round(+s.m),old=snAge(s)>SN_OLD,de=lang==="de",b=snBat(s);
     return '<div class="snl '+snLvl(it,m)+(old?' old':'')+'" data-sn="'+esc(it.id)+'"><span class="snm" title="'+(de?"Bodenfeuchte ":"Soil moisture ")+m+' %">🌱 <b>'+m+' %</b></span>'+
       (b!=null?'<span class="snb'+(b<=SN_LOW?' low':'')+'" title="'+esc(snBatTxt(b))+'" aria-label="'+esc(snBatTxt(b))+'">🔋 <b>'+b+' %</b></span>':'')+
+      (function(){if(old)return "";var pg=snProg(it),t=snProgTxt(pg,1);return t?'<span class="snb snpg" title="'+esc(snProgTxt(pg))+'">⏳ <b>'+esc(t)+'</b></span>':'';})()+
       (old?'<small>'+(de?"keine neuen Werte":"no new data")+'</small>':'')+'</div>';
   }
   function snPanel(it){
@@ -4722,6 +4725,7 @@ html.nx-quick #splash{display:none!important}
       '<div class="snbar"><i style="width:'+Math.max(0,Math.min(100,m))+'%"></i></div>'+snBig(it)+
       '<dl class="wdl">'+
       '<dt>'+(de?"Gießen ab":"Water below")+'</dt><dd>'+snMin(it)+' %</dd>'+
+      (function(){var pg=snProg(it);if(!pg||old)return "";return '<dt>'+(de?"Prognose":"Forecast")+'</dt><dd>⏳ '+esc(snProgTxt(pg))+(pg.rate?'<small class="snrate"> (−'+esc(pg.rate.toLocaleString(de?"de-DE":"en-GB",{maximumFractionDigits:1}))+(de?" % pro Tag)":" % per day)")+'</small>':'')+'</dd>';})()+
       (snBat(s)!=null?'<dt>'+(de?"Akku":"Battery")+'</dt><dd'+(snBat(s)<=SN_LOW?' class="snwarn"':'')+'>🔋 '+snBat(s)+' %'+(snBat(s)<=SN_LOW?(de?" – fast leer":" – almost empty"):"")+'</dd>':'')+
       (s.t!=null&&!isNaN(+s.t)?'<dt>'+(de?"Temperatur":"Temperature")+'</dt><dd>🌡 '+esc((+s.t).toLocaleString(de?"de-DE":"en-GB",{maximumFractionDigits:1}))+' °C</dd>':'')+
       '<dt>'+(de?"Messwert":"Reading")+'</dt><dd'+(old?' class="snwarn"':'')+'>'+(isFinite(age)?esc((de?"vor ":"")+wDur(age)+(de?"":" ago")):"–")+(old?(de?" – keine neuen Werte":" – no new data"):"")+'</dd>'+
@@ -4773,6 +4777,38 @@ html.nx-quick #splash{display:none!important}
     '<path class="tk2" d="M0 10H3M0 20H3M0 30H3M0 40H3M0 60H3M0 70H3M0 80H3M0 90H3"/><path class="tax" d="M0 0V100"/></svg></span>';
   /* Lücken (Sensor hatte keine Verbindung): gestrichelt verbinden, auch vom letzten Punkt bis „jetzt“.
      Liefert den Pfad und die Mitten der Lücken (für die Beschriftung „keine Verbindung“). */
+  /* ---------- Gieß-Prognose ----------
+     Nimmt die Werte seit dem letzten Gießen (Sprung um 5 % oder mehr, lückenlos), lässt die ersten 6 Std. weg
+     (da sackt das Wasser nach unten) und legt eine Gerade durch. Aus „% pro Tag“ und dem Abstand zur Gießgrenze
+     ergibt sich, wann gegossen werden muss. Ergebnis: {rate, days, at} | {flat:1} | {few:1} | null (kein Sensor) */
+  function snProg(it){
+    var s=snOf(it);if(!s)return null;
+    var pts=snHist(it.data.sensor).slice(),now=Date.now(),ns=now/SN_SLOT,m=+s.m;
+    if(!pts.length||ns-pts[pts.length-1][0]>=1)pts.push([ns,m]);
+    var i0=0;
+    for(var i=pts.length-1;i>0;i--){if(pts[i][0]-pts[i-1][0]>6||pts[i][1]-pts[i-1][1]>=5){i0=i;break;}}
+    var seg=pts.slice(i0);
+    if(seg.length>=8&&seg[seg.length-1][0]-seg[0][0]>9){var s0=seg[0][0];seg=seg.filter(function(p){return p[0]-s0>=3;});}
+    if(seg.length<4||seg[seg.length-1][0]-seg[0][0]<6)return {few:1};
+    var n=seg.length,sx=0,sy=0,sxx=0,sxy=0;
+    seg.forEach(function(p){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1];});
+    var den=n*sxx-sx*sx;if(!den)return {few:1};
+    var rate=-((n*sxy-sx*sy)/den)*12;   /* % pro Tag (12 Fenster à 2 Std.) */
+    if(!(rate>=0.5))return {flat:1};
+    var days=Math.max(0,(m-snMin(it))/rate);
+    return {rate:rate,days:days,at:now+days*864e5};
+  }
+  function snProgTxt(pg,short){
+    var de=lang==="de";if(!pg)return "";
+    if(pg.few)return short?"":(de?"Noch zu wenig Verlauf seit dem letzten Gießen":"Not enough history since the last watering yet");
+    if(pg.flat)return short?"":(de?"Trocknet kaum – keine Prognose":"Barely drying – no forecast");
+    var d=pg.days;
+    if(d<0.5)return short?(de?"heute":"today"):(de?"Heute gießen":"Water today");
+    if(short)return "in "+(d>=60?"60+":Math.round(d))+(de?" T.":" d");
+    var dd=d>=60?(de?"über 60 Tagen":"over 60 days"):(Math.round(d)===1?(de?"ca. 1 Tag":"about 1 day"):(de?"ca. ":"about ")+Math.round(d)+(de?" Tagen":" days"));
+    var dt="";try{dt=new Date(pg.at).toLocaleDateString(de?"de-DE":"en-GB",{weekday:"short",day:"2-digit",month:"2-digit"});}catch(e){}
+    return (de?"Gießen in ":"Water in ")+dd+(d<60&&dt?" · "+dt:"");
+  }
   function snGaps(segs,X,Y){
     var d="",mids=[],nowSl=Math.floor(Date.now()/SN_SLOT);
     for(var i=1;i<segs.length;i++){var a=segs[i-1][segs[i-1].length-1],b=segs[i][0];
@@ -4861,7 +4897,7 @@ html.nx-quick #splash{display:none!important}
     var de=lang==="de",s=snOf(it),img=it.images&&it.images[0],sub,v;
     if(s){
       var m=Math.round(+s.m),lv=snLvl(it,m),old=snAge(s)>SN_OLD,b=snBat(s);
-      sub='<span class="'+lv+'">'+esc(snStTxt(lv))+'</span>'+(b!=null?'<span'+(b<=SN_LOW?' class="bl"':'')+' title="'+esc(snBatTxt(b))+'">🔋 '+b+' %</span>':'')+(old?'<span>'+(de?"keine neuen Werte":"no new data")+'</span>':'');
+      sub='<span class="'+lv+'">'+esc(snStTxt(lv))+'</span>'+(b!=null?'<span'+(b<=SN_LOW?' class="bl"':'')+' title="'+esc(snBatTxt(b))+'">🔋 '+b+' %</span>':'')+(function(){if(old)return "";var t=snProgTxt(snProg(it),1);return t?'<span>⏳ '+esc(t)+'</span>':'';})()+(old?'<span>'+(de?"keine neuen Werte":"no new data")+'</span>':'');
       v='<span class="snv '+lv+(old?' old':'')+'" title="'+esc((de?"Bodenfeuchte ":"Soil moisture ")+m+" %")+'">'+m+' %</span>';
     }else{sub='<span>'+(de?"Sensor sendet gerade nichts":"Sensor is not sending")+'</span>';v='<span class="snv none">–</span>';}
     return '<button type="button" class="card pflanzen snrow" data-open="'+esc(it.id)+'"><span class="th">'+(img?'<img src="'+esc(thumbUrl(img))+'" alt="" loading="lazy">':esc(CATS.pflanzen.ini||"P"))+'</span>'+
