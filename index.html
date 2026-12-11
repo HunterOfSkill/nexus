@@ -975,6 +975,8 @@ body:not(.nx-own) #bSnList{display:none!important}
 .snsp .pt{fill:none;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .snsp.ok .ln,.snsp.ok .pt{stroke:var(--sn-ok)}.snsp.mid .ln,.snsp.mid .pt{stroke:var(--sn-mid)}.snsp.dry .ln,.snsp.dry .pt{stroke:var(--sn-dry)}
 .snsp.old{filter:grayscale(1);opacity:.6}
+.snsp .gp{fill:none;stroke:color-mix(in srgb,var(--ink,#f1f5f3) 55%,transparent);stroke-width:1.6;stroke-dasharray:3 4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sngap{position:absolute;transform:translate(-50%,-50%);font-size:.66rem;line-height:1.15;color:var(--muted);white-space:nowrap;pointer-events:none;text-align:center}
 .snv{position:relative;z-index:1;min-width:58px;padding:6px 9px;border-radius:11px;border:1px solid;font-weight:700;font-size:1.08rem;text-align:center;white-space:nowrap}
 .snv.ok{color:var(--sn-ok);background:rgba(127,224,160,.14);border-color:rgba(127,224,160,.55)}
 .snv.mid{color:var(--sn-mid);background:rgba(245,211,107,.14);border-color:rgba(245,211,107,.55)}
@@ -4769,6 +4771,16 @@ html.nx-quick #splash{display:none!important}
   var SN_AX='<span class="snax" aria-hidden="true"><i style="top:0">100</i><i style="top:50%">50</i><i style="top:100%">0</i>'+
     '<svg viewBox="0 0 6 100" preserveAspectRatio="none" focusable="false"><path class="tk1" d="M0 0H6M0 50H6M0 100H6"/>'+
     '<path class="tk2" d="M0 10H3M0 20H3M0 30H3M0 40H3M0 60H3M0 70H3M0 80H3M0 90H3"/><path class="tax" d="M0 0V100"/></svg></span>';
+  /* Lücken (Sensor hatte keine Verbindung): gestrichelt verbinden, auch vom letzten Punkt bis „jetzt“.
+     Liefert den Pfad und die Mitten der Lücken (für die Beschriftung „keine Verbindung“). */
+  function snGaps(segs,X,Y){
+    var d="",mids=[],nowSl=Math.floor(Date.now()/SN_SLOT);
+    for(var i=1;i<segs.length;i++){var a=segs[i-1][segs[i-1].length-1],b=segs[i][0];
+      d+="M"+X(a[0])+" "+Y(a[1])+"L"+X(b[0])+" "+Y(b[1]);mids.push({x:(+X(a[0])+ +X(b[0]))/2,y:(+Y(a[1])+ +Y(b[1]))/2,w:+X(b[0])-+X(a[0])});}
+    var q=segs[segs.length-1],la=q[q.length-1];
+    if(nowSl-la[0]>3){d+="M"+X(la[0])+" "+Y(la[1])+"L"+X(nowSl)+" "+Y(la[1]);mids.push({x:(+X(la[0])+ +X(nowSl))/2,y:+Y(la[1]),w:+X(nowSl)-+X(la[0]),open:1});}
+    return {d:d,mids:mids};
+  }
   function snSpark(it){
     var de=lang==="de",pts=snHist(it.data.sensor),s=snOf(it);
     if(pts.length<2)return '<span class="snc"><span class="snsp nohist">'+(de?"Verlauf wird gesammelt …":"Collecting history …")+'</span>'+SN_AX+'</span>';
@@ -4786,7 +4798,7 @@ html.nx-quick #splash{display:none!important}
     var la=pts[pts.length-1];
     return '<span class="snc"><svg class="snsp '+lv+(old?' old':'')+'" viewBox="0 0 '+W+' 100" preserveAspectRatio="none" role="img" aria-label="'+esc((de?"Verlauf: ":"History: ")+Math.min.apply(null,ms)+"–"+Math.max.apply(null,ms)+" %, "+(de?"gießen ab ":"water below ")+mn+" %")+'">'+
       '<path class="gl" d="M0 0H'+W+'M0 50H'+W+'M0 100H'+W+'"/>'+(area?'<path d="'+area+'" fill="url(#snG'+lv+')"/>':'')+
-      '<path class="tl" d="M0 '+Y(mn)+'H'+W+'"/><path class="ln" d="'+line+'"/><path class="pt" d="M'+X(la[0])+' '+Y(la[1])+'l.01 0"/></svg>'+SN_AX+'</span>';
+      '<path class="tl" d="M0 '+Y(mn)+'H'+W+'"/>'+(function(){var gp=snGaps(segs,X,Y).d;return gp?'<path class="gp" d="'+gp+'"/>':'';})()+'<path class="ln" d="'+line+'"/><path class="pt" d="M'+X(la[0])+' '+Y(la[1])+'l.01 0"/></svg>'+SN_AX+'</span>';
   }
   /* ---------- Großes Diagramm in der Pflanzenkarte ----------
      14 Tage, unten die Tage, rechts die Skala (bei „jetzt“), gestrichelt der Gießwert.
@@ -4817,12 +4829,13 @@ html.nx-quick #splash{display:none!important}
       var xc=(Math.max(xa,4)+xb)/2;
       if(i%2===0&&xb-Math.max(xa,4)>20)lab+='<i style="left:'+(xc/SNB_W*100).toFixed(2)+'%">'+(i===0?(de?"heute":"today"):SN_WD[de?"de":"en"][a.getDay()]+'<span> '+a.getDate()+(de?".":"")+'</span>')+'</i>';
     }
-    var ms=pts.map(function(p){return p[1];}),la=pts[pts.length-1];
+    var ms=pts.map(function(p){return p[1];}),la=pts[pts.length-1],gaps=snGaps(segs,X,Y);
     var gr='<defs><linearGradient id="snBG'+lv+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sn-'+lv+');stop-opacity:.34"/><stop offset="1" style="stop-color:var(--sn-'+lv+');stop-opacity:0"/></linearGradient></defs>';
     return '<div class="snbc">'+hd+'<div class="snbw"><div class="snbp '+lv+'" data-pts="'+esc(JSON.stringify(pts))+'" data-t0="'+t0+'" data-snbi="'+esc(it.id)+'">'+
       '<svg class="snsp '+lv+(old?' old':'')+'" viewBox="0 0 '+SNB_W+' 100" preserveAspectRatio="none" role="img" aria-label="'+esc((de?"Verlauf 14 Tage: ":"14-day history: ")+Math.min.apply(null,ms)+"–"+Math.max.apply(null,ms)+" %")+'">'+gr+
       '<path class="gl" d="M0 0H'+SNB_W+'M0 25H'+SNB_W+'M0 50H'+SNB_W+'M0 75H'+SNB_W+'M0 100H'+SNB_W+'"/>'+(dl?'<path class="dl" d="'+dl+'"/>':'')+
-      (area?'<path d="'+area+'" fill="url(#snBG'+lv+')"/>':'')+'<path class="tl" d="M0 '+Y(mn)+'H'+SNB_W+'"/><path class="ln" d="'+line+'"/><path class="pt" d="M'+X(la[0])+' '+Y(la[1])+'l.01 0"/></svg>'+
+      (area?'<path d="'+area+'" fill="url(#snBG'+lv+')"/>':'')+'<path class="tl" d="M0 '+Y(mn)+'H'+SNB_W+'"/>'+(gaps.d?'<path class="gp" d="'+gaps.d+'"/>':'')+'<path class="ln" d="'+line+'"/><path class="pt" d="M'+X(la[0])+' '+Y(la[1])+'l.01 0"/></svg>'+
+      gaps.mids.map(function(m){return m.w<70?'':'<span class="sngap" style="left:'+Math.max(14,Math.min(86,m.x/SNB_W*100)).toFixed(2)+'%;top:'+Math.max(12,Math.min(88,m.y-10)).toFixed(1)+'%">📡 '+(de?"keine Verbindung":"no connection")+'</span>';}).join("")+
       '<span class="sntl" style="top:'+Y(mn)+'%">'+(de?"gießen ab ":"water below ")+mn+' %</span><span class="snscrub" hidden><i></i><b></b></span></div>'+SNB_AX+'</div>'+
       '<div class="snbx">'+lab+'</div>'+
       '<div class="snbs">'+(de?"Tiefster Wert ":"Lowest ")+'<b>'+Math.min.apply(null,ms)+' %</b> · '+(de?"höchster ":"highest ")+'<b>'+Math.max.apply(null,ms)+' %</b> · '+(de?"Antippen oder darüberfahren zeigt den genauen Wert":"Tap or hover for the exact value")+'</div></div>';
