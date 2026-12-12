@@ -929,7 +929,8 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 .gi.g-s .snl .snpg{display:none}
 .snrate{color:var(--muted);font-weight:400}
 .wivh{color:var(--muted);font-weight:400}
-.sntag{font-weight:600;color:var(--ink,#f1f5f3);opacity:.85}
+.sntag{font-weight:700;color:#eef3f0;display:inline-flex;align-items:center;gap:4px}
+.snprobe{width:.72em;height:1.75em;flex:none;margin:-3px 0}
 /* Werte nie mitten im Kästchen umbrechen („30 %“ bleibt zusammen) */
 .snl .snm,.snl .snb{white-space:nowrap}
 /* Raster klein: Kästchen etwas schmaler, Pflanzen-Zeichnung kleiner – so haben Name, Feuchte und Akku Platz */
@@ -4718,7 +4719,9 @@ html,body{touch-action:pan-x pan-y}</style>
      danach Sensoren ohne aktuelle Werte, dann alle anderen nach Name */
   function snAny(){return snOn()||items.some(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});}
   /* Sensornummer aus dem Gerätenamen („Nr. 3“ → 3) – für die Reihenfolge in der Sensoren-Ansicht */
-  function snTag(it){var o=SNF&&SNF.s&&SNF.s[it.data.sensor];return o&&o.n?'<span class="sntag">📡 '+esc(o.n)+'</span>':'';}
+  /* kleines Bild eines Bodenfeuchte-Sensors: weißer Kopf, langer dunkler Stab */
+  var SN_PROBE='<svg class="snprobe" viewBox="0 0 10 26" aria-hidden="true" focusable="false"><rect x="1.5" y=".5" width="7" height="9" rx="2.6" fill="#f3f5f4" stroke="rgba(0,0,0,.35)" stroke-width=".6"/><circle cx="5" cy="3.6" r=".8" fill="#9aa6a0"/><path d="M3.6 9.5h2.8l-.5 13.2L5 25.5l-.9-2.8z" fill="#3a3f3c" stroke="rgba(255,255,255,.35)" stroke-width=".5"/></svg>';
+  function snTag(it){var o=SNF&&SNF.s&&SNF.s[it.data.sensor];return o&&o.n?'<span class="sntag">'+SN_PROBE+esc(o.n)+'</span>':'';}
   function snNo(it){var o=SNF&&SNF.s&&SNF.s[it.data.sensor],mm=o&&String(o.n||"").match(/\d+/);return mm?+mm[0]:1e6;}
   function snRank(it){if(it.cat!=="pflanzen"||!it.data.sensor)return 1e6;var s=snOf(it);if(!s)return 1e5;return Math.round(+s.m)-snMin(it)+(snAge(s)>SN_OLD?1e4:0);}
   function snMin(it){var v=parseInt(it.data.sensorMin,10);return v>=0&&v<=100?v:snMinDef(it.data.wasser);}
@@ -4947,7 +4950,7 @@ html,body{touch-action:pan-x pan-y}</style>
     var on=cat.value==="pflanzen"&&snOn()&&snPlants().length>0;
     b.hidden=!on;if(!on)snMode=false;
     b.classList.toggle("on",snModeOn());b.setAttribute("aria-pressed",snModeOn()?"true":"false");
-    document.getElementById("bSnListT").textContent=lang==="de"?"Sensoren":"Sensors";
+    var nS=snKeys().length;document.getElementById("bSnListT").textContent=(lang==="de"?"Sensoren":"Sensors")+(nS?" ("+nS+")":"");
   }
   document.getElementById("bSnList").addEventListener("click",function(){snMode=!snModeOn();render();});
   grid.addEventListener("click",function(e){
