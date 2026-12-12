@@ -928,6 +928,7 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 .snl.old .snb{opacity:.55;filter:grayscale(1)}
 .gi.g-s .snl .snpg{display:none}
 .snrate{color:var(--muted);font-weight:400}
+.sntag{font-weight:600;color:var(--ink,#f1f5f3);opacity:.85}
 /* Werte nie mitten im Kästchen umbrechen („30 %“ bleibt zusammen) */
 .snl .snm,.snl .snb{white-space:nowrap}
 /* Raster klein: Kästchen etwas schmaler, Pflanzen-Zeichnung kleiner – so haben Name, Feuchte und Akku Platz */
@@ -4716,6 +4717,7 @@ html.nx-quick #splash{display:none!important}
      danach Sensoren ohne aktuelle Werte, dann alle anderen nach Name */
   function snAny(){return snOn()||items.some(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});}
   /* Sensornummer aus dem Gerätenamen („Nr. 3“ → 3) – für die Reihenfolge in der Sensoren-Ansicht */
+  function snTag(it){var o=SNF&&SNF.s&&SNF.s[it.data.sensor];return o&&o.n?'<span class="sntag">📡 '+esc(o.n)+'</span>':'';}
   function snNo(it){var o=SNF&&SNF.s&&SNF.s[it.data.sensor],mm=o&&String(o.n||"").match(/\d+/);return mm?+mm[0]:1e6;}
   function snRank(it){if(it.cat!=="pflanzen"||!it.data.sensor)return 1e6;var s=snOf(it);if(!s)return 1e5;return Math.round(+s.m)-snMin(it)+(snAge(s)>SN_OLD?1e4:0);}
   function snMin(it){var v=parseInt(it.data.sensorMin,10);return v>=0&&v<=100?v:snMinDef(it.data.wasser);}
@@ -4920,7 +4922,7 @@ html.nx-quick #splash{display:none!important}
       v='<span class="snv '+lv+(old?' old':'')+'" title="'+esc((de?"Bodenfeuchte ":"Soil moisture ")+m+" %")+'">'+m+' %</span>';
     }else{sub='<span>'+(de?"Sensor sendet gerade nichts":"Sensor is not sending")+'</span>';v='<span class="snv none">–</span>';}
     return '<button type="button" class="card pflanzen snrow" data-open="'+esc(it.id)+'"><span class="th">'+(img?'<img src="'+esc(thumbUrl(img))+'" alt="" loading="lazy">':esc(CATS.pflanzen.ini||"P"))+'</span>'+
-      '<span class="tx"><span class="nm">'+esc(it.name)+'</span><span class="sub">'+sub+'</span></span>'+snSpark(it)+v+'</button>';
+      '<span class="tx"><span class="nm">'+esc(it.name)+'</span><span class="sub">'+snTag(it)+sub+'</span></span>'+snSpark(it)+v+'</button>';
   }
   function snPlants(){return items.filter(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});}
   /* Sensoren-Ansicht an/aus: ersetzt in „Pflanzen“ die Karten durch die Liste (Knopf „📈 Sensoren“, nur Besitzer) */
