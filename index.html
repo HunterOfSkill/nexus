@@ -928,6 +928,7 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 .snl.old .snb{opacity:.55;filter:grayscale(1)}
 .gi.g-s .snl .snpg{display:none}
 .snrate{color:var(--muted);font-weight:400}
+.wivh{color:var(--muted);font-weight:400}
 .sntag{font-weight:600;color:var(--ink,#f1f5f3);opacity:.85}
 /* Werte nie mitten im Kästchen umbrechen („30 %“ bleibt zusammen) */
 .snl .snm,.snl .snb{white-space:nowrap}
@@ -4577,10 +4578,7 @@ html.nx-quick #splash{display:none!important}
       '<div class="wbar big"><i style="width:'+Math.round((wi?wi.fr:0)*100)+'%"></i></div>'+
       '<dl class="wdl"><dt>'+(de?"Zuletzt gegossen":"Last watered")+'</dt><dd>'+(wi&&wi.last?esc((de?"vor ":"")+wDur(wi.since)+(de?"":" ago"))+' <small>'+esc(wDate(wi.last))+'</small>':'–')+'</dd>'+
       '<dt>'+(de?"Nächstes Gießen":"Next watering")+'</dt><dd>'+(wi&&wi.last?esc(wDate(wi.due)):(de?"sofort":"now"))+'</dd></dl>'+
-      '<label class="wlab">'+(de?"Gießintervall":"Watering interval")+': <b data-wivl="1">'+esc(wIvTxt(iv))+'</b></label>'+
-      '<input type="range" class="wrange" min="1" max="60" step="1" value="'+iv+'" data-wint="'+esc(it.id)+'" aria-label="'+(de?"Gießintervall in Tagen":"Watering interval in days")+'">'+
-      '<div class="wscale"><span>1</span><span>7</span><span>14</span><span>30</span><span>60 '+(de?"Tage":"days")+'</span></div>'+
-      wLinkHtml(it)+
+      '<label class="wlab">'+(de?"Gießintervall":"Watering interval")+': <b data-wivl="1">'+esc(wIvTxt(iv))+'</b> <small class="wivh">'+(de?"· ändern über „Bearbeiten“":"· change via “Edit”")+'</small></label>'+
       '<button type="button" class="primary wnow" data-water="'+esc(it.id)+'">💧 '+(de?"Jetzt gegossen":"Watered now")+'</button>'+
       '<button type="button" class="ghost wundo" data-wundo="'+esc(it.id)+'"'+(d.gegossen?'':' hidden')+'>↶ '+(de?"Letztes Gießen zurücknehmen":"Undo last watering")+'</button></div>';
   }
