@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>try{if(sessionStorage.getItem("nx-quick"))document.documentElement.classList.add("nx-quick")}catch(e){}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Nexus — The Collector's App</title>
 <meta name="theme-color" content="#0f1b16">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1313,6 +1313,9 @@ html.nx-quick #splash{display:none!important}
 #toastA{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;width:max-content;max-width:86%;padding:10px 16px;border-radius:14px;background:rgba(20,28,25,.94);color:#fff;font-size:.9rem;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #toastA.on{opacity:1}
 </style>
+<style>/* App-Gefühl: kein Heranzoomen mit zwei Fingern – Zoomen ließ Safari auf dem iPhone abstürzen (zu viele weichgezeichnete Ebenen) */
+html,body{touch-action:pan-x pan-y}</style>
+<script>(function(){function no(e){e.preventDefault();}document.addEventListener("gesturestart",no,{passive:false});document.addEventListener("gesturechange",no,{passive:false});})();</script>
 </head>
 <body data-cat="alle" class="nx-lock">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="tcl"><path d="M0 0C-13-10-14-34 0-52C14-34 13-10 0 0Z"/></clipPath></defs></svg>
