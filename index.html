@@ -4715,6 +4715,8 @@ html.nx-quick #splash{display:none!important}
   /* Sortierung „Sensoren zuerst“: Pflanzen mit Sensor oben, die trockenste (gemessen an ihrem Gießwert) ganz vorn,
      danach Sensoren ohne aktuelle Werte, dann alle anderen nach Name */
   function snAny(){return snOn()||items.some(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});}
+  /* Sensornummer aus dem Gerätenamen („Nr. 3“ → 3) – für die Reihenfolge in der Sensoren-Ansicht */
+  function snNo(it){var o=SNF&&SNF.s&&SNF.s[it.data.sensor],mm=o&&String(o.n||"").match(/\d+/);return mm?+mm[0]:1e6;}
   function snRank(it){if(it.cat!=="pflanzen"||!it.data.sensor)return 1e6;var s=snOf(it);if(!s)return 1e5;return Math.round(+s.m)-snMin(it)+(snAge(s)>SN_OLD?1e4:0);}
   function snMin(it){var v=parseInt(it.data.sensorMin,10);return v>=0&&v<=100?v:snMinDef(it.data.wasser);}
   function snLvl(it,m){var mn=snMin(it);return m<mn?"dry":m<mn+15?"mid":"ok";}
@@ -4926,7 +4928,7 @@ html.nx-quick #splash{display:none!important}
   function snModeOn(){return snMode&&cat.value==="pflanzen"&&snOn()&&document.body.classList.contains("nx-own");}
   function snModeHtml(list){
     var de=lang==="de",ps=list.filter(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;})
-      .sort(function(a,b){return snRank(a)-snRank(b)||String(a.name).localeCompare(String(b.name),"de",{numeric:true});});
+      .sort(function(a,b){return snNo(a)-snNo(b)||String(a.name).localeCompare(String(b.name),"de",{numeric:true});});
     var anyH=ps.some(function(it){return snHist(it.data.sensor).length>1;});
     var g=function(k){return '<linearGradient id="snG'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sn-'+k+');stop-opacity:.34"/><stop offset="1" style="stop-color:var(--sn-'+k+');stop-opacity:0"/></linearGradient>';};
     return '<div class="snmode"><div class="snmhead"><span>📈 <b>'+(de?"Sensoren":"Sensors")+'</b> · '+(de?"Bodenfeuchte der letzten 14 Tage":"soil moisture, last 14 days")+' · <i></i>'+(de?"ab hier gießen":"water below this")+'</span>'+
