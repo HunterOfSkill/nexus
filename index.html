@@ -926,7 +926,7 @@ body[data-cat="filament"] .ttl h1{position:relative;z-index:2;line-height:.9;pad
 .snl .snb{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.26)}
 .snl .snb.low{background:rgba(255,80,60,.18);border-color:rgba(255,90,70,.6);color:#ffb3a6}
 .snl.old .snb{opacity:.55;filter:grayscale(1)}
-.gi.g-s .snl .snpg{display:none}
+.gi.g-s .snl .snpg,.gi.g-s .snl .sntp{display:none}
 .snrate{color:var(--muted);font-weight:400}
 .wivh{color:var(--muted);font-weight:400}
 .sntag{font-weight:700;color:#eef3f0;display:inline-flex;align-items:center;gap:4px}
@@ -4731,12 +4731,16 @@ html,body{touch-action:pan-x pan-y}</style>
   /* Akku des Sensors (falls Home Assistant ihn mitschickt); ab 20 % und weniger rot */
   var SN_LOW=20;
   function snBat(s){return s&&s.b!=null&&s.b!==""&&!isNaN(+s.b)?Math.max(0,Math.min(100,Math.round(+s.b))):null;}
+  /* Temperatur am Sensor (falls Home Assistant sie mitschickt) */
+  function snTmp(s){return s&&s.t!=null&&s.t!==""&&!isNaN(+s.t)?Math.round(+s.t*10)/10:null;}
+  function snTmpTxt(t){return t.toLocaleString(lang==="de"?"de-DE":"en-GB",{maximumFractionDigits:1})+" °C";}
   function snBatTxt(b){var de=lang==="de";return (de?"Akku ":"Battery ")+b+" %"+(b<=SN_LOW?(de?" – fast leer":" – almost empty"):"");}
   function snHtml(it){
     var s=snOf(it);if(!s)return "";
     var m=Math.round(+s.m),old=snAge(s)>SN_OLD,de=lang==="de",b=snBat(s);
     return '<div class="snl '+snLvl(it,m)+(old?' old':'')+'" data-sn="'+esc(it.id)+'"><span class="snm" title="'+(de?"Bodenfeuchte ":"Soil moisture ")+m+' %">🌱 <b>'+m+' %</b></span>'+
       (b!=null?'<span class="snb'+(b<=SN_LOW?' low':'')+'" title="'+esc(snBatTxt(b))+'" aria-label="'+esc(snBatTxt(b))+'">🔋 <b>'+b+' %</b></span>':'')+
+      (function(){var t=snTmp(s);return t!=null&&!old?'<span class="snb sntp" title="'+esc((de?"Temperatur ":"Temperature ")+snTmpTxt(t))+'">🌡 <b>'+esc(snTmpTxt(t))+'</b></span>':'';})()+
       (function(){if(old)return "";var pg=snProg(it),t=snProgTxt(pg,1);return t?'<span class="snb snpg" title="'+esc(snProgTxt(pg))+'">⏳ <b>'+esc(t)+'</b></span>':'';})()+
       (old?'<small>'+(de?"keine neuen Werte":"no new data")+'</small>':'')+'</div>';
   }
@@ -4922,7 +4926,7 @@ html,body{touch-action:pan-x pan-y}</style>
     var de=lang==="de",s=snOf(it),img=it.images&&it.images[0],sub,v;
     if(s){
       var m=Math.round(+s.m),lv=snLvl(it,m),old=snAge(s)>SN_OLD,b=snBat(s);
-      sub='<span class="'+lv+'">'+esc(snStTxt(lv))+'</span>'+(b!=null?'<span'+(b<=SN_LOW?' class="bl"':'')+' title="'+esc(snBatTxt(b))+'">🔋 '+b+' %</span>':'')+(function(){if(old)return "";var t=snProgTxt(snProg(it),1);return t?'<span>⏳ '+esc(t)+'</span>':'';})()+(old?'<span>'+(de?"keine neuen Werte":"no new data")+'</span>':'');
+      sub='<span class="'+lv+'">'+esc(snStTxt(lv))+'</span>'+(b!=null?'<span'+(b<=SN_LOW?' class="bl"':'')+' title="'+esc(snBatTxt(b))+'">🔋 '+b+' %</span>':'')+(function(){var t=snTmp(s);return t!=null&&!old?'<span title="'+esc((de?"Temperatur ":"Temperature ")+snTmpTxt(t))+'">🌡 '+esc(snTmpTxt(t))+'</span>':'';})()+(function(){if(old)return "";var t=snProgTxt(snProg(it),1);return t?'<span>⏳ '+esc(t)+'</span>':'';})()+(old?'<span>'+(de?"keine neuen Werte":"no new data")+'</span>':'');
       v='<span class="snv '+lv+(old?' old':'')+'" title="'+esc((de?"Bodenfeuchte ":"Soil moisture ")+m+" %")+'">'+m+' %</span>';
     }else{sub='<span>'+(de?"Sensor sendet gerade nichts":"Sensor is not sending")+'</span>';v='<span class="snv none">–</span>';}
     return '<button type="button" class="card pflanzen snrow" data-open="'+esc(it.id)+'"><span class="th">'+(img?'<img src="'+esc(thumbUrl(img))+'" alt="" loading="lazy">':esc(CATS.pflanzen.ini||"P"))+'</span>'+
