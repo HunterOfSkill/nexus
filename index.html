@@ -4903,7 +4903,7 @@ html,body{touch-action:pan-x pan-y}</style>
       gaps.mids.map(function(m){return m.w<70?'':'<span class="sngap" style="left:'+Math.max(14,Math.min(86,m.x/SNB_W*100)).toFixed(2)+'%;top:'+Math.max(12,Math.min(88,m.y-10)).toFixed(1)+'%">📡 '+(de?"keine Verbindung":"no connection")+'</span>';}).join("")+
       '<span class="sntl" style="top:'+Y(mn)+'%">'+(de?"gießen ab ":"water below ")+mn+' %</span><span class="snscrub" hidden><i></i><b></b></span></div>'+SNB_AX+'</div>'+
       '<div class="snbx">'+lab+'</div>'+
-      '<div class="snbs">'+(de?"Tiefster Wert ":"Lowest ")+'<b>'+Math.min.apply(null,ms)+' %</b> · '+(de?"höchster ":"highest ")+'<b>'+Math.max.apply(null,ms)+' %</b> · '+(de?"Antippen oder darüberfahren zeigt den genauen Wert":"Tap or hover for the exact value")+'</div></div>';
+      '<div class="snbs">'+(de?"Tiefster Wert ":"Lowest ")+'<b>'+Math.min.apply(null,ms)+' %</b> · '+(de?"höchster ":"highest ")+'<b>'+Math.max.apply(null,ms)+' %</b> · '+(de?"Antippen zeigt den genauen Wert, nochmal tippen blendet ihn aus":"Tap for the exact value, tap again to hide it")+'</div></div>';
   }
   /* genauen Wert an der Stelle zeigen (nächstes 2-Stunden-Fenster) */
   function snScrub(p,fx){
@@ -4919,8 +4919,23 @@ html,body{touch-action:pan-x pan-y}</style>
     snScrubLast={id:p.getAttribute("data-snbi"),f:fx,at:Date.now()};
   }
   function snScrubAt(p,cx){var r=p.getBoundingClientRect();if(r.width)snScrub(p,Math.max(0,Math.min(1,(cx-r.left)/r.width)));}
-  vView.addEventListener("pointerdown",function(e){var p=e.target.closest(".snbp");if(p)snScrubAt(p,e.clientX);});
-  vView.addEventListener("pointermove",function(e){var p=e.target.closest(".snbp");if(p&&(e.pointerType==="mouse"||e.buttons||e.pressure))snScrubAt(p,e.clientX);});
+  /* Finger: Antippen zeigt den genauen Wert, nochmal tippen blendet ihn wieder aus – auf dem Diagramm oder irgendwo sonst.
+     Seitlich übers Diagramm wischen fährt am Verlauf entlang. Maus: Wert beim Darüberfahren, verschwindet beim Verlassen. */
+  var snTap=null;
+  function snHide(p){var sc=p&&p.querySelector(".snscrub");if(sc)sc.hidden=true;snScrubLast=null;}
+  vView.addEventListener("pointerdown",function(e){var p=e.target.closest(".snbp");if(!p)return;
+    if(e.pointerType==="mouse"){snScrubAt(p,e.clientX);return;}
+    var sc=p.querySelector(".snscrub");snTap={p:p,id:e.pointerId,x:e.clientX,y:e.clientY,vis:!!(sc&&!sc.hidden),drag:false};});
+  vView.addEventListener("pointermove",function(e){
+    if(e.pointerType==="mouse"){var p=e.target.closest(".snbp");if(p)snScrubAt(p,e.clientX);return;}
+    if(!snTap||snTap.id!==e.pointerId)return;var dx=Math.abs(e.clientX-snTap.x);
+    if(!snTap.drag&&dx>6&&dx>Math.abs(e.clientY-snTap.y))snTap.drag=true;
+    if(snTap.drag)snScrubAt(snTap.p,e.clientX);});
+  vView.addEventListener("pointerup",function(e){if(e.pointerType==="mouse"||!snTap||snTap.id!==e.pointerId)return;var t=snTap;snTap=null;
+    if(t.drag)return;if(t.vis)snHide(t.p);else snScrubAt(t.p,e.clientX);});
+  vView.addEventListener("pointercancel",function(e){if(snTap&&snTap.id===e.pointerId)snTap=null;});   /* senkrecht gewischt = gescrollt: nichts ändern */
+  document.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"||(e.target&&e.target.closest&&e.target.closest(".snbp")))return;
+    var sc=vView.querySelector(".snscrub:not([hidden])");if(sc){sc.hidden=true;snScrubLast=null;}},true);
   vView.addEventListener("pointerout",function(e){var p=e.target.closest(".snbp");if(p&&e.pointerType==="mouse"&&!p.contains(e.relatedTarget)){var sc=p.querySelector(".snscrub");if(sc)sc.hidden=true;snScrubLast=null;}});
   function snRow(it){
     var de=lang==="de",s=snOf(it),img=it.images&&it.images[0],sub,v;
