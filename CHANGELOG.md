@@ -8,6 +8,9 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.12.2 – 18.12.2026 · Korrektur
+- Pflanzen mit Sensor: Gießintervall ausgeblendet (Karte, Detailansicht, Formular) – Sensor und Gieß-Prognose übernehmen; ohne Sensor bleibt alles wie bisher
+
 ## 2.12.1 – 18.12.2026 · Korrektur
 - Versionsnummer nach Semantic Versioning (vorher V5.2) und dieses Änderungsprotokoll
 
