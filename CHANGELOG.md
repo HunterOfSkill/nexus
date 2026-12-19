@@ -8,6 +8,10 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.12.3 – 19.12.2026 · Korrektur
+- Pflanzensensoren: Erkennt ein Sensor das Gießen, wird nur noch seine eigene Pflanze als gegossen eingetragen (vorher alle Pflanzen außer den winterharten); Pflanzen ohne Sensor trägt man selbst ein
+- Einmalige Korrektur: Der automatische Eintrag aus der Nacht zum 19.12.2026 wird bei allen Pflanzen zurückgenommen, die ihn nur über die alte Regel bekommen hatten (der Zeitpunkt davor kommt zurück); Pflanzen, deren eigener Sensor gemessen hat, behalten ihn
+
 ## 2.12.2 – 18.12.2026 · Korrektur
 - Pflanzen mit Sensor: Gießintervall ausgeblendet (Karte, Detailansicht, Formular) – Sensor und Gieß-Prognose übernehmen; ohne Sensor bleibt alles wie bisher
 
