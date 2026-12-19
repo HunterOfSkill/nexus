@@ -8,6 +8,9 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.13.0 – 19.12.2026 · Neue Funktion
+- Sensoren-Übersicht: zwei Knöpfe neben „Alle Pflanzen zeigen“ – „💧 Feuchte“ (die trockenste oben) und „Nr.“ (nach Sensornummer); der aktive Knopf leuchtet grün, die Wahl merkt sich das Gerät
+
 ## 2.12.4 – 19.12.2026 · Korrektur
 - Sensoren-Übersicht: sortiert nach Bodenfeuchte, die trockenste Pflanze steht ganz oben (vorher nach Sensornummer); bei gleichem Wert entscheidet die Sensornummer, Sensoren mit veralteten Werten folgen danach, Sensoren ohne Werte stehen ganz unten
 
