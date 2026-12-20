@@ -8,6 +8,9 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.13.1 – 20.12.2026 · Korrektur
+- Verlauf in der Pflanzenkarte: Beim seitlichen Wischen über das Diagramm bleibt die Seite jetzt stehen, auch wenn der Finger dabei etwas nach oben oder unten wandert; senkrecht wischen scrollt weiter normal
+
 ## 2.13.0 – 19.12.2026 · Neue Funktion
 - Sensoren-Übersicht: zwei Knöpfe neben „Alle Pflanzen zeigen“ – „💧 Feuchte“ (die trockenste oben) und „Nr.“ (nach Sensornummer); der aktive Knopf leuchtet grün, die Wahl merkt sich das Gerät
 
