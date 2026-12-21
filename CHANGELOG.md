@@ -8,6 +8,10 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.14.0 – 22.12.2026 · Neue Funktion
+- Sensoren-Übersicht: dritter Sortier-Knopf „⏳ Gießen“ – die Pflanze, die als Nächstes gegossen werden muss, steht oben; ohne Prognose danach nach Feuchte
+- Gieß-Prognose farbig: noch 5 Tage oder weniger orange, noch 1 Tag oder weniger rot (Karten, Sensoren-Übersicht, Detailansicht)
+
 ## 2.13.3 – 22.12.2026 · Korrektur
 - Gieß-Prognose („⏳ in X T.“): verschwindet nicht mehr, wenn im Sensor-Verlauf eine Lücke ist (Home Assistant hat eine Weile nichts abgelegt); neu gerechnet wird nur nach dem Gießen (Feuchte springt um 5 % oder mehr nach oben) oder nach über 7 Tagen Pause
 
