@@ -1,0 +1,37 @@
+# iPhone-App „Nexus“ (Ordner ios/) – baut in der Cloud und lädt zu TestFlight hoch.
+# Läuft nur, wenn du den Build in Codemagic startest (keine automatischen Builds bei jedem Push).
+workflows:
+  nexus-ios:
+    name: Nexus iOS
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    working_directory: ios
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        provisioning_profiles:
+          - nexus-appstore
+        certificates:
+          - hellotj-dist
+      xcode: latest
+    scripts:
+      - name: Xcode-Projekt erzeugen
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Signierung einrichten
+        script: xcode-project use-profiles
+      - name: Build-Nummer setzen
+        script: agvtool new-version -all $BUILD_NUMBER
+      - name: App bauen
+        script: |
+          xcode-project build-ipa \
+            --project "Nexus.xcodeproj" \
+            --scheme "Nexus"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
