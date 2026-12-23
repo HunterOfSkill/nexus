@@ -8,6 +8,10 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.14.1 – 23.12.2026 · Korrektur
+- Bilder: Scheitert das Laden eines Bilds (z. B. direkt nach dem Start, wenn die Verbindung noch nicht steht), versucht die App es automatisch erneut – nach 1, 2, 4 … Sekunden und wenn die App wieder geöffnet wird oder das Internet zurückkommt
+- Solange ein Bild noch lädt, zeigt die Karte einen sanft pulsierenden Platzhalter statt eines kaputten Bilds mit dem Namen darin
+
 ## 2.14.0 – 22.12.2026 · Neue Funktion
 - Sensoren-Übersicht: dritter Sortier-Knopf „⏳ Gießen“ – die Pflanze, die als Nächstes gegossen werden muss, steht oben; ohne Prognose danach nach Feuchte
 - Gieß-Prognose farbig: noch 5 Tage oder weniger orange, noch 1 Tag oder weniger rot (Karten, Sensoren-Übersicht, Detailansicht)
