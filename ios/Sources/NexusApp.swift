@@ -6,6 +6,8 @@ import WebKit
 let nexusURL = URL(string: "https://hunterofskill.github.io/nexus/")!
 let nexusHost = "hunterofskill.github.io"
 let nexusBG = Color(red: 0.051, green: 0.067, blue: 0.090)
+/* Immer beim Server nachfragen, ob es eine neue Version gibt (sonst zeigt die App bis zu 10 Min. lang die alte) */
+func freshRequest() -> URLRequest { URLRequest(url: nexusURL, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 30) }
 
 @main
 struct NexusApp: App {
@@ -54,11 +56,24 @@ final class WebModel: ObservableObject {
     @Published var firstLoadDone = false
     @Published var failed = false
     weak var webView: WKWebView?
+    private var wentAway: Date?
+
+    /* War die App länger als 30 Minuten im Hintergrund, beim Zurückkommen neu laden – so sind Updates gleich da */
+    init() {
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.wentAway = Date()
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self, let t = self.wentAway else { return }
+            self.wentAway = nil
+            if Date().timeIntervalSince(t) > 1800 { self.webView?.load(freshRequest()) }
+        }
+    }
 
     func reload() {
         failed = false
         if let wv = webView {
-            if wv.url == nil { wv.load(URLRequest(url: nexusURL)) } else { wv.reload() }
+            if wv.url == nil { wv.load(freshRequest()) } else { wv.reloadFromOrigin() }
         }
     }
 }
@@ -82,7 +97,7 @@ struct NexusWebView: UIViewRepresentable {
         wv.scrollView.backgroundColor = wv.backgroundColor
         wv.scrollView.contentInsetAdjustmentBehavior = .never   // die Seite kümmert sich selbst um Notch & Home-Leiste
         model.webView = wv
-        wv.load(URLRequest(url: nexusURL))
+        wv.load(freshRequest())
         return wv
     }
 
