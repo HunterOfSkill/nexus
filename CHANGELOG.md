@@ -8,6 +8,9 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.15.1 – 24.12.2026 · Korrektur
+- Detailansicht: nach unten wischen (wenn das Fenster ganz oben ist) schließt sie – das Fenster folgt dem Finger und springt bei kurzem Wischen zurück; auf dem Diagramm und beim seitlichen Blättern in der Galerie passiert nichts
+
 ## 2.15.0 – 24.12.2026 · Neue Funktion
 - Bild-Vollansicht: Antippen eines Bilds in der Detailansicht öffnet es im Vollbild – mit zwei Fingern zoomen (bis 6-fach), mit einem Finger verschieben, Doppeltipp zoomt 2,5-fach rein bzw. zurück, zur Seite wischen blättert, nach unten wischen schließt; am PC Mausrad, Pfeiltasten und Esc
 
