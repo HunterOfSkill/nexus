@@ -26,11 +26,16 @@ targets:
         UIViewControllerBasedStatusBarAppearance: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: Nexus nutzt die Kamera, damit du Fotos deiner Sammlerstücke aufnehmen kannst.
         NSPhotoLibraryUsageDescription: Nexus braucht Zugriff auf deine Fotos, damit du Bilder zu deinen Einträgen hinzufügen kannst.
         NSPhotoLibraryAddUsageDescription: Nexus speichert Bilder auf Wunsch in deiner Fotomediathek.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.hunterofskill.nexus
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
