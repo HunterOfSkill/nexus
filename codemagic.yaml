@@ -35,3 +35,57 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false
+
+  # Echte App (Flutter, Ordner app/) – ersetzt später die Web-Hülle unter derselben Bundle-ID.
+  # Die Plattform-Ordner (ios/) erzeugt „flutter create“ beim Build selbst, im Repo liegen nur lib/, assets/ und pubspec.yaml.
+  nexus-flutter-ios:
+    name: Nexus App (Flutter) iOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    working_directory: app
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        provisioning_profiles:
+          - nexus-appstore
+        certificates:
+          - hellotj-dist
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: iOS-Projekt erzeugen
+        script: |
+          flutter create --platforms=ios --org de.hunterofskill --project-name nexus .
+          rm -rf test
+      - name: iOS anpassen (Name, Rechte, Icon, iOS 15)
+        script: |
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nexus" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Nexus" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Nexus nutzt die Kamera, damit du Fotos deiner Sammlerstücke aufnehmen kannst.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Nexus braucht Zugriff auf deine Fotos, damit du Bilder zu deinen Einträgen hinzufügen kannst.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P || true
+          rm -rf ios/Runner/Assets.xcassets/AppIcon.appiconset
+          cp -R ios_assets/AppIcon.appiconset ios/Runner/Assets.xcassets/
+          sed -i '' "s/^# platform :ios.*/platform :ios, '15.0'/" ios/Podfile || true
+          grep -q "^platform :ios" ios/Podfile || sed -i '' "1s/^/platform :ios, '15.0'\n/" ios/Podfile
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
+      - name: Pakete laden
+        script: flutter pub get
+      - name: Signierung einrichten
+        script: xcode-project use-profiles
+      - name: App bauen
+        script: |
+          flutter build ipa --release \
+            --build-name=2.0.0 \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_drive.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
