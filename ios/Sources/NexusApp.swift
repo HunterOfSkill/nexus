@@ -88,9 +88,11 @@ struct NexusWebView: UIViewRepresentable {
         config.websiteDataStore = .default()          // Anmeldung und Daten bleiben gespeichert
         config.allowsInlineMediaPlayback = true
         config.applicationNameForUserAgent = "NexusApp/iOS"
+        config.userContentController.add(context.coordinator.store, name: "nexus")   /* Premium-Kauf (StoreKit) */
         let wv = WKWebView(frame: .zero, configuration: config)
         wv.navigationDelegate = context.coordinator
         wv.uiDelegate = context.coordinator
+        context.coordinator.store.webView = wv
         wv.allowsBackForwardNavigationGestures = true
         wv.isOpaque = false
         wv.backgroundColor = UIColor(red: 0.051, green: 0.067, blue: 0.090, alpha: 1)
@@ -105,6 +107,7 @@ struct NexusWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let model: WebModel
+        let store = NexusStore()
         init(model: WebModel) { self.model = model }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

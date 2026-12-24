@@ -186,6 +186,27 @@ dialog::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(calc(va
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 /* Bild-Vollansicht (Antippen eines Bilds in der Detailansicht): zwei Finger zoomen, ein Finger verschiebt, Doppeltipp */
 .slide>img:not(.sbg){cursor:zoom-in}
+/* Premium-Fenster, Einstellungen, Demo-Hinweis */
+.premdlg .prempad{text-align:center;max-width:420px}
+.premstar{font-size:2.6rem;line-height:1;margin:4px 0 6px;filter:drop-shadow(0 4px 14px rgba(255,190,60,.45))}
+.premdlg h2{font-size:1.25rem;line-height:1.3;margin:0 0 8px}
+.premwhy{opacity:.85;font-size:.92rem;margin:0 0 10px}
+.premlist{list-style:none;padding:0;margin:10px auto 14px;text-align:left;display:inline-block}
+.premlist li{padding:3px 0 3px 26px;position:relative}.premlist li::before{content:"✓";position:absolute;left:4px;color:#7fe0a0;font-weight:700}
+.prembuy{display:grid;gap:10px;margin:4px 0 10px}
+.prembuy button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;padding:12px 16px;border-radius:14px;font-size:1rem}
+.prembuy button b{font-weight:700}.prembuy button span{font-weight:700;white-space:nowrap}
+.prembuy button i{grid-column:1/-1;font-style:normal;font-size:.78rem;opacity:.8}
+.prembuy button[disabled]{opacity:.55;cursor:default}
+.premdlg.busy .prembuy{opacity:.5;pointer-events:none}
+.premnote{font-size:.85rem;opacity:.85;margin:4px 0 8px}
+.premfine{font-size:.72rem;opacity:.65;margin:6px 0 4px;line-height:1.4}.premfine a{color:inherit}
+.premst{font-weight:600;margin:4px 0 8px}.premst.free{opacity:.9}
+.premdemo{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:.9rem;cursor:pointer}
+.vissel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.vischips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.vischips .ghost{padding:6px 12px;font-size:.85rem}
+.vischips .ghost.on{border-color:rgba(127,224,160,.85)!important;background:rgba(46,150,90,.42)!important}
+.nxdemo{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 6px);z-index:60;border:1px solid rgba(255,200,80,.8);background:rgba(60,40,0,.85);color:#ffd77a;border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap}
 dialog.zoomdlg,:root dialog.zoomdlg{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0!important;border-radius:0!important;background:rgba(4,5,8,.97)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff;overflow:hidden!important;box-shadow:none!important;animation:none!important}
 dialog.zoomdlg::backdrop{background:rgba(0,0,0,.7)}
 .zst{position:absolute;inset:0;display:grid;place-items:center;touch-action:none;overflow:hidden;cursor:grab}
@@ -1416,7 +1437,7 @@ html,body{touch-action:pan-x pan-y}</style>
 <main>
   <div class="nxvis" id="nxVis" hidden></div>
   <div class="top">
-    <div><div class="ttl"><h1 aria-label="Nexus"><span class="nn">N</span><svg class="nlg" viewBox="-1.12 -1.05 2.24 2.1" aria-hidden="true" focusable="false"><defs><linearGradient id="nlgG" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffe2be"/><stop offset=".5" stop-color="#f59650"/><stop offset="1" stop-color="#be5f28"/></linearGradient><linearGradient id="nlgS" gradientUnits="userSpaceOnUse" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d0d8"/><stop offset=".5" stop-color="#6f7882"/><stop offset=".58" stop-color="#dfe4ea"/><stop offset="1" stop-color="#8a939d"/></linearGradient><linearGradient id="nlgR" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eeee"/><stop offset="1" stop-color="#d9cfcf"/></linearGradient><linearGradient id="nlgB" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1f5fbf"/></linearGradient><linearGradient id="nlgV" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#d9ffe6"/><stop offset=".5" stop-color="#5fd68a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs><g class="nsp"><path class="nsv" pathLength="1" d="M0.885 -0.86 C0.88 -1.05 0.98 -1.12 1.02 -1.3"/><path class="nsl l1" d="M0.9 -1.05 C0.621 -1.004 0.435 -1.159 0.373 -1.391 C0.621 -1.391 0.838 -1.282 0.9 -1.05Z"/><path class="nsl l2" d="M0.97 -1.18 C1.172 -1.087 1.389 -1.18 1.482 -1.397 C1.249 -1.459 1.048 -1.366 0.97 -1.18Z"/></g><g fill="url(#nlgG)" stroke="#ffebd7" stroke-width=".07" stroke-linejoin="round"><path d="M-1 -0.95 C-0.45 -0.88 -0.2 -0.5 -0.06 -0.1 C-0.2 -0.3 -0.5 -0.57 -0.77 -0.57 L-0.77 -0.04 L-1 -0.04Z"/><path d="M1 0.95 C0.45 0.88 0.2 0.5 0.06 0.1 C0.2 0.3 0.5 0.57 0.77 0.57 L0.77 0.04 L1 0.04Z"/><path d="M1 -0.95 L1 -0.04 L0.77 -0.04 L0.77 -0.8Z"/><path d="M-1 0.95 L-1 0.04 L-0.77 0.04 L-0.77 0.8Z"/></g></svg><span>EXUS</span></h1><span class="nxver" id="nxVer" aria-label="App-Version">V2.15.1</span><!-- Version nach Semantic Versioning, Groß.Funktion.Korrektur (Liste: CHANGELOG.md im Repo). Bei jedem Update: Fehlerbehebung/kleine Anpassung → letzte Zahl +1; neue Funktion → mittlere Zahl +1, letzte 0; großer Umbau/grundlegend anders → erste Zahl +1, Rest 0. Tj die neue Nummer im Chat nennen. --><div class="f3d" aria-hidden="true"><i class="bed"></i><div class="fnz"><i><svg viewBox="0 0 24 34" aria-hidden="true" focusable="false"><defs><linearGradient id="fzA" x1="0" x2="1"><stop offset="0" stop-color="#8d979f"/><stop offset=".45" stop-color="#e9eef2"/><stop offset="1" stop-color="#6c767e"/></linearGradient><linearGradient id="fzB" x1="0" x2="1"><stop offset="0" stop-color="#a8792a"/><stop offset=".5" stop-color="#ffd987"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient></defs><path d="M10 0 h4 v8 h-4z" fill="#00ae42"/><rect x="3" y="7" width="18" height="5" rx="1" fill="#2a3238"/><path d="M5 8 v3 M8 8 v3 M11 8 v3 M14 8 v3 M17 8 v3" stroke="#56626b" stroke-width="1"/><rect x="2" y="12" width="20" height="10" rx="1.5" fill="url(#fzA)"/><path d="M8 22 h8 l-2.5 8 h-3z" fill="url(#fzB)"/><circle class="hot" cx="12" cy="31.5" r="2.2" fill="#ffb347"/></svg></i></div></div><div class="wzdim" aria-hidden="true"><i class="l"></i><i class="r"></i><b>NEXUS · M 1:1</b></div><div class="rzbook" aria-hidden="true"><i class="pg l"></i><i class="pg r"></i></div><div class="rzcov" aria-hidden="true"><i class="f"></i><i class="b"></i></div><div class="rzhat" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42 C7 42 5 26 16 24 C14 11 30 7 33 16 C38 6 56 11 50 25 C61 27 58 43 46 42 Z" fill="#fff8ea"/><path d="M18 42 V54 H46 V42"/><path d="M24 44 V52 M32 44 V52 M40 44 V52" stroke-opacity=".6"/></svg></div><div class="sbox" aria-hidden="true"><i class="sb-in"></i><i class="sb-tis l"></i><i class="sb-tis r"></i><i class="sb-fr"><b class="sb-st"></b><b class="sb-lb"><u>NX</u><s></s></b></i><i class="sb-lid"></i></div><div class="reel" aria-hidden="true"><div class="strip"><div class="fm"></div></div><i class="rl"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><g class="rs"><circle r="47" fill="#150e2b" fill-opacity=".9" stroke="#d9c8ff" stroke-opacity=".7" stroke-width="2.5"/><circle r="38" fill="none" stroke="#d9c8ff" stroke-opacity=".25" stroke-width="1.2"/><circle cx="27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle r="8" fill="#f59650" fill-opacity=".9" stroke="#ffebd7" stroke-width="1.4"/><circle r="2.6" fill="#150e2b"/></g></svg></i></div>
+    <div><div class="ttl"><h1 aria-label="Nexus"><span class="nn">N</span><svg class="nlg" viewBox="-1.12 -1.05 2.24 2.1" aria-hidden="true" focusable="false"><defs><linearGradient id="nlgG" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffe2be"/><stop offset=".5" stop-color="#f59650"/><stop offset="1" stop-color="#be5f28"/></linearGradient><linearGradient id="nlgS" gradientUnits="userSpaceOnUse" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d0d8"/><stop offset=".5" stop-color="#6f7882"/><stop offset=".58" stop-color="#dfe4ea"/><stop offset="1" stop-color="#8a939d"/></linearGradient><linearGradient id="nlgR" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eeee"/><stop offset="1" stop-color="#d9cfcf"/></linearGradient><linearGradient id="nlgB" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1f5fbf"/></linearGradient><linearGradient id="nlgV" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#d9ffe6"/><stop offset=".5" stop-color="#5fd68a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs><g class="nsp"><path class="nsv" pathLength="1" d="M0.885 -0.86 C0.88 -1.05 0.98 -1.12 1.02 -1.3"/><path class="nsl l1" d="M0.9 -1.05 C0.621 -1.004 0.435 -1.159 0.373 -1.391 C0.621 -1.391 0.838 -1.282 0.9 -1.05Z"/><path class="nsl l2" d="M0.97 -1.18 C1.172 -1.087 1.389 -1.18 1.482 -1.397 C1.249 -1.459 1.048 -1.366 0.97 -1.18Z"/></g><g fill="url(#nlgG)" stroke="#ffebd7" stroke-width=".07" stroke-linejoin="round"><path d="M-1 -0.95 C-0.45 -0.88 -0.2 -0.5 -0.06 -0.1 C-0.2 -0.3 -0.5 -0.57 -0.77 -0.57 L-0.77 -0.04 L-1 -0.04Z"/><path d="M1 0.95 C0.45 0.88 0.2 0.5 0.06 0.1 C0.2 0.3 0.5 0.57 0.77 0.57 L0.77 0.04 L1 0.04Z"/><path d="M1 -0.95 L1 -0.04 L0.77 -0.04 L0.77 -0.8Z"/><path d="M-1 0.95 L-1 0.04 L-0.77 0.04 L-0.77 0.8Z"/></g></svg><span>EXUS</span></h1><span class="nxver" id="nxVer" aria-label="App-Version">V2.16.0</span><!-- Version nach Semantic Versioning, Groß.Funktion.Korrektur (Liste: CHANGELOG.md im Repo). Bei jedem Update: Fehlerbehebung/kleine Anpassung → letzte Zahl +1; neue Funktion → mittlere Zahl +1, letzte 0; großer Umbau/grundlegend anders → erste Zahl +1, Rest 0. Tj die neue Nummer im Chat nennen. --><div class="f3d" aria-hidden="true"><i class="bed"></i><div class="fnz"><i><svg viewBox="0 0 24 34" aria-hidden="true" focusable="false"><defs><linearGradient id="fzA" x1="0" x2="1"><stop offset="0" stop-color="#8d979f"/><stop offset=".45" stop-color="#e9eef2"/><stop offset="1" stop-color="#6c767e"/></linearGradient><linearGradient id="fzB" x1="0" x2="1"><stop offset="0" stop-color="#a8792a"/><stop offset=".5" stop-color="#ffd987"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient></defs><path d="M10 0 h4 v8 h-4z" fill="#00ae42"/><rect x="3" y="7" width="18" height="5" rx="1" fill="#2a3238"/><path d="M5 8 v3 M8 8 v3 M11 8 v3 M14 8 v3 M17 8 v3" stroke="#56626b" stroke-width="1"/><rect x="2" y="12" width="20" height="10" rx="1.5" fill="url(#fzA)"/><path d="M8 22 h8 l-2.5 8 h-3z" fill="url(#fzB)"/><circle class="hot" cx="12" cy="31.5" r="2.2" fill="#ffb347"/></svg></i></div></div><div class="wzdim" aria-hidden="true"><i class="l"></i><i class="r"></i><b>NEXUS · M 1:1</b></div><div class="rzbook" aria-hidden="true"><i class="pg l"></i><i class="pg r"></i></div><div class="rzcov" aria-hidden="true"><i class="f"></i><i class="b"></i></div><div class="rzhat" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42 C7 42 5 26 16 24 C14 11 30 7 33 16 C38 6 56 11 50 25 C61 27 58 43 46 42 Z" fill="#fff8ea"/><path d="M18 42 V54 H46 V42"/><path d="M24 44 V52 M32 44 V52 M40 44 V52" stroke-opacity=".6"/></svg></div><div class="sbox" aria-hidden="true"><i class="sb-in"></i><i class="sb-tis l"></i><i class="sb-tis r"></i><i class="sb-fr"><b class="sb-st"></b><b class="sb-lb"><u>NX</u><s></s></b></i><i class="sb-lid"></i></div><div class="reel" aria-hidden="true"><div class="strip"><div class="fm"></div></div><i class="rl"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><g class="rs"><circle r="47" fill="#150e2b" fill-opacity=".9" stroke="#d9c8ff" stroke-opacity=".7" stroke-width="2.5"/><circle r="38" fill="none" stroke="#d9c8ff" stroke-opacity=".25" stroke-width="1.2"/><circle cx="27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle r="8" fill="#f59650" fill-opacity=".9" stroke="#ffebd7" stroke-width="1.4"/><circle r="2.6" fill="#150e2b"/></g></svg></i></div>
       <svg class="lace" viewBox="0 0 290 56" aria-hidden="true" focusable="false">
         <g><path class="tl" pathLength="1" style="stroke:#04101e;stroke-width:7.5" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/><path class="tl" pathLength="1" style="stroke:#8ec3ee;stroke-width:4.5" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/><path class="tl" pathLength="1" style="stroke:#d6ebfb;stroke-width:1.2" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/></g>
         <g style="--dl:.25s"><path class="tl" pathLength="1" style="stroke:#04101e;stroke-width:6.5" d="M-10 18 C 30 2 70 4 100 26 S 160 54 200 30 S 260 2 300 30"/><path class="tl" pathLength="1" style="stroke:#ff9a4d;stroke-width:4.2" d="M-10 18 C 30 2 70 4 100 26 S 160 54 200 30 S 260 2 300 30"/></g>
@@ -1583,7 +1604,24 @@ html,body{touch-action:pan-x pan-y}</style>
   /* ---------- Zustand ---------- */
   var dbH=null,assetsH=null,items=[],loaded=false,statusKey="loading",pendingOpen=null,saving=false;
   var itemsCol=null,catsCol=null,BUILTIN=Object.keys(CATS),pendingCat=null,prevCat="alle",HIDDEN={};
-  function visKeys(){return Object.keys(CATS).filter(function(k){return !HIDDEN[k];});}
+  /* ---------- Premium (Abo) ----------
+     Ohne Premium: 2 Kategorien (selbst gewählt) und insgesamt 12 Artikel. Premium haben der Besitzer, alle Konten,
+     die vor dem Store-Start angelegt wurden (bleiben dauerhaft frei), und wer in der iPhone-App ein Abo hat.
+     Gilt nur mit Konto (NX_UID); die Version ohne Konto hat keine Grenzen. Was schon über der Grenze liegt,
+     bleibt erhalten – nur Neues anlegen geht erst wieder mit Premium.
+     Gespeichert in der eigenen Sammlung („cats“): nx_vis = gewählte Kategorien, nx_prem = Abo-Stand aus der iPhone-App. */
+  var PREM_LIMIT=12,PREM_CATS=2,PREM_CUT=Date.parse("2026-12-24T00:20:00Z");   /* Stichtag: Konten bis 24.12.2026, 01:20 Uhr deutscher Zeit bleiben dauerhaft Premium */
+  var NX_CREATED=null,PREM_IOS=null,VIS_PREF=null,IAP_PROD=null;
+  function demoOn(){try{return document.body.classList.contains("nx-own")&&localStorage.getItem("nx_demo")==="1";}catch(e){return false;}}
+  function premIos(){return !!(PREM_IOS&&PREM_IOS.active&&(!PREM_IOS.until||+PREM_IOS.until>Date.now()));}
+  function premWhy(){if(document.body.classList.contains("nx-own"))return "own";if(NX_CREATED!=null&&NX_CREATED<PREM_CUT)return "early";if(premIos())return "abo";return "";}
+  function isFree(){if(demoOn())return true;if(!NX_UID||NX_CREATED==null)return false;return !premWhy();}
+  function allKeys(){return Object.keys(CATS).filter(function(k){return !HIDDEN[k];});}
+  function freeDefault(a){var n={};items.forEach(function(x){n[x.cat]=(n[x.cat]||0)+1;});
+    return a.slice().sort(function(x,y){return (n[y]||0)-(n[x]||0)||a.indexOf(x)-a.indexOf(y);}).slice(0,PREM_CATS);}
+  function visKeys(){var a=allKeys(),v=VIS_PREF&&VIS_PREF.length?a.filter(function(k){return VIS_PREF.indexOf(k)!==-1;}):[];
+    if(isFree()){if(!v.length)v=freeDefault(a);var keep=v.slice(0,PREM_CATS);return a.filter(function(k){return keep.indexOf(k)!==-1;});}
+    return v.length?v:a;}
 
   function normalize(it){
     it.images=(it.images||[]).slice();it.data=Object.assign({},it.data||{});
@@ -1909,13 +1947,14 @@ html,body{touch-action:pan-x pan-y}</style>
   function render(){
     updateCounts();
     var term=q.value.trim().toLowerCase(),c=cat.value;
-    if(c!=="alle"&&!CATS[c]){c="alle";cat.value="alle";}
+    var VK=visKeys();
+    if(c!=="alle"&&(!CATS[c]||VK.indexOf(c)===-1)){c="alle";cat.value="alle";}
     if(c!=="__new")prevCat=c;
     if(c==="schuhe"&&lacePrev!=="schuhe")lacesArm();lacePrev=c;
     document.body.setAttribute("data-cat",c);
     syncCanvasBg(c);
     var shown=items.filter(function(it){
-      if(!CATS[it.cat])return false;
+      if(!CATS[it.cat]||VK.indexOf(it.cat)===-1)return false;
       if(term)return it.name.toLowerCase().indexOf(term)!==-1; /* Suche ignoriert die Kategorie */
       return c==="alle"||it.cat===c;
     });
@@ -1924,7 +1963,8 @@ html,body{touch-action:pan-x pan-y}</style>
     updateTools(c,st);
     updateCustomUi(c);
     count.textContent=shown.length===1?t("c1"):shown.length+" "+t("cN");
-    var keys=c==="alle"?visKeys():[c];
+    var keys=c==="alle"?VK:[c];
+    premUi();
     addbar.innerHTML=keys.map(function(k){
       if(c!=="alle")return '<button type="button" class="add '+k+'" data-add="'+k+'">+ '+esc(CATS[k].add[L()])+'</button>'+(k==="filament"?'<button type="button" class="add nfcread '+k+'" data-nfcr="1">📶 '+(lang==="de"?"NFC-Tag lesen":"Read NFC tag")+'</button>':'');
       var nk=items.filter(function(x){return x.cat===k;}).length;
@@ -2037,7 +2077,8 @@ html,body{touch-action:pan-x pan-y}</style>
   function freeNewUrls(){pend.forEach(function(p){if(p.blob)try{URL.revokeObjectURL(p.src);}catch(e){}});}
 
   /* ---------- Hinzufügen / Bearbeiten ---------- */
-  function openAdd(c,it){mainKey=null;
+  function openAdd(c,it){if(!it&&isFree()&&items.length>=PREM_LIMIT){premShow("items");return;}
+    mainKey=null;
     addCat=c;editId=it?it.id:null;
     pend=it?it.images.map(function(id){return {id:id,src:thumbUrl(id)};}):[];
     var dv=it?it.data:{};
@@ -2551,6 +2592,7 @@ html,body{touch-action:pan-x pan-y}</style>
       if(snS){if(snS.value){data.sensor=snS.value;if(snR&&snR.getAttribute("data-set"))data.sensorMin=String(snR.value);}}
       else if(ex){if(ex.data.sensor)data.sensor=ex.data.sensor;if(ex.data.sensorMin)data.sensorMin=ex.data.sensorMin;}
       if(data.sensor){if(ex&&ex.data.sensor===data.sensor&&ex.data.gegossenSensor)data.gegossenSensor=ex.data.gegossenSensor;else data.gegossenSensor=String(+((SNF&&SNF.w||{})[data.sensor])||0);}}
+    if(!ex&&isFree()&&items.length>=PREM_LIMIT){dAdd.close();premShow("items");return;}
     var ref=ex?itemsCol.doc(ex.id):itemsCol.doc();
     var btn=fAdd.querySelector("button[type=submit]");
     saving=true;btn.disabled=true;btn.textContent=t("saving");
@@ -2853,6 +2895,92 @@ html,body{touch-action:pan-x pan-y}</style>
     dView.addEventListener("touchend",end,{passive:true});dView.addEventListener("touchcancel",end,{passive:true});
     dView.addEventListener("close",function(){sw=null;reset(false);});
   })();
+  /* ---------- Premium: Fenster, Einstellungen, Demo-Modus, Kauf in der iPhone-App ---------- */
+  var IAP_IDS={m:"de.hunterofskill.nexus.monthly",y:"de.hunterofskill.nexus.yearly"},dPrem=null,premWhyShown="";
+  function iapOk(){return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.nexus);}
+  function iapSend(o){try{window.webkit.messageHandlers.nexus.postMessage(o);}catch(e){}}
+  function iapHello(){if(iapOk()){iapSend({cmd:"products",ids:[IAP_IDS.m,IAP_IDS.y]});iapSend({cmd:"status",ids:[IAP_IDS.m,IAP_IDS.y]});}}
+  function iapPrice(k){var id=IAP_IDS[k],p=(IAP_PROD||[]).filter(function(x){return x&&x.id===id;})[0];return p&&p.price?p.price:(k==="m"?"0,99 €":"9,99 €");}
+  /* Antworten der iPhone-App (StoreKit) */
+  window.nxIAPNative=function(m){
+    if(!m||typeof m!=="object")return;var de=lang==="de";
+    if(m.type==="products"){IAP_PROD=Array.isArray(m.products)?m.products:null;if(dPrem&&dPrem.open)premDraw();if(dSet&&dSet.open)fillSet();return;}
+    if(m.type==="status"){
+      var act=!!m.active,until=+m.expires||0,was=premIos();
+      if(catsCol&&(act||(PREM_IOS&&PREM_IOS.active))){var nd={active:act,until:until,product:String(m.product||""),src:"ios",ts:Date.now()};
+        if(!PREM_IOS||!!PREM_IOS.active!==act||+PREM_IOS.until!==until)catsCol.doc("nx_prem").set(nd).catch(function(){});PREM_IOS=nd;}
+      if(act&&!was&&m.fresh){if(dPrem&&dPrem.open)dPrem.close();toastS(de?"⭐ Danke! Premium ist jetzt aktiv.":"⭐ Thank you! Premium is now active.");}
+      else if(m.fresh&&!act)toastS(de?"Kein aktives Abo gefunden.":"No active subscription found.");
+      try{buildCatSelect();render();}catch(e){}if(dSet&&dSet.open)fillSet();return;}
+    if(m.type==="busy"){if(dPrem&&dPrem.open)dPrem.classList.toggle("busy",!!m.on);return;}
+    if(m.type==="error"&&m.msg){toastS("⚠️ "+String(m.msg).slice(0,140));if(dPrem)dPrem.classList.remove("busy");}
+  };
+  function premShow(why){
+    premWhyShown=why||"";
+    if(!dPrem){dPrem=document.createElement("dialog");dPrem.className="mini premdlg";document.body.appendChild(dPrem);
+      dPrem.addEventListener("click",function(e){
+        if(e.target===dPrem||e.target.closest("[data-px]")){dPrem.close();return;}
+        var b=e.target.closest("[data-buy]");if(b){if(iapOk()){dPrem.classList.add("busy");iapSend({cmd:"buy",id:IAP_IDS[b.getAttribute("data-buy")]});}return;}
+        if(e.target.closest("[data-restore-iap]")){iapSend({cmd:"restore",ids:[IAP_IDS.m,IAP_IDS.y]});return;}
+      });}
+    premDraw();if(!dPrem.open)dPrem.showModal();if(iapOk()&&!IAP_PROD)iapHello();
+  }
+  function premDraw(){
+    var de=lang==="de",ios=iapOk(),n=items.length;
+    var why=premWhyShown==="items"?(de?"Du hast schon "+n+" Artikel angelegt – in der Gratis-Version sind bis zu "+PREM_LIMIT+" möglich.":"You already have "+n+" items – the free version allows up to "+PREM_LIMIT+"."):
+      premWhyShown==="cats"?(de?"In der Gratis-Version kannst du "+PREM_CATS+" Kategorien nutzen. Mehr Kategorien und eigene gibt es mit Premium.":"The free version includes "+PREM_CATS+" categories. More and your own come with Premium."):"";
+    dPrem.innerHTML='<div class="dpad prempad"><div class="premstar" aria-hidden="true">⭐</div>'+
+      '<h2>'+(de?"Für mehr jetzt Premium-Funktionen einschalten":"Unlock Premium for more")+'</h2>'+
+      (why?'<p class="premwhy">'+esc(why)+'</p>':'')+
+      '<ul class="premlist"><li>'+(de?"Unbegrenzt viele Artikel":"Unlimited items")+'</li><li>'+(de?"Alle Kategorien – und so viele eigene, wie du willst":"All categories – and as many of your own as you like")+'</li><li>'+(de?"Auf allen deinen Geräten":"On all your devices")+'</li></ul>'+
+      '<div class="prembuy">'+
+        '<button type="button" class="primary" data-buy="y"'+(ios?'':' disabled')+'><b>'+(de?"Jährlich":"Yearly")+'</b><span>'+esc(iapPrice("y"))+(de?" / Jahr":" / year")+'</span><i>'+(de?"2 Monate geschenkt":"2 months free")+'</i></button>'+
+        '<button type="button" class="ghost" data-buy="m"'+(ios?'':' disabled')+'><b>'+(de?"Monatlich":"Monthly")+'</b><span>'+esc(iapPrice("m"))+(de?" / Monat":" / month")+'</span></button>'+
+      '</div>'+
+      (ios?'':'<p class="premnote">'+(de?"Premium schließt du in der Nexus-App fürs iPhone ab – danach gilt es auch hier.":"Get Premium in the Nexus iPhone app – it then works here too.")+'</p>')+
+      '<p class="premfine">'+(de?"Das Abo verlängert sich automatisch und ist jederzeit in den Einstellungen deiner Apple-ID kündbar.":"The subscription renews automatically and can be cancelled anytime in your Apple ID settings.")+
+        ' <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">'+(de?"Nutzungsbedingungen":"Terms of use")+'</a></p>'+
+      '<div class="acts">'+(ios?'<button type="button" class="ghost" data-restore-iap>'+(de?"Käufe wiederherstellen":"Restore purchases")+'</button>':'')+'<button type="button" class="ghost" data-px>'+(de?"Später":"Later")+'</button></div></div>';
+  }
+  /* Einstellungen: Abschnitt „Premium & Kategorien“ (nur mit Konto oder im Demo-Modus) */
+  function premSetHtml(){
+    var own=document.body.classList.contains("nx-own");if(!NX_UID&&!own)return "";
+    var de=lang==="de",free=isFree(),why=premWhy(),a=allKeys(),v=visKeys(),cnt={};items.forEach(function(x){cnt[x.cat]=(cnt[x.cat]||0)+1;});
+    var nm=function(k){return esc(CATS[k].n[L()])+" ("+(cnt[k]||0)+")";};
+    var st=demoOn()?(de?"Demo-Modus: du siehst Nexus wie neue Nutzer (Gratis-Version).":"Demo mode: you see Nexus like new users (free version)."):
+      free?(de?"Gratis-Version · "+items.length+" von "+PREM_LIMIT+" Artikeln":"Free version · "+items.length+" of "+PREM_LIMIT+" items"):
+      why==="own"?(de?"Premium · Besitzer":"Premium · owner"):why==="early"?(de?"Premium · dauerhaft frei (Konto von vor dem Store-Start)":"Premium · free forever (account from before launch)"):
+      (de?"Premium-Abo aktiv":"Premium subscription active")+(PREM_IOS&&+PREM_IOS.until?(de?" · verlängert sich am ":" · renews on ")+new Date(+PREM_IOS.until).toLocaleDateString(de?"de-DE":"en-GB"):"");
+    var h='<div class="msec">'+(de?"⭐ Premium & Kategorien":"⭐ Premium & categories")+'</div><p class="premst'+(free?' free':'')+'">'+esc(st)+'</p>'+
+      (free?'<div class="acts"><button type="button" class="primary" data-prem-open>'+(de?"⭐ Premium holen":"⭐ Get Premium")+'</button></div>':'');
+    if(own)h+='<label class="premdemo"><input type="checkbox" data-demo'+(demoOn()?' checked':'')+'> '+(de?"Demo-Modus – so sehen es Leute, die die App neu laden":"Demo mode – see it like new downloads")+'</label>';
+    if(free){
+      var sel=function(i){return '<select data-vissel="'+i+'" aria-label="'+(de?"Kategorie "+(i+1):"Category "+(i+1))+'">'+a.map(function(k){return '<option value="'+k+'"'+(v[i]===k?' selected':'')+'>'+nm(k)+'</option>';}).join("")+'</select>';};
+      h+='<p class="autohint">'+(de?"Wähle deine "+PREM_CATS+" Kategorien:":"Choose your "+PREM_CATS+" categories:")+'</p><div class="vissel">'+sel(0)+sel(1)+'</div>';
+    }else{
+      h+='<p class="autohint">'+(de?"Welche Kategorien möchtest du sehen?":"Which categories do you want to see?")+'</p><div class="vischips">'+
+        a.map(function(k){return '<button type="button" class="ghost'+(v.indexOf(k)!==-1?' on':'')+'" data-vis="'+k+'" aria-pressed="'+(v.indexOf(k)!==-1)+'">'+nm(k)+'</button>';}).join("")+'</div>';
+    }
+    return h;
+  }
+  function visSave(list){VIS_PREF=list.slice();if(catsCol)catsCol.doc("nx_vis").set({vis:list,ts:Date.now()}).catch(function(){});buildCatSelect();render();fillSet();}
+  function premSetClick(e){
+    if(e.target.closest("[data-prem-open]")){premShow("");return true;}
+    var b=e.target.closest("[data-vis]");if(b){var k=b.getAttribute("data-vis"),v=visKeys().slice(),i=v.indexOf(k);
+      if(i!==-1){if(v.length>1)v.splice(i,1);}else v.push(k);visSave(allKeys().filter(function(x){return v.indexOf(x)!==-1;}));return true;}
+    return false;
+  }
+  function premSetChange(e){
+    var d=e.target.closest("[data-demo]");if(d){try{if(d.checked)localStorage.setItem("nx_demo","1");else localStorage.removeItem("nx_demo");}catch(x){}buildCatSelect();render();fillSet();return;}
+    var s=e.target.closest("[data-vissel]");if(s){var v=visKeys().slice(0,PREM_CATS),i=+s.getAttribute("data-vissel"),o=v[1-i];v[i]=s.value;
+      if(o===s.value){var a=allKeys();v[1-i]=a.filter(function(k){return k!==s.value;})[0];}
+      visSave(v.filter(Boolean));}
+  }
+  /* Demo-Hinweis oben (nur Besitzer): antippen beendet den Demo-Modus */
+  function premUi(){var el=document.getElementById("nxDemo"),on=demoOn();
+    if(on&&!el){el=document.createElement("button");el.type="button";el.id="nxDemo";el.className="nxdemo";document.body.appendChild(el);
+      el.addEventListener("click",function(){try{localStorage.removeItem("nx_demo");}catch(e){}buildCatSelect();render();});}
+    if(el){el.hidden=!on;if(on)el.textContent=(lang==="de"?"Demo-Modus · Gratis-Ansicht · "+items.length+"/"+PREM_LIMIT+" · beenden ✕":"Demo mode · free view · "+items.length+"/"+PREM_LIMIT+" · end ✕");}}
   function doDelete(){
     dConf.close();
     if(!dbH){alert(t("noStore"));return;}
@@ -2878,7 +3006,7 @@ html,body{touch-action:pan-x pan-y}</style>
   addbar.addEventListener("click",function(e){if(e.target.closest("[data-nfcr]")){nfcRead();return;}var g=e.target.closest("[data-go]");if(g){cat.value=g.getAttribute("data-go");render();return;}var b=e.target.closest("[data-add]");if(b)openAdd(b.getAttribute("data-add"));});
   [dAdd,dView,dConf].forEach(function(d){d.addEventListener("click",function(e){if(e.target===d){if(d===dAdd)freeNewUrls();d.close();}});});
   q.addEventListener("input",render);
-  cat.addEventListener("change",function(){if(cat.value==="__new"){cat.value=prevCat;openCat(null);return;}render();});
+  cat.addEventListener("change",function(){if(cat.value==="__new"){cat.value=prevCat;if(isFree()){premShow("cats");return;}openCat(null);return;}render();});
   langSel.addEventListener("change",function(){lang=langSel.value;try{localStorage.setItem("sammlung-lang",lang);}catch(e){}applyLang();});
 
   /* ---------- Einmalige Übernahme der lokalen Einträge dieses Geräts ---------- */
@@ -2940,6 +3068,8 @@ html,body{touch-action:pan-x pan-y}</style>
     cat.value=cur0;
   }
   function applyCustom(docs){
+    VIS_PREF=null;PREM_IOS=null;
+    docs.forEach(function(d){if(!d)return;if(d.id==="nx_vis"&&Array.isArray(d.vis))VIS_PREF=d.vis.map(String).slice(0,60);if(d.id==="nx_prem")PREM_IOS=d;});
     HIDDEN={};docs.forEach(function(d){if(d&&d.hide&&BUILTIN.indexOf(d.hide)!==-1)HIDDEN[d.hide]=d.id;});
     Object.keys(CATS).forEach(function(k){if(BUILTIN.indexOf(k)===-1){delete CATS[k];delete F[k];delete GROUPS[k];}});
     var css="";
@@ -4169,7 +4299,7 @@ html,body{touch-action:pan-x pan-y}</style>
   var dSet=document.getElementById("dSet"),bSet=document.getElementById("bSet");
   function fillSet(){
     var cur=getSpStyle();
-    dSet.innerHTML='<div class="dpad">'+head(t("setT"))+'<div class="msec">'+esc(t("setStart"))+'</div>'+
+    dSet.innerHTML='<div class="dpad">'+head(t("setT"))+premSetHtml()+'<div class="msec">'+esc(t("setStart"))+'</div>'+
       optBtn("data-sp","leaf",t("spLeaf"),cur==="leaf",'<i class="spv spv-leaf"></i>')+
       optBtn("data-sp","nexus",t("spNexus"),cur==="nexus",'<i class="spv spv-nx"><b>N</b></i>')+
       optBtn("data-sp","garden",t("spGarden"),cur==="garden",'<i class="spv spv-gd"><svg viewBox="0 0 46 22" aria-hidden="true"><path d="M9 22C9 15 6 11 1 9c7 0 10 5 8 13z" fill="#58b583"/><path d="M14 22c1-6-1-11-4-14 5 2 7 7 4 14z" fill="#2f7a50"/><path d="M37 22c0-6 3-10 8-12-7 0-10 5-8 12z" fill="#3b8a5c"/><path d="M23 22v-7" stroke="#8fdcae" stroke-width="1.4"/><path d="M23 16c-1-3-4-4-6-4 1 3 3 4 6 4zm0-1c1-2 3-3 5-3-1 2-3 3-5 3z" fill="#9fe3bd"/></svg></i>')+
@@ -4183,10 +4313,12 @@ html,body{touch-action:pan-x pan-y}</style>
   function pnKeyGet(){try{return localStorage.getItem("nx_pn_key")||"";}catch(e){return "";}}
   if(bSet&&dSet){
     bSet.addEventListener("click",function(){fillSet();dSet.showModal();});
+    dSet.addEventListener("change",function(e){premSetChange(e);});
     dSet.addEventListener("input",function(e){if(e.target&&e.target.id==="pnKey"){try{localStorage.setItem("nx_pn_key",e.target.value.trim());}catch(x){}}});
     dSet.addEventListener("click",function(e){
       if(e.target===dSet||e.target.closest("[data-x]")){dSet.close();return;}
       if(snSetClick(e))return;
+      if(premSetClick(e))return;
       var rs=e.target.closest("[data-restore]");if(rs&&catsCol){var rk=rs.getAttribute("data-restore");catsCol.doc(HIDDEN[rk]||("hide_"+rk)).delete().then(function(){delete HIDDEN[rk];buildCatSelect();render();fillSet();});return;}
       var sb=e.target.closest("[data-season]");if(sb){var sv=sb.getAttribute("data-season");try{if(sv==="auto")localStorage.removeItem("nx_season");else localStorage.setItem("nx_season",sv);}catch(_){}fillSet();return;}
       var o=e.target.closest("[data-sp]");if(o){setSpStyle(o.getAttribute("data-sp"));fillSet();return;}
@@ -5492,7 +5624,8 @@ html,body{touch-action:pan-x pan-y}</style>
     blobUrl:function(id){return blobMap[id]||"";},
     refresh:function(){render();if(dView.open&&cur){try{drawView();}catch(e){}}},
     makeLocal:makeLocal,
-    setUid:function(u){NX_UID=u||null;},
+    setUid:function(u){NX_UID=u||null;if(NX_UID)iapHello();},
+    setAcct:function(a){NX_CREATED=a&&isFinite(+a.created)?+a.created:0;try{buildCatSelect();render();}catch(e){}},
     sensorFeed:function(list){snFeed(list);}
   };
 })();
@@ -5651,8 +5784,8 @@ const S = {
   de: {
     acct: "Konto", acctGuest: "Anmelden",
     loginTitle: "Willkommen bei Nexus",
-    loginSub: "Nexus ist privat. Melde dich mit deinem Konto an.",
-    regSub: "Neu hier? Bis {t} Uhr kannst du dir unter „Registrieren“ ein Konto erstellen.", regClosed: "Die Registrierung ist inzwischen geschlossen. Melde dich mit einem bestehenden Konto an.", e_signupOff: "Neue Konten sind im Konto-Dienst gerade gesperrt.",
+    loginSub: "Melde dich mit deinem Konto an.",
+    regSub: "Neu hier? Unter „Registrieren“ erstellst du dir in einer Minute ein kostenloses Konto.", regClosed: "Die Registrierung ist inzwischen geschlossen. Melde dich mit einem bestehenden Konto an.", e_signupOff: "Neue Konten sind im Konto-Dienst gerade gesperrt.",
     noConn: "Keine Verbindung zum Konto-Dienst. Bitte prüfe das Internet und versuche es noch einmal.", retry: "Erneut versuchen",
     tabIn: "Anmelden", tabUp: "Registrieren", email: "E-Mail", pw: "Passwort", pw2: "Passwort wiederholen", pwShow: "Passwort anzeigen", pwHide: "Passwort verbergen",
     pwHint: "Mindestens 8 Zeichen.", btnIn: "Anmelden", btnUp: "Konto erstellen", forgot: "Passwort vergessen?",
@@ -5681,8 +5814,8 @@ const S = {
   en: {
     acct: "Account", acctGuest: "Sign in",
     loginTitle: "Welcome to Nexus",
-    loginSub: "Nexus is private. Please sign in with your account.",
-    regSub: "New here? Until {t} you can create an account under “Sign up”.", regClosed: "Sign-up has closed. Please sign in with an existing account.", e_signupOff: "New accounts are currently blocked by the account service.",
+    loginSub: "Please sign in with your account.",
+    regSub: "New here? Create a free account under “Sign up” in a minute.", regClosed: "Sign-up has closed. Please sign in with an existing account.", e_signupOff: "New accounts are currently blocked by the account service.",
     noConn: "No connection to the account service. Please check your internet and try again.", retry: "Try again",
     tabIn: "Sign in", tabUp: "Sign up", email: "Email", pw: "Password", pw2: "Repeat password", pwShow: "Show password", pwHide: "Hide password",
     pwHint: "At least 8 characters.", btnIn: "Sign in", btnUp: "Create account", forgot: "Forgot password?",
@@ -5977,10 +6110,10 @@ function download(name, text) {
 }
 
 /* ---------- Anmelde-Fenster ---------- */
-/* Nexus ist nur für bestehende Konten. Registrieren geht nur in einem Zeitfenster, danach schließt es sich von selbst.
+/* Registrieren ist seit dem Store-Start (24.12.2026) wieder für alle offen – neue Konten starten in der Gratis-Version.
    (Ausprobieren ohne Konto gibt es nicht mehr.) */
-const REG_UNTIL = Date.parse("2026-12-06T15:20:00Z");   /* 06.12.2026, 16:20 Uhr deutscher Zeit */
-const regOpen = () => Date.now() < REG_UNTIL;
+const REG_UNTIL = Infinity;
+const regOpen = () => true;
 const regTime = () => new Date(REG_UNTIL).toLocaleTimeString(L() === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" });
 function openAuth(tab, required) {
   let t = tab === "up" && regOpen() ? "up" : "in";
@@ -6134,6 +6267,8 @@ async function startCloud(u) {
   user = u; mode = "cloud"; unlock();
   cur = cloudAdapters(u.uid);
   if (SS.setUid) SS.setUid(u.uid);
+  /* Premium: Konten von vor dem Store-Start bleiben dauerhaft frei – dafür das Erstelldatum des Kontos */
+  if (SS.setAcct) SS.setAcct({ created: Date.parse((u.metadata && u.metadata.creationTime) || "") || 0 });
   SS.boot(cur.db, cur.assets);
   drawAcctBtn();
   maybeMigrate(u.uid);

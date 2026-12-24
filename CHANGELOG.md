@@ -8,6 +8,13 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.16.0 – 24.12.2026 · Neue Funktion
+- Premium-Abo (0,99 €/Monat oder 9,99 €/Jahr, Kauf über Apple in der iPhone-App): ohne Premium 2 Kategorien (in den Einstellungen per Auswahlmenü wählbar) und insgesamt 12 Artikel; beim 13. Artikel oder einer neuen Kategorie erscheint das Premium-Fenster mit den Preisen
+- Konten, die bis 24.12.2026, 01:20 Uhr angelegt wurden, bleiben dauerhaft Premium; was über der Grenze liegt, bleibt erhalten
+- Einstellungen: Abschnitt „Premium & Kategorien“ – mit Premium beliebige Kategorien ein- und ausblenden; für den Besitzer ein Demo-Modus (Gratis-Ansicht wie neue Nutzer)
+- Registrierung wieder für alle offen
+- iPhone-App: Kauf, Wiederherstellen und Abo-Stand über StoreKit; der Abo-Stand gilt danach auf allen Geräten
+
 ## 2.15.1 – 24.12.2026 · Korrektur
 - Detailansicht: nach unten wischen (wenn das Fenster ganz oben ist) schließt sie – das Fenster folgt dem Finger und springt bei kurzem Wischen zurück; auf dem Diagramm und beim seitlichen Blättern in der Galerie passiert nichts
 
