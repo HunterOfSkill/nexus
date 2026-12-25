@@ -150,8 +150,9 @@ dialog.mini{width:min(92vw,370px)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ph .ini{font-size:3.5rem;font-weight:700;color:var(--cat);opacity:.45}
 /* Bild ist noch unterwegs (Konto: wird nachgeladen) – sanft pulsierender Platzhalter statt kaputtem Bild */
-.nxprem{margin:6px 0 0;font-size:.82rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f2c94c;background:linear-gradient(90deg,#f7d774,#e8b04a 45%,#fff0b3 60%,#d4a017);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.nxprem{margin-left:.6em;font-size:.82rem;white-space:nowrap;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f2c94c;background:linear-gradient(90deg,#f7d774,#e8b04a 45%,#fff0b3 60%,#d4a017);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
 .nxprem[hidden]{display:none}
+body.nx-premium .subrow>span:first-child,body.nx-premium .ttl .subrow>span:first-child{font-weight:700;background:linear-gradient(90deg,#f7d774,#e8b04a 45%,#fff0b3 60%,#d4a017);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
 .imgwait{animation:imgwait 1.6s ease-in-out infinite}@keyframes imgwait{50%{opacity:.18}}@media (prefers-reduced-motion:reduce){.imgwait{animation:none}}
 .badge{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:1px 8px;font-size:.8rem}
 .info{padding:10px 12px;border-top:5px solid var(--cat)}
@@ -1458,7 +1459,7 @@ html,body{touch-action:pan-x pan-y}</style>
 <main>
   <div class="nxvis" id="nxVis" hidden></div>
   <div class="top">
-    <div><div class="ttl"><h1 aria-label="Nexus"><span class="nn">N</span><svg class="nlg" viewBox="-1.12 -1.05 2.24 2.1" aria-hidden="true" focusable="false"><defs><linearGradient id="nlgG" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffe2be"/><stop offset=".5" stop-color="#f59650"/><stop offset="1" stop-color="#be5f28"/></linearGradient><linearGradient id="nlgS" gradientUnits="userSpaceOnUse" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d0d8"/><stop offset=".5" stop-color="#6f7882"/><stop offset=".58" stop-color="#dfe4ea"/><stop offset="1" stop-color="#8a939d"/></linearGradient><linearGradient id="nlgR" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eeee"/><stop offset="1" stop-color="#d9cfcf"/></linearGradient><linearGradient id="nlgB" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1f5fbf"/></linearGradient><linearGradient id="nlgV" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#d9ffe6"/><stop offset=".5" stop-color="#5fd68a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs><g class="nsp"><path class="nsv" pathLength="1" d="M0.885 -0.86 C0.88 -1.05 0.98 -1.12 1.02 -1.3"/><path class="nsl l1" d="M0.9 -1.05 C0.621 -1.004 0.435 -1.159 0.373 -1.391 C0.621 -1.391 0.838 -1.282 0.9 -1.05Z"/><path class="nsl l2" d="M0.97 -1.18 C1.172 -1.087 1.389 -1.18 1.482 -1.397 C1.249 -1.459 1.048 -1.366 0.97 -1.18Z"/></g><g fill="url(#nlgG)" stroke="#ffebd7" stroke-width=".07" stroke-linejoin="round"><path d="M-1 -0.95 C-0.45 -0.88 -0.2 -0.5 -0.06 -0.1 C-0.2 -0.3 -0.5 -0.57 -0.77 -0.57 L-0.77 -0.04 L-1 -0.04Z"/><path d="M1 0.95 C0.45 0.88 0.2 0.5 0.06 0.1 C0.2 0.3 0.5 0.57 0.77 0.57 L0.77 0.04 L1 0.04Z"/><path d="M1 -0.95 L1 -0.04 L0.77 -0.04 L0.77 -0.8Z"/><path d="M-1 0.95 L-1 0.04 L-0.77 0.04 L-0.77 0.8Z"/></g></svg><span>EXUS</span></h1><span class="nxver" id="nxVer" aria-label="App-Version">V2.19.0</span><!-- Version nach Semantic Versioning, Groß.Funktion.Korrektur (Liste: CHANGELOG.md im Repo). Bei jedem Update: Fehlerbehebung/kleine Anpassung → letzte Zahl +1; neue Funktion → mittlere Zahl +1, letzte 0; großer Umbau/grundlegend anders → erste Zahl +1, Rest 0. Tj die neue Nummer im Chat nennen. --><div class="f3d" aria-hidden="true"><i class="bed"></i><div class="fnz"><i><svg viewBox="0 0 24 34" aria-hidden="true" focusable="false"><defs><linearGradient id="fzA" x1="0" x2="1"><stop offset="0" stop-color="#8d979f"/><stop offset=".45" stop-color="#e9eef2"/><stop offset="1" stop-color="#6c767e"/></linearGradient><linearGradient id="fzB" x1="0" x2="1"><stop offset="0" stop-color="#a8792a"/><stop offset=".5" stop-color="#ffd987"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient></defs><path d="M10 0 h4 v8 h-4z" fill="#00ae42"/><rect x="3" y="7" width="18" height="5" rx="1" fill="#2a3238"/><path d="M5 8 v3 M8 8 v3 M11 8 v3 M14 8 v3 M17 8 v3" stroke="#56626b" stroke-width="1"/><rect x="2" y="12" width="20" height="10" rx="1.5" fill="url(#fzA)"/><path d="M8 22 h8 l-2.5 8 h-3z" fill="url(#fzB)"/><circle class="hot" cx="12" cy="31.5" r="2.2" fill="#ffb347"/></svg></i></div></div><div class="wzdim" aria-hidden="true"><i class="l"></i><i class="r"></i><b>NEXUS · M 1:1</b></div><div class="rzbook" aria-hidden="true"><i class="pg l"></i><i class="pg r"></i></div><div class="rzcov" aria-hidden="true"><i class="f"></i><i class="b"></i></div><div class="rzhat" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42 C7 42 5 26 16 24 C14 11 30 7 33 16 C38 6 56 11 50 25 C61 27 58 43 46 42 Z" fill="#fff8ea"/><path d="M18 42 V54 H46 V42"/><path d="M24 44 V52 M32 44 V52 M40 44 V52" stroke-opacity=".6"/></svg></div><div class="sbox" aria-hidden="true"><i class="sb-in"></i><i class="sb-tis l"></i><i class="sb-tis r"></i><i class="sb-fr"><b class="sb-st"></b><b class="sb-lb"><u>NX</u><s></s></b></i><i class="sb-lid"></i></div><div class="reel" aria-hidden="true"><div class="strip"><div class="fm"></div></div><i class="rl"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><g class="rs"><circle r="47" fill="#150e2b" fill-opacity=".9" stroke="#d9c8ff" stroke-opacity=".7" stroke-width="2.5"/><circle r="38" fill="none" stroke="#d9c8ff" stroke-opacity=".25" stroke-width="1.2"/><circle cx="27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle r="8" fill="#f59650" fill-opacity=".9" stroke="#ffebd7" stroke-width="1.4"/><circle r="2.6" fill="#150e2b"/></g></svg></i></div>
+    <div><div class="ttl"><h1 aria-label="Nexus"><span class="nn">N</span><svg class="nlg" viewBox="-1.12 -1.05 2.24 2.1" aria-hidden="true" focusable="false"><defs><linearGradient id="nlgG" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffe2be"/><stop offset=".5" stop-color="#f59650"/><stop offset="1" stop-color="#be5f28"/></linearGradient><linearGradient id="nlgS" gradientUnits="userSpaceOnUse" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d0d8"/><stop offset=".5" stop-color="#6f7882"/><stop offset=".58" stop-color="#dfe4ea"/><stop offset="1" stop-color="#8a939d"/></linearGradient><linearGradient id="nlgR" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eeee"/><stop offset="1" stop-color="#d9cfcf"/></linearGradient><linearGradient id="nlgB" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1f5fbf"/></linearGradient><linearGradient id="nlgV" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#d9ffe6"/><stop offset=".5" stop-color="#5fd68a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs><g class="nsp"><path class="nsv" pathLength="1" d="M0.885 -0.86 C0.88 -1.05 0.98 -1.12 1.02 -1.3"/><path class="nsl l1" d="M0.9 -1.05 C0.621 -1.004 0.435 -1.159 0.373 -1.391 C0.621 -1.391 0.838 -1.282 0.9 -1.05Z"/><path class="nsl l2" d="M0.97 -1.18 C1.172 -1.087 1.389 -1.18 1.482 -1.397 C1.249 -1.459 1.048 -1.366 0.97 -1.18Z"/></g><g fill="url(#nlgG)" stroke="#ffebd7" stroke-width=".07" stroke-linejoin="round"><path d="M-1 -0.95 C-0.45 -0.88 -0.2 -0.5 -0.06 -0.1 C-0.2 -0.3 -0.5 -0.57 -0.77 -0.57 L-0.77 -0.04 L-1 -0.04Z"/><path d="M1 0.95 C0.45 0.88 0.2 0.5 0.06 0.1 C0.2 0.3 0.5 0.57 0.77 0.57 L0.77 0.04 L1 0.04Z"/><path d="M1 -0.95 L1 -0.04 L0.77 -0.04 L0.77 -0.8Z"/><path d="M-1 0.95 L-1 0.04 L-0.77 0.04 L-0.77 0.8Z"/></g></svg><span>EXUS</span></h1><span class="nxver" id="nxVer" aria-label="App-Version">V2.20.0</span><!-- Version nach Semantic Versioning, Groß.Funktion.Korrektur (Liste: CHANGELOG.md im Repo). Bei jedem Update: Fehlerbehebung/kleine Anpassung → letzte Zahl +1; neue Funktion → mittlere Zahl +1, letzte 0; großer Umbau/grundlegend anders → erste Zahl +1, Rest 0. Tj die neue Nummer im Chat nennen. --><div class="f3d" aria-hidden="true"><i class="bed"></i><div class="fnz"><i><svg viewBox="0 0 24 34" aria-hidden="true" focusable="false"><defs><linearGradient id="fzA" x1="0" x2="1"><stop offset="0" stop-color="#8d979f"/><stop offset=".45" stop-color="#e9eef2"/><stop offset="1" stop-color="#6c767e"/></linearGradient><linearGradient id="fzB" x1="0" x2="1"><stop offset="0" stop-color="#a8792a"/><stop offset=".5" stop-color="#ffd987"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient></defs><path d="M10 0 h4 v8 h-4z" fill="#00ae42"/><rect x="3" y="7" width="18" height="5" rx="1" fill="#2a3238"/><path d="M5 8 v3 M8 8 v3 M11 8 v3 M14 8 v3 M17 8 v3" stroke="#56626b" stroke-width="1"/><rect x="2" y="12" width="20" height="10" rx="1.5" fill="url(#fzA)"/><path d="M8 22 h8 l-2.5 8 h-3z" fill="url(#fzB)"/><circle class="hot" cx="12" cy="31.5" r="2.2" fill="#ffb347"/></svg></i></div></div><div class="wzdim" aria-hidden="true"><i class="l"></i><i class="r"></i><b>NEXUS · M 1:1</b></div><div class="rzbook" aria-hidden="true"><i class="pg l"></i><i class="pg r"></i></div><div class="rzcov" aria-hidden="true"><i class="f"></i><i class="b"></i></div><div class="rzhat" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42 C7 42 5 26 16 24 C14 11 30 7 33 16 C38 6 56 11 50 25 C61 27 58 43 46 42 Z" fill="#fff8ea"/><path d="M18 42 V54 H46 V42"/><path d="M24 44 V52 M32 44 V52 M40 44 V52" stroke-opacity=".6"/></svg></div><div class="sbox" aria-hidden="true"><i class="sb-in"></i><i class="sb-tis l"></i><i class="sb-tis r"></i><i class="sb-fr"><b class="sb-st"></b><b class="sb-lb"><u>NX</u><s></s></b></i><i class="sb-lid"></i></div><div class="reel" aria-hidden="true"><div class="strip"><div class="fm"></div></div><i class="rl"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><g class="rs"><circle r="47" fill="#150e2b" fill-opacity=".9" stroke="#d9c8ff" stroke-opacity=".7" stroke-width="2.5"/><circle r="38" fill="none" stroke="#d9c8ff" stroke-opacity=".25" stroke-width="1.2"/><circle cx="27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle r="8" fill="#f59650" fill-opacity=".9" stroke="#ffebd7" stroke-width="1.4"/><circle r="2.6" fill="#150e2b"/></g></svg></i></div>
       <svg class="lace" viewBox="0 0 290 56" aria-hidden="true" focusable="false">
         <g><path class="tl" pathLength="1" style="stroke:#04101e;stroke-width:7.5" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/><path class="tl" pathLength="1" style="stroke:#8ec3ee;stroke-width:4.5" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/><path class="tl" pathLength="1" style="stroke:#d6ebfb;stroke-width:1.2" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/></g>
         <g style="--dl:.25s"><path class="tl" pathLength="1" style="stroke:#04101e;stroke-width:6.5" d="M-10 18 C 30 2 70 4 100 26 S 160 54 200 30 S 260 2 300 30"/><path class="tl" pathLength="1" style="stroke:#ff9a4d;stroke-width:4.2" d="M-10 18 C 30 2 70 4 100 26 S 160 54 200 30 S 260 2 300 30"/></g>
@@ -1528,7 +1529,7 @@ html,body{touch-action:pan-x pan-y}</style>
         <g class="lf" style="--d:2.92s" transform="translate(244.1 26.2) rotate(-98) scale(0.68)"><path d="M0 0C5-8 15-8 20 0 15 8 5 8 0 0Z"/></g>
         <g class="lf" style="--d:2.59s" transform="translate(264.5 37.9) rotate(-121) scale(0.62)"><path d="M0 0C5-8 15-8 20 0 15 8 5 8 0 0Z"/></g>
         <g class="lf" style="--d:3.09s" transform="translate(259.9 26.2) rotate(-82) scale(0.56)"><path d="M0 0C5-8 15-8 20 0 15 8 5 8 0 0Z"/></g>
-      </svg></div><p class="sub" data-i="sub"></p><p class="nxprem" id="nxPrem" hidden>★ Premium</p><p class="testnote" id="testnote" data-i="testNote" hidden></p></div>
+      </svg></div><p class="sub subrow"><span data-i="sub"></span><span class="nxprem" id="nxPrem" hidden>★ Premium</span></p><p class="testnote" id="testnote" data-i="testNote" hidden></p></div>
     <div class="ctl"><div class="langrow"><button type="button" class="tbtn gear" id="bSet" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button><select id="lang" aria-label="Sprache / Language"><option value="de">Deutsch</option><option value="en">English</option></select></div><div class="tpanel"><label for="glass" data-i="transp"></label><input type="range" id="glass" min="0" max="100" step="1" value="55"><span class="tval" id="glassv">55%</span></div>
 </div>
   </div>
@@ -1644,7 +1645,7 @@ html,body{touch-action:pan-x pan-y}</style>
       DEMO_COLS={messer:"#c0563a",pflanzen:"#2f9a5c",filme:"#6a4bc4",schuhe:"#2f7fc0",filament:"#d08a1f",werkzeug:"#c43a3a",rezepte:"#c9772b"};
   function demoItems(){
     if(DEMO_LIST)return DEMO_LIST;var n=0,now=Date.now();
-    function it(c,name,d,note,pics){n++;var im=[];for(var i=0;i<(pics==null?1:pics);i++)im.push("nxdemo-"+n+"-"+i);
+    function it(c,name,d,note,pics){n++;var im=[];for(var i=0;i<(pics==null?2:pics);i++)im.push("nxdemo-"+n+"-"+i);
       return normalize({id:"nxdemo"+n,name:name,cat:c,data:d,note:note||"",images:im,ts:now-n*3600000});}
     DEMO_LIST=[
       it("messer","Nordwind Jäger",{hersteller:"Nordwind Blades",typ:"fest",bauart:"full",stahl:"1095 Carbonstahl",griff:"Micarta",laenge:"165",gesamt:"300",gewicht:"320",preis:"89.90"},"Beispiel: ein erfundenes Messer für den Demo-Modus.",2),
@@ -1665,8 +1666,137 @@ html,body{touch-action:pan-x pan-y}</style>
     ];
     return DEMO_LIST;
   }
-  /* Beispielbild: Farbverlauf der Kategorie mit großem Symbol und „Beispiel“ */
+  /* Beispielbilder als Zeichnung (SVG) – je Beispiel ein eigenes Motiv, Ansicht 2 ist näher und gedreht */
+  var DEMO_ART=(function(){
+    var B=function(a,b){return '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'+
+      '<radialGradient id="hl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+      '<linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#b9c1c9"/><stop offset="1" stop-color="#7d8790"/></linearGradient>'+
+      '<linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset="1" stop-color="#4c535a"/></linearGradient></defs>'+
+      '<rect width="400" height="300" fill="url(#bg)"/><rect width="400" height="300" fill="url(#hl)"/>';};
+    var sh=function(cx,cy,rx){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+Math.round(rx*.12)+'" fill="#000" opacity=".28"/>';};
+    function knife(o){ /* o: blade (fest/klapp/flip), handle colours */
+      var h='';
+      if(o.kind==="fest"){
+        h+=sh(215,236,160)+'<g transform="rotate(-10 210 160)">'+
+          '<path d="M196 142 L322 142 Q356 143 378 154 Q346 176 300 178 L196 178 Z" fill="url(#st)" stroke="#5d656c" stroke-width="1.5"/>'+
+          '<path d="M200 168 L300 168 Q340 166 372 155" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>'+
+          '<path d="M210 150 L300 150" stroke="#8c949b" stroke-width="3" stroke-linecap="round"/>'+
+          '<rect x="186" y="132" width="12" height="56" rx="3" fill="#b8913f" stroke="#6b5220"/>'+
+          '<path d="M60 146 Q58 140 66 138 L186 140 L186 180 L70 184 Q56 182 56 172 Z" fill="'+o.h1+'" stroke="'+o.h2+'" stroke-width="2"/>'+
+          '<path d="M72 150 Q120 156 180 150 M72 172 Q120 166 180 172" stroke="'+o.h2+'" stroke-width="1.5" fill="none" opacity=".6"/>'+
+          [96,132,166].map(function(x){return '<circle cx="'+x+'" cy="161" r="5" fill="#d9b35a" stroke="#7a5d22"/>';}).join("")+
+          '<circle cx="70" cy="161" r="5" fill="none" stroke="'+o.h2+'" stroke-width="2.5"/></g>';
+      }else{
+        h+=sh(205,236,150)+'<g transform="rotate(-8 200 160)">'+
+          '<path d="M232 146 L318 140 Q350 140 366 150 Q336 170 296 174 L232 176 Z" fill="'+(o.kind==="flip"?"#a5adb4":"url(#st)")+'" stroke="#59616a" stroke-width="1.5"/>'+
+          (o.kind==="flip"?'<path d="M240 160 L330 152" stroke="#8b939a" stroke-width="10" opacity=".35"/>':'')+
+          '<path d="M236 168 L300 166 Q336 162 360 152" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>'+
+          (o.kind==="flip"?'<path d="M226 176 L238 200 L248 176 Z" fill="#8b939a" stroke="#4b5259"/>':'<path d="M250 147 q6 -6 12 0" fill="none" stroke="#5d656c" stroke-width="2"/>')+
+          '<path d="M84 150 Q82 142 94 141 L236 143 Q248 160 236 178 L96 182 Q82 182 82 172 Z" fill="'+o.h1+'" stroke="'+o.h2+'" stroke-width="2"/>'+
+          '<path d="M96 147 L232 149 M96 176 L232 174" stroke="#c9ced3" stroke-width="2.5" opacity=".75"/>'+
+          (o.tex?'<path d="'+[0,1,2,3,4,5,6,7].map(function(i){return "M"+(104+i*16)+" 152 l10 22";}).join(" ")+'" stroke="'+o.h2+'" stroke-width="2" opacity=".5"/>':'')+
+          '<circle cx="232" cy="160" r="9" fill="url(#dk)" stroke="#3b4147"/><circle cx="232" cy="160" r="3" fill="#ddd"/>'+
+          '<circle cx="100" cy="161" r="4" fill="url(#dk)"/>'+(o.acc?'<rect x="150" y="155" width="40" height="10" rx="5" fill="'+o.acc+'"/>':'')+'</g>';
+      }
+      return h;
+    }
+    function pot(){return sh(200,282,90)+'<path d="M140 214 L260 214 L246 282 L154 282 Z" fill="#c76b3e" stroke="#8a4424" stroke-width="2"/>'+
+      '<rect x="132" y="204" width="136" height="18" rx="5" fill="#d9804f" stroke="#8a4424" stroke-width="2"/><path d="M158 232 L170 276" stroke="#fff" stroke-width="4" opacity=".15"/>'+
+      '<ellipse cx="200" cy="207" rx="62" ry="5" fill="#4a3426"/>';}
+    function monstera(){
+      var leaf=function(x,y,r,s,c){return '<g transform="translate('+x+' '+y+') rotate('+r+') scale('+s+')">'+
+        '<path d="M0 0 C-60 -6 -76 -70 -40 -104 C-22 -120 -6 -112 0 -96 C6 -112 22 -120 40 -104 C76 -70 60 -6 0 0 Z" fill="'+c+'" stroke="#174f2d" stroke-width="2"/>'+
+        '<path d="M0 -4 L0 -96" stroke="#9bdcae" stroke-width="2.5"/>'+
+        '<path d="M-58 -40 L-18 -36 M-62 -66 L-20 -58 M-44 -92 L-12 -76 M58 -40 L18 -36 M62 -66 L20 -58 M44 -92 L12 -76" stroke="#1b4a30" stroke-width="7" stroke-linecap="round"/>'+
+        '<circle cx="-26" cy="-22" r="4" fill="#1b4a30"/><circle cx="26" cy="-22" r="4" fill="#1b4a30"/></g>';};
+      return '<path d="M200 206 C196 170 150 150 130 120 M200 206 C204 160 250 140 272 104 M200 206 C200 160 196 110 202 80" stroke="#2c7a46" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+        leaf(132,122,-38,.9,"#2f9a59")+leaf(272,108,34,.95,"#2a8c51")+leaf(202,84,-4,.8,"#36a862")+pot();}
+    function banana(){
+      var lf=function(r,l,c){return '<g transform="translate(200 120) rotate('+r+')"><path d="M0 0 C-22 -'+(l*.3)+' -24 -'+(l*.8)+' 0 -'+l+' C24 -'+(l*.8)+' 22 -'+(l*.3)+' 0 0 Z" fill="'+c+'" stroke="#1d5a34" stroke-width="2"/>'+
+        '<path d="M0 0 L0 -'+(l-6)+'" stroke="#d8eec6" stroke-width="2.5"/><path d="M-14 -'+(l*.5)+' l-6 -10 M12 -'+(l*.62)+' l7 -9" stroke="#1d5a34" stroke-width="2"/></g>';};
+      return '<path d="M192 206 L196 118 L206 118 L210 206 Z" fill="#7fa65a" stroke="#4d6b33" stroke-width="2"/><path d="M196 190 l12 -10 M196 160 l12 -8 M197 134 l10 -6" stroke="#4d6b33" stroke-width="2"/>'+
+        lf(-62,110,"#3c9e5a")+lf(58,104,"#46ad63")+lf(-20,120,"#2f8f4e")+lf(22,116,"#38a058")+pot();}
+    function olive(){
+      var l='',i,a,rx,ry,c=["#8fae86","#a3bf9a","#7b9b74","#b5ccae"],r=0x2f;
+      var rnd=function(){r=(r*1103515245+12345)&0x7fffffff;return (r%1000)/1000;};
+      for(i=0;i<110;i++){a=rnd()*6.283;rx=rnd()*92;ry=rnd()*58;
+        l+='<ellipse cx="'+Math.round(200+Math.cos(a)*rx)+'" cy="'+Math.round(96+Math.sin(a)*ry)+'" rx="9" ry="2.6" fill="'+c[i%4]+'" transform="rotate('+Math.round(rnd()*180)+' '+Math.round(200+Math.cos(a)*rx)+' '+Math.round(96+Math.sin(a)*ry)+')"/>';}
+      return '<path d="M194 206 C186 180 210 168 198 140 C190 124 206 112 200 98 M200 150 C214 140 230 132 244 112 M198 132 C182 122 170 118 158 104" stroke="#6d5a43" stroke-width="9" fill="none" stroke-linecap="round"/>'+l+
+        '<circle cx="172" cy="112" r="5" fill="#2f3a24"/><circle cx="232" cy="88" r="5" fill="#3b4a2c"/><circle cx="214" cy="126" r="5" fill="#2f3a24"/>'+pot();}
+    function poster(o){
+      var h=sh(200,280,90)+'<rect x="122" y="22" width="156" height="250" rx="6" fill="'+o.bg+'" stroke="#111" stroke-width="3"/>';
+      if(o.motif==="stars"){var r=7,i,x,y,s='';var rnd=function(){r=(r*1103515245+12345)&0x7fffffff;return (r%1000)/1000;};
+        for(i=0;i<60;i++){x=126+rnd()*148;y=26+rnd()*170;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(rnd()*1.6+.4).toFixed(1)+'" fill="#fff" opacity="'+(rnd()*.6+.4).toFixed(2)+'"/>';}
+        h+=s+'<path d="M140 190 C170 150 160 110 200 90 C230 76 250 60 262 40" stroke="#ffd76a" stroke-width="3" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/>'+
+          '<path d="M262 40 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1 Z" fill="#ffd76a"/><path d="M122 200 L160 160 L190 190 L230 150 L278 200 L278 272 L122 272 Z" fill="#1d1640"/>';
+      }else{h+='<circle cx="238" cy="62" r="20" fill="#f6efc8"/><circle cx="246" cy="56" r="17" fill="'+o.bg+'"/>'+
+        '<path d="M122 212 L278 212" stroke="#0b1430" stroke-width="40"/><rect x="134" y="176" width="130" height="28" rx="6" fill="#0b1430"/>'+
+        [144,170,196,222,248].map(function(x){return '<rect x="'+x+'" y="182" width="16" height="10" rx="2" fill="#ffd27a"/>';}).join("")+
+        '<path d="M122 236 L278 236" stroke="#c9b48a" stroke-width="2" stroke-dasharray="10 6"/>';}
+      h+='<text x="200" y="'+(o.motif==="stars"?246:258)+'" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#fff">'+o.t1+'</text>'+
+        (o.t2?'<text x="200" y="'+(o.motif==="stars"?264:'')+'" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#ffd76a" letter-spacing="2">'+o.t2+'</text>':'')+
+        (o.br?'<rect x="122" y="22" width="156" height="16" rx="4" fill="#1f5fbf"/><text x="200" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#fff">BLU-RAY</text>':
+          '<rect x="122" y="22" width="156" height="14" rx="4" fill="#222"/><text x="200" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#fff">DVD</text>');
+      return h;}
+    function shoe(o){
+      if(o.boot)return sh(200,250,140)+'<path d="M96 236 L96 92 Q96 80 110 80 L180 80 Q190 80 190 92 L192 160 Q220 170 268 180 Q312 190 316 214 L318 236 Z" fill="'+o.c1+'" stroke="#3a2412" stroke-width="2.5"/>'+
+        '<path d="M92 236 L322 236 L322 250 Q322 256 314 256 L100 256 Q92 256 92 248 Z" fill="#2a2a2a"/><path d="M100 256 l0 6 M130 256 l0 6 M160 256 l0 6 M190 256 l0 6 M220 256 l0 6 M250 256 l0 6 M280 256 l0 6 M310 256 l0 6" stroke="#2a2a2a" stroke-width="8"/>'+
+        '<path d="M96 222 L318 222" stroke="#d9c7a3" stroke-width="3" stroke-dasharray="6 4"/><path d="M150 82 L156 168" stroke="#3a2412" stroke-width="2"/>'+
+        [96,116,136,156].map(function(y){return '<circle cx="170" cy="'+y+'" r="3.5" fill="#c9a043"/><path d="M170 '+y+' L192 '+(y+10)+'" stroke="#e7d3a1" stroke-width="3"/>';}).join("")+
+        '<path d="M100 92 L186 92" stroke="#5b3a1e" stroke-width="6"/>';
+      return sh(205,246,150)+'<path d="M70 222 Q66 182 90 170 L150 150 Q170 140 182 120 L214 122 Q240 160 300 176 Q340 186 338 214 L336 226 Z" fill="'+o.c1+'" stroke="#5f6b78" stroke-width="2.5"/>'+
+        '<path d="M64 222 L342 222 Q346 242 330 244 L80 244 Q62 244 64 222 Z" fill="#f5f5f2" stroke="#9aa3ab" stroke-width="2"/><path d="M70 234 L336 234" stroke="#c9ced3" stroke-width="2"/>'+
+        '<path d="M112 206 C160 196 190 214 236 198 C266 188 290 196 316 200" stroke="'+o.c2+'" stroke-width="12" fill="none" stroke-linecap="round"/>'+
+        '<path d="M182 122 Q176 150 150 168" stroke="#5f6b78" stroke-width="2" fill="none"/>'+
+        [0,1,2,3].map(function(i){return '<path d="M'+(184+i*10)+' '+(132+i*8)+' l-18 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>';}).join("")+
+        '<path d="M72 190 Q80 176 96 172" stroke="'+o.c2+'" stroke-width="7" fill="none" stroke-linecap="round"/>';}
+    function spool(o){var h=sh(200,276,110)+'<circle cx="200" cy="150" r="118" fill="#1d1f22" stroke="#000" stroke-width="2"/>';
+      [0,1,2,3,4,5].forEach(function(i){var a=i*Math.PI/3,x=200+Math.cos(a)*104,y=150+Math.sin(a)*104;h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6" fill="#0b0c0d"/>';});
+      h+='<circle cx="200" cy="150" r="96" fill="'+o.c+'"/>';
+      for(var r=94;r>44;r-=4)h+='<circle cx="200" cy="150" r="'+r+'" fill="none" stroke="'+(r%8?o.l1:o.l2)+'" stroke-width="1.6" opacity=".55"/>';
+      if(o.silk)h+='<path d="M120 110 A90 90 0 0 1 250 72" stroke="#fff6cf" stroke-width="16" fill="none" opacity=".55" stroke-linecap="round"/>';
+      if(o.spark){var s=3,i;for(i=0;i<40;i++){s=(s*1103515245+12345)&0x7fffffff;var a=(s%628)/100,rr=48+(s>>8)%46;h+='<circle cx="'+(200+Math.cos(a)*rr).toFixed(1)+'" cy="'+(150+Math.sin(a)*rr).toFixed(1)+'" r="1.3" fill="#cfd8ff"/>';}}
+      return h+'<circle cx="200" cy="150" r="44" fill="#2a2d31"/><circle cx="200" cy="150" r="40" fill="#f2f2ee"/><text x="200" y="146" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#333">'+o.t+'</text>'+
+        '<text x="200" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#666">1 kg · 1,75 mm</text><circle cx="200" cy="150" r="13" fill="#1d1f22" transform="translate(0 22) scale(1 .0001)"/>';}
+    function pliers(o){var L=o.long?1.2:1;
+      return sh(200,266,130)+'<g transform="translate(200 '+(o.long?168:150)+') scale('+(o.long?1.02:1.38)+') translate(-200 -150) rotate(-24 200 150)">'+
+        '<path d="M188 126 L176 '+(250*L-40)+' Q174 '+(262*L-40)+' 186 '+(262*L-40)+' L194 '+(262*L-40)+' L198 132 Z" fill="'+o.g1+'" stroke="#222" stroke-width="2"/>'+
+        '<path d="M212 126 L232 '+(250*L-40)+' Q234 '+(262*L-40)+' 222 '+(262*L-40)+' L214 '+(262*L-40)+' L202 132 Z" fill="'+o.g2+'" stroke="#222" stroke-width="2"/>'+
+        (o.long?'<path d="M184 116 L178 40 Q188 26 200 34 L204 118 Z M216 116 L226 46 Q214 34 204 44 L204 118 Z" fill="url(#dk)" stroke="#2b2f33" stroke-width="2"/><path d="M190 60 l14 0 M190 74 l14 0 M192 88 l12 0" stroke="#2b2f33" stroke-width="2"/>'+
+          '<rect x="190" y="104" width="22" height="34" rx="4" fill="url(#st)" stroke="#2b2f33"/><path d="M196 108 L196 134 M206 108 L206 134" stroke="#555" stroke-width="2"/>':
+          '<path d="M184 128 L182 70 Q190 50 200 52 L202 128 Z M216 128 L218 70 Q210 50 200 52 L198 128 Z" fill="url(#dk)" stroke="#2b2f33" stroke-width="2"/><path d="M188 66 l20 0 M188 76 l22 0 M188 86 l22 0" stroke="#2b2f33" stroke-width="1.6"/>'+
+          '<path d="M186 104 Q200 98 214 104" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>')+
+        '<circle cx="200" cy="'+(o.long?121:128)+'" r="11" fill="url(#st)" stroke="#2b2f33" stroke-width="2"/><circle cx="200" cy="'+(o.long?121:128)+'" r="4" fill="#555"/></g>';}
+    function soup(){return sh(200,262,140)+'<path d="M64 150 Q70 252 200 256 Q330 252 336 150 Z" fill="#f4efe6" stroke="#b9ae9c" stroke-width="2.5"/>'+
+      '<ellipse cx="200" cy="150" rx="136" ry="38" fill="#e9e2d4" stroke="#b9ae9c" stroke-width="2.5"/><ellipse cx="200" cy="152" rx="122" ry="30" fill="#e8892f"/>'+
+      '<path d="M140 150 C170 136 196 166 226 150 C246 140 262 150 272 156" stroke="#fff3df" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>'+
+      [[150,160],[176,142],[214,164],[240,144],[258,160],[196,150]].map(function(p){return '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="4" ry="2.4" fill="#3f7d2c"/>';}).join("")+
+      [[166,154],[232,156],[204,140]].map(function(p){return '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="3" ry="2" fill="#2f2a22"/>';}).join("")+
+      '<path d="M300 120 L362 52" stroke="#b9c1c9" stroke-width="9" stroke-linecap="round"/><ellipse cx="290" cy="132" rx="20" ry="11" fill="url(#st)" transform="rotate(-48 290 132)"/>'+
+      '<path d="M160 104 q10 -18 0 -36 M200 98 q10 -18 0 -36 M240 104 q10 -18 0 -36" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/>';}
+    var A=[
+      [["#e8c9a6","#8a5a3a"],function(){return knife({kind:"fest",h1:"#5b5a3a",h2:"#2f2e1c"});}],
+      [["#cfdbe8","#4a6688"],function(){return knife({kind:"klapp",h1:"#24324a",h2:"#0f1622",tex:1});}],
+      [["#d9d4cf","#55504c"],function(){return knife({kind:"flip",h1:"#3a3d42",h2:"#1b1d20",acc:"#d24a3a"});}],
+      [["#dff1e4","#5f9c76"],monstera],[["#fbf0c8","#8fb36a"],banana],[["#eef0e2","#8c9a74"],olive],
+      [["#c9c2f0","#3a2f7a"],function(){return poster({bg:"#2b2266",motif:"stars",t1:"DER STERNENPFAD",t2:"TEIL 1",br:1});}],
+      [["#c7d6ee","#2a3d66"],function(){return poster({bg:"#1b2b55",motif:"train",t1:"NACHTZUG INS BLAUE"});}],
+      [["#d7e8f8","#3f74ad"],function(){return shoe({c1:"#fbfbf8",c2:"#2f6fd0"});}],
+      [["#efe2cf","#8a6a44"],function(){return shoe({boot:1,c1:"#8a5a32"});}],
+      [["#d9dde6","#3c4152"],function(){return spool({c:"#141416",l1:"#2a2a30",l2:"#000",spark:1,t:"Galaxy Black"});}],
+      [["#f6ecd0","#a88a3a"],function(){return spool({c:"#d4a017",l1:"#f2cf5a",l2:"#9c7410",silk:1,t:"Silk Gold"});}],
+      [["#f1ddd6","#9a4a3a"],function(){return pliers({g1:"#d9472f",g2:"#2b2b2b"});}],
+      [["#dde6f1","#3d5a80"],function(){return pliers({g1:"#e07a1f",g2:"#2b2b2b",long:1});}],
+      [["#fbe6cf","#c06a2a"],soup]
+    ];
+    return function(n,v,de){var a=A[n-1];if(!a)return "";var c=a[0],body=a[1]();
+      if(v)body='<g transform="translate(200 150) rotate(-7) scale(1.12) translate(-200 -150)">'+body+'</g>';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600">'+B(v?c[1]:c[0],v?c[0]:c[1])+body+
+        '<text x="388" y="290" text-anchor="end" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff" opacity=".8" stroke="#000" stroke-opacity=".25" stroke-width="2" paint-order="stroke">'+(de?"Beispiel":"Example")+'</text></svg>';};
+  })();
+  /* Beispielbild: gezeichnetes Motiv je Beispiel (Fallback: Farbverlauf mit Symbol) */
   function demoImg(id,w){
+    var mm=/^nxdemo-(\d+)-(\d+)$/.exec(id);if(mm){var sk="svg"+id+lang;if(!DEMO_IMG[sk])DEMO_IMG[sk]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(DEMO_ART(+mm[1],+mm[2],lang==="de"));return DEMO_IMG[sk];}
     var key=id+"@"+w;if(DEMO_IMG[key])return DEMO_IMG[key];
     var it=null;(DEMO_LIST||[]).forEach(function(x){if(x.images.indexOf(id)!==-1)it=x;});
     var c=DEMO_COLS[it?it.cat:""]||"#e8b04a",h=Math.round(w*3/4),v=/-1$/.test(id);
@@ -3056,7 +3186,7 @@ html,body{touch-action:pan-x pan-y}</style>
   /* Demo-Hinweis oben (nur Besitzer): antippen beendet den Demo-Modus */
   function premUi(){var el=document.getElementById("nxDemo"),on=demoOn();
     /* Goldenes „Premium“ unter dem Titel – für alle, die Premium haben (Abo, frühe Konten, Besitzer); nicht im Demo */
-    var pp=document.getElementById("nxPrem");if(pp)pp.hidden=on||!(NX_UID||document.body.classList.contains("nx-own"))||!premWhy();
+    var pp=document.getElementById("nxPrem");if(pp)pp.hidden=on||!(NX_UID||document.body.classList.contains("nx-own"))||!premWhy();document.body.classList.toggle("nx-premium",!!pp&&!pp.hidden);
     if(on&&!el){el=document.createElement("button");el.type="button";el.id="nxDemo";el.className="nxdemo";document.body.appendChild(el);
       el.addEventListener("click",function(){try{localStorage.removeItem("nx_demo");}catch(e){}demoSwap();buildCatSelect();render();fillSet();});}
     if(el){el.hidden=!on;if(on)el.textContent=(lang==="de"?"Demo-Modus · Beispiel-Sammlung · beenden ✕":"Demo mode · example collection · end ✕");}}

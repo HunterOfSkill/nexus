@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'store.dart';
 
@@ -23,24 +24,24 @@ class DemoStore extends Store {
   static List<Item> _demo() {
     var n = 0;
     final now = DateTime.now().millisecondsSinceEpoch;
-    Item it(String cat, String name, Map<String, String> d, {String note = '', int pics = 1}) {
+    Item it(String cat, String name, Map<String, String> d, {String note = '', int pics = 2}) {
       n++;
       return Item(id: 'demo$n', name: name, cat: cat, data: d, note: note, images: [for (var i = 0; i < pics; i++) 'demo$n-$i'], ts: now - n * 3600000);
     }
 
     return [
-      it('messer', 'Nordwind Jäger', {'hersteller': 'Nordwind Blades', 'typ': 'fest', 'bauart': 'full', 'stahl': '1095 Carbonstahl', 'griff': 'Micarta', 'laenge': '165', 'gesamt': '300', 'gewicht': '320', 'preis': '89.90'}, note: 'Beispiel: Ein erfundenes Messer für den Demo-Modus.', pics: 2),
+      it('messer', 'Nordwind Jäger', {'hersteller': 'Nordwind Blades', 'typ': 'fest', 'bauart': 'full', 'stahl': '1095 Carbonstahl', 'griff': 'Micarta', 'laenge': '165', 'gesamt': '300', 'gewicht': '320', 'preis': '89.90'}, note: 'Beispiel: Ein erfundenes Messer für den Demo-Modus.'),
       it('messer', 'Falke Taschenmesser', {'hersteller': 'Falke & Co.', 'typ': 'tasche', 'bauart': 'klapp', 'stahl': 'Sandvik 12C27', 'griff': 'G10', 'laenge': '75', 'gewicht': '92', 'arret': 'keine (Slipjoint)', 'oeff': 'Nagelhau', 'preis': '39.95'}),
       it('messer', 'Kumo Flipper', {'hersteller': 'Kumo', 'typ': 'tasche', 'bauart': 'klapp', 'stahl': 'D2', 'laenge': '88', 'arret': 'Liner Lock', 'oeff': 'Flipper', 'preis': '54.00'}),
-      it('pflanzen', 'Monstera Deliciosa', {'gattung': 'Monstera', 'familie': 'Araceae · Aronstabgewächse', 'standort': 'hell', 'wasser': 'mittel', 'winterhart': 'nein', 'preis': '24.99'}, pics: 2),
+      it('pflanzen', 'Monstera Deliciosa', {'gattung': 'Monstera', 'familie': 'Araceae · Aronstabgewächse', 'standort': 'hell', 'wasser': 'mittel', 'winterhart': 'nein', 'preis': '24.99'}),
       it('pflanzen', 'Zwergbanane', {'gattung': 'Musa', 'familie': 'Musaceae · Bananengewächse', 'standort': 'sonnig', 'wasser': 'viel', 'winterhart': 'nein'}),
       it('pflanzen', 'Olivenbaum', {'gattung': 'Olea', 'familie': 'Oleaceae · Ölbaumgewächse', 'standort': 'sonnig', 'wasser': 'wenig', 'winterhart': 'ja', 'preis': '49.00'}),
       it('filme', 'Der Sternenpfad', {'reihe': 'Sternenpfad', 'teil': '1', 'genre': 'fantasy', 'jahr': '2019', 'fsk': '12', 'format': 'bluray', 'gesehen': 'ja', 'preis': '14.99'}),
-      it('filme', 'Nachtzug nach Lissabon', {'genre': 'drama', 'jahr': '2013', 'fsk': '12', 'format': 'dvd', 'gesehen': 'nein', 'preis': '7.99'}),
-      it('schuhe', 'Air Wave Retro', {'marke': 'Wave', 'modell': 'Retro', 'typ': 'sneaker', 'hoehe': 'low', 'groesse': '43', 'farbe': 'Weiß/Blau', 'material': 'Leder', 'limitiert': 'ja', 'preis': '129.00'}, pics: 2),
+      it('filme', 'Nachtzug ins Blaue', {'genre': 'drama', 'jahr': '2013', 'fsk': '12', 'format': 'dvd', 'gesehen': 'nein', 'preis': '7.99'}),
+      it('schuhe', 'Air Wave Retro', {'marke': 'Wave', 'modell': 'Retro', 'typ': 'sneaker', 'hoehe': 'low', 'groesse': '43', 'farbe': 'Weiß/Blau', 'material': 'Leder', 'limitiert': 'ja', 'preis': '129.00'}),
       it('schuhe', 'Trail Boot Pro', {'marke': 'Alpinor', 'typ': 'stiefel', 'hoehe': 'mid', 'groesse': '43', 'farbe': 'Braun', 'material': 'Wildleder', 'preis': '159.00'}),
-      it('filament', 'Galaxy Black PLA', {'material': 'pla', 'marke': 'PrintStar', 'farbe': 'Schwarz', 'farbhex': '#111111', 'gewicht': '1000', 'stueck': '2', 'preis': '19.99'}, pics: 0),
-      it('filament', 'Silk Gold PLA', {'material': 'pla-silk', 'marke': 'PrintStar', 'farbe': 'Gold', 'farbhex': '#d4a017', 'gewicht': '1000', 'stueck': '1', 'preis': '22.99'}, pics: 0),
+      it('filament', 'Galaxy Black PLA', {'material': 'pla', 'marke': 'PrintStar', 'farbe': 'Schwarz', 'farbhex': '#111111', 'gewicht': '1000', 'stueck': '2', 'preis': '19.99'}),
+      it('filament', 'Silk Gold PLA', {'material': 'pla-silk', 'marke': 'PrintStar', 'farbe': 'Gold', 'farbhex': '#d4a017', 'gewicht': '1000', 'stueck': '1', 'preis': '22.99'}),
       it('werkzeug', 'Kombizange 180 mm', {'hersteller': 'Werkmeister', 'artnr': '03 02 180', 'typ': 'kombi', 'groesse': '180 mm', 'preis': '29.90'}),
       it('werkzeug', 'Wasserpumpenzange 250 mm', {'hersteller': 'Werkmeister', 'artnr': '87 01 250', 'edition': 'Limited', 'edjahr': '2026', 'typ': 'wapu', 'groesse': '250 mm', 'preis': '44.00'}),
       it('rezepte', 'Kürbissuppe', {'gang': 'suppe', 'kueche': 'Deutsch', 'zeit': '40 Min.', 'portionen': '4', 'schwierigkeit': 'leicht', 'zutaten': '1 Hokkaido-Kürbis\n2 Kartoffeln\n1 Zwiebel\n800 ml Brühe\n200 ml Kokosmilch', 'schritte': 'Alles würfeln, anbraten, mit Brühe 20 Min. kochen, pürieren, Kokosmilch dazu.'}),
@@ -66,9 +67,19 @@ class DemoStore extends Store {
   Future<void> deletePhoto(String id) async {}
 
   @override
-  Future<Uint8List?> readThumb(String id) => _draw(id, 360);
+  Future<Uint8List?> readThumb(String id) => _asset(id, 360);
   @override
-  Future<Uint8List?> readPhoto(String id) => _draw(id, 900);
+  Future<Uint8List?> readPhoto(String id) => _asset(id, 900);
+
+  /// Gezeichnete Beispielbilder aus assets/demo (gleiche Motive wie auf der Webseite); falls eins fehlt: Symbolbild
+  Future<Uint8List?> _asset(String id, int w) async {
+    try {
+      final d = await rootBundle.load('assets/demo/$id.jpg');
+      return d.buffer.asUint8List();
+    } catch (_) {
+      return _draw(id, w);
+    }
+  }
 
   /// Beispielbild: Farbverlauf der Kategorie mit großem Symbol
   Future<Uint8List?> _draw(String id, int w) async {

@@ -8,6 +8,10 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.20.0 – 26.12.2026 · Neue Funktion
+- Demo-Modus: Jedes Beispiel hat jetzt zwei eigene gezeichnete Bilder (Jagdmesser, Taschenmesser, Flipper, Monstera, Zwergbanane, Olivenbaum, zwei Filmplakate, Sneaker, Wanderstiefel, Filamentrollen in Schwarz und Gold, Kombizange, Wasserpumpenzange, Kürbissuppe) – auch in der echten App.
+- Mit Premium ist „The Collector's App“ goldgelb, „★ Premium“ steht direkt dahinter.
+
 ## 2.19.0 – 26.12.2026 · Neue Funktion
 - Wer Premium hat (Abo, frühe Konten, Besitzer), sieht unter „The Collector's App“ ein goldgelbes „★ Premium“ – auch in der echten App.
 - Demo-Modus sieht jetzt aus wie frisch heruntergeladen: Admin-Kästchen (Besucherzahlen) und Versionsnummer sind ausgeblendet, kein „Premium“-Schriftzug.
