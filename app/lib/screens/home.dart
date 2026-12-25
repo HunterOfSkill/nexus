@@ -115,6 +115,11 @@ class _HomeState extends State<Home> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('NEXUS', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 4, color: gold)),
                         const Text("The Collector's App", style: TextStyle(color: Colors.white60)),
+                        if (app.premium)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 4),
+                            child: Text('★ PREMIUM', style: TextStyle(color: Color(0xFFF2C94C), fontWeight: FontWeight.w800, letterSpacing: 2.4, fontSize: 13)),
+                          ),
                       ]),
                     ),
                     IconButton(

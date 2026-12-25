@@ -8,6 +8,10 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.19.0 – 26.12.2026 · Neue Funktion
+- Wer Premium hat (Abo, frühe Konten, Besitzer), sieht unter „The Collector's App“ ein goldgelbes „★ Premium“ – auch in der echten App.
+- Demo-Modus sieht jetzt aus wie frisch heruntergeladen: Admin-Kästchen (Besucherzahlen) und Versionsnummer sind ausgeblendet, kein „Premium“-Schriftzug.
+
 ## 2.18.0 – 26.12.2026 · Neue Funktion
 - Demo-Modus (Einstellungen, nur Besitzer) zeigt jetzt die App so, wie Leute ohne Abo sie sehen: alle Kategorien mit einer erfundenen Beispiel-Sammlung (15 Artikel mit gezeichneten Beispielbildern).
 - Ansehen, Suchen, Sortieren und Zoomen gehen; Hinzufügen, Bearbeiten, Löschen und neue Kategorien öffnen das Premium-Fenster.
