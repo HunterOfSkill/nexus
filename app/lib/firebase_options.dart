@@ -12,6 +12,9 @@ class NexusFirebase {
   static const iosApiKey = 'IOS_API_KEY';
   static const iosAppId = 'IOS_APP_ID';
 
+  /// Erst wenn die echten Werte eingetragen sind, gibt es die (freiwillige) Anmeldung mit Nexus-Konto
+  static bool get configured => !iosApiKey.startsWith('IOS_') && !iosAppId.startsWith('IOS_');
+
   static FirebaseOptions get ios => const FirebaseOptions(
         apiKey: iosApiKey,
         appId: iosAppId,

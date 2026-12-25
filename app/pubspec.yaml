@@ -18,6 +18,7 @@ dependencies:
   photo_view: any
   shared_preferences: any
   url_launcher: any
+  path_provider: any
 
 flutter:
   uses-material-design: true

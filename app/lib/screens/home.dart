@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../catalog.dart';
 import '../knife.dart';
-import '../main.dart' show card, gold, iap;
+import '../demo_store.dart';
+import '../main.dart' show app, card, gold;
 import '../store.dart';
 import 'category_edit.dart';
 import 'detail.dart';
@@ -14,8 +14,7 @@ import 'paywall.dart';
 import 'settings.dart';
 
 class Home extends StatefulWidget {
-  const Home({super.key, required this.user});
-  final User user;
+  const Home({super.key});
   @override
   State<Home> createState() => _HomeState();
 }
@@ -23,28 +22,15 @@ class Home extends StatefulWidget {
 enum Sort { newest, name, price }
 
 class _HomeState extends State<Home> {
-  late final Store store;
   String sel = 'alle';
   String q = '';
   Sort sort = Sort.newest;
+  Store get store => app.store;
 
-  @override
-  void initState() {
-    super.initState();
-    store = Store(widget.user);
-    iap.store = store;
-  }
-
-  @override
-  void dispose() {
-    store.dispose();
-    super.dispose();
-  }
-
-  /// Neuer Artikel: ohne Premium höchstens 12 – erst beim 13. erscheint das Premium-Fenster
+  /// Neuer Artikel: erst mit Abo (oder Konto von vor dem Store-Start) – im Demo-Modus öffnet sich das Abo-Fenster
   Future<void> addItem(Category c) async {
-    if (store.atLimit) {
-      showPaywall(context, store, reason: 'items');
+    if (!app.canEdit) {
+      showPaywall(context, reason: 'demo');
       return;
     }
     await Navigator.push(context, MaterialPageRoute(builder: (_) => EditScreen(store: store, cat: c)));
@@ -80,8 +66,8 @@ class _HomeState extends State<Home> {
   }
 
   void newCategory() {
-    if (store.isFree) {
-      showPaywall(context, store, reason: 'cats');
+    if (!app.canEdit) {
+      showPaywall(context, reason: 'demo');
       return;
     }
     Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryEdit(store: store)));
@@ -90,8 +76,9 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: store,
+      listenable: app,
       builder: (context, _) {
+        final store = app.store;
         final vis = store.visCats;
         final visKeys = vis.map((c) => c.key).toSet();
         if (sel != 'alle' && !visKeys.contains(sel)) sel = 'alle';
@@ -130,20 +117,32 @@ class _HomeState extends State<Home> {
                         const Text("The Collector's App", style: TextStyle(color: Colors.white60)),
                       ]),
                     ),
-                    if (store.demo)
-                      ActionChip(
-                        label: const Text('Demo · beenden'),
-                        avatar: const Icon(Icons.visibility, size: 16),
-                        onPressed: () => store.setDemo(false),
-                      ),
                     IconButton(
                       tooltip: 'Einstellungen',
                       icon: const Icon(Icons.settings_outlined),
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsScreen(store: store))),
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
                     ),
                   ]),
                 ),
               ),
+              if (store is DemoStore)
+                SliverToBoxAdapter(
+                  child: Container(
+                    margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                    decoration: BoxDecoration(color: gold.withValues(alpha: .12), border: Border.all(color: gold.withValues(alpha: .6)), borderRadius: BorderRadius.circular(16)),
+                    child: Row(children: [
+                      const Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Demo-Modus', style: TextStyle(fontWeight: FontWeight.w800)),
+                          Text('Erfundene Beispiele zum Ausprobieren. Deine eigene Sammlung legst du mit Premium an.', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                        ]),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(onPressed: () => showPaywall(context), style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: Colors.black), child: const Text('Premium')),
+                    ]),
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 48,

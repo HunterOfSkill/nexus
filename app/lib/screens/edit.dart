@@ -3,7 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../catalog.dart';
 import '../knife.dart';
-import '../main.dart' show gold;
+import '../main.dart' show app, gold;
 import '../store.dart';
 import 'home.dart' show Thumb, badge42a;
 import 'paywall.dart';
@@ -89,8 +89,8 @@ class _EditScreenState extends State<EditScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bitte einen Namen eingeben.')));
       return;
     }
-    if (widget.item == null && widget.store.atLimit) {
-      showPaywall(context, widget.store, reason: 'items');
+    if (!app.canEdit) {
+      showPaywall(context, reason: 'demo');
       return;
     }
     setState(() => busy = true);

@@ -53,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } else {
         await a.signInWithEmailAndPassword(email: _mail.text.trim(), password: _pw.text);
       }
+      if (mounted && Navigator.canPop(context)) Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       setState(() => _err = _msg(e));
     } finally {
@@ -79,6 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -120,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 if (_reg)
                   const Padding(
                     padding: EdgeInsets.only(top: 12),
-                    child: Text('Kostenlos: 2 Kategorien und bis zu 12 Artikel. Mehr mit Premium.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
+                    child: Text('Mit einem Konto wird deine Sammlung auf allen Geräten synchronisiert. Eigene Einträge brauchen ein Premium-Abo.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
                   ),
               ]),
             ),

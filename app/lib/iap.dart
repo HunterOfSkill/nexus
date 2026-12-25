@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-import 'store.dart';
+import 'app_state.dart';
 
 /// Premium-Abo über Apple (in_app_purchase). Produkte in App Store Connect, eine Abo-Gruppe „Nexus Premium“:
 ///   de.hunterofskill.nexus.monthly (0,99 € / Monat) · de.hunterofskill.nexus.yearly (9,99 € / Jahr)
-/// Der Abo-Stand wird in der Sammlung gespeichert (cats/nx_prem) und gilt so auch auf der Webseite.
+/// Der Abo-Stand wird auf dem Gerät gemerkt; mit Nexus-Konto zusätzlich in der Sammlung (cats/nx_prem).
 class Iap extends ChangeNotifier {
   static const monthly = 'de.hunterofskill.nexus.monthly';
   static const yearly = 'de.hunterofskill.nexus.yearly';
   final _iap = InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _sub;
-  Store? store;
+  AppState? app;
   Map<String, ProductDetails> products = {};
   bool available = false;
   bool busy = false;
@@ -81,7 +81,7 @@ class Iap extends ChangeNotifier {
         final days = p.productID == yearly ? 366 : 32;
         final until = t + days * 86400000;
         if (until > DateTime.now().millisecondsSinceEpoch) {
-          await store?.setPremium(active: true, until: until, product: p.productID);
+          await app?.setAbo(until: until, product: p.productID);
           message = 'Danke! Premium ist jetzt aktiv.';
         }
       } else if (p.status == PurchaseStatus.error) {

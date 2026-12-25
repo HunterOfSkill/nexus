@@ -1,19 +1,25 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'app_state.dart';
 import 'catalog.dart';
 import 'firebase_options.dart';
 import 'iap.dart';
 import 'screens/home.dart';
-import 'screens/login.dart';
 
 final iap = Iap();
+final app = AppState();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: NexusFirebase.ios);
+  if (NexusFirebase.configured) {
+    try {
+      await Firebase.initializeApp(options: NexusFirebase.ios);
+    } catch (_) {}
+  }
   await Catalog.load();
+  await app.init();
+  iap.app = app;
   iap.init();
   runApp(const NexusApp());
 }
@@ -40,17 +46,7 @@ class NexusApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         ),
       ),
-      home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snap) {
-          if (snap.connectionState == ConnectionState.waiting) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
-          }
-          final u = snap.data;
-          if (u == null) return const LoginScreen();
-          return Home(key: ValueKey(u.uid), user: u);
-        },
-      ),
+      home: const Home(),
     );
   }
 }

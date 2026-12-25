@@ -3,7 +3,8 @@ import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
 import '../catalog.dart';
-import '../main.dart' show gold;
+import '../main.dart' show app, gold;
+import 'paywall.dart';
 import '../store.dart';
 import 'edit.dart';
 import 'home.dart' show Thumb, badge42a, p42aOf;
@@ -69,8 +70,24 @@ class _DetailScreenState extends State<DetailScreen> {
           appBar: AppBar(
             title: Text(c?.name ?? ''),
             actions: [
-              IconButton(tooltip: 'Bearbeiten', icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EditScreen(store: widget.store, cat: c!, item: it)))),
-              IconButton(tooltip: 'Löschen', icon: const Icon(Icons.delete_outline), onPressed: () => _delete(it)),
+              IconButton(
+                tooltip: 'Bearbeiten',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () {
+                  if (app.canEdit) {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => EditScreen(store: widget.store, cat: c!, item: it)));
+                  } else {
+                    showPaywall(context, reason: 'demo');
+                  }
+                },
+              ),
+              IconButton(tooltip: 'Löschen', icon: const Icon(Icons.delete_outline), onPressed: () {
+                if (app.canEdit) {
+                  _delete(it);
+                } else {
+                  showPaywall(context, reason: 'demo');
+                }
+              }),
             ],
           ),
           body: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
