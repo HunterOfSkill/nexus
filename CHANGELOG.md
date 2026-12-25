@@ -8,6 +8,11 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.18.0 – 26.12.2026 · Neue Funktion
+- Demo-Modus (Einstellungen, nur Besitzer) zeigt jetzt die App so, wie Leute ohne Abo sie sehen: alle Kategorien mit einer erfundenen Beispiel-Sammlung (15 Artikel mit gezeichneten Beispielbildern).
+- Ansehen, Suchen, Sortieren und Zoomen gehen; Hinzufügen, Bearbeiten, Löschen und neue Kategorien öffnen das Premium-Fenster.
+- Die echte Sammlung bleibt dabei unberührt – im Demo-Modus wird nichts gespeichert. Sensoren und Messer-Onlinesuche sind im Demo ausgeblendet.
+
 ## 2.17.0 – 26.12.2026 · Neue Funktion
 - Einstellungen: Schalter „Bewegung anhalten“ – alle Hintergrund-Bewegungen in allen Kategorien stehen still, es bleibt das fertige Bild (wird pro Gerät gemerkt)
 

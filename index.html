@@ -1020,6 +1020,7 @@ body[data-cat="pflanzen"] .gi.g-m .snl.wpl>.pl,body[data-cat="pflanzen"] .gi.g-l
 @media (max-width:340px){.gi.g-s .snl .snm,.gi.g-s .snl .snb{padding:1px 5px;font-size:.72rem}}
 /* ---------- Sensoren-Ansicht: alle Pflanzen mit Sensor untereinander, mit Feuchte-Kurve – direkt dort, wo sonst die Karten sind (nur für den Besitzer) ---------- */
 body:not(.nx-own) #bSnList{display:none!important}
+body.nx-demo #bSnList,body.nx-demo .katonl{display:none!important}
 #bSnList.on{border-color:rgba(127,224,160,.85);background:rgba(46,150,90,.42)}
 .snmode{--sn-dry:#ff9b8a;--sn-mid:#f5d36b;--sn-ok:#7fe0a0;--sn-mu:rgba(241,245,243,.74)}
 .snmhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:2px 2px 12px;color:#f1f5f3;font-size:.86rem;text-shadow:0 1px 3px rgba(0,0,0,.55)}
@@ -1455,7 +1456,7 @@ html,body{touch-action:pan-x pan-y}</style>
 <main>
   <div class="nxvis" id="nxVis" hidden></div>
   <div class="top">
-    <div><div class="ttl"><h1 aria-label="Nexus"><span class="nn">N</span><svg class="nlg" viewBox="-1.12 -1.05 2.24 2.1" aria-hidden="true" focusable="false"><defs><linearGradient id="nlgG" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffe2be"/><stop offset=".5" stop-color="#f59650"/><stop offset="1" stop-color="#be5f28"/></linearGradient><linearGradient id="nlgS" gradientUnits="userSpaceOnUse" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d0d8"/><stop offset=".5" stop-color="#6f7882"/><stop offset=".58" stop-color="#dfe4ea"/><stop offset="1" stop-color="#8a939d"/></linearGradient><linearGradient id="nlgR" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eeee"/><stop offset="1" stop-color="#d9cfcf"/></linearGradient><linearGradient id="nlgB" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1f5fbf"/></linearGradient><linearGradient id="nlgV" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#d9ffe6"/><stop offset=".5" stop-color="#5fd68a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs><g class="nsp"><path class="nsv" pathLength="1" d="M0.885 -0.86 C0.88 -1.05 0.98 -1.12 1.02 -1.3"/><path class="nsl l1" d="M0.9 -1.05 C0.621 -1.004 0.435 -1.159 0.373 -1.391 C0.621 -1.391 0.838 -1.282 0.9 -1.05Z"/><path class="nsl l2" d="M0.97 -1.18 C1.172 -1.087 1.389 -1.18 1.482 -1.397 C1.249 -1.459 1.048 -1.366 0.97 -1.18Z"/></g><g fill="url(#nlgG)" stroke="#ffebd7" stroke-width=".07" stroke-linejoin="round"><path d="M-1 -0.95 C-0.45 -0.88 -0.2 -0.5 -0.06 -0.1 C-0.2 -0.3 -0.5 -0.57 -0.77 -0.57 L-0.77 -0.04 L-1 -0.04Z"/><path d="M1 0.95 C0.45 0.88 0.2 0.5 0.06 0.1 C0.2 0.3 0.5 0.57 0.77 0.57 L0.77 0.04 L1 0.04Z"/><path d="M1 -0.95 L1 -0.04 L0.77 -0.04 L0.77 -0.8Z"/><path d="M-1 0.95 L-1 0.04 L-0.77 0.04 L-0.77 0.8Z"/></g></svg><span>EXUS</span></h1><span class="nxver" id="nxVer" aria-label="App-Version">V2.17.0</span><!-- Version nach Semantic Versioning, Groß.Funktion.Korrektur (Liste: CHANGELOG.md im Repo). Bei jedem Update: Fehlerbehebung/kleine Anpassung → letzte Zahl +1; neue Funktion → mittlere Zahl +1, letzte 0; großer Umbau/grundlegend anders → erste Zahl +1, Rest 0. Tj die neue Nummer im Chat nennen. --><div class="f3d" aria-hidden="true"><i class="bed"></i><div class="fnz"><i><svg viewBox="0 0 24 34" aria-hidden="true" focusable="false"><defs><linearGradient id="fzA" x1="0" x2="1"><stop offset="0" stop-color="#8d979f"/><stop offset=".45" stop-color="#e9eef2"/><stop offset="1" stop-color="#6c767e"/></linearGradient><linearGradient id="fzB" x1="0" x2="1"><stop offset="0" stop-color="#a8792a"/><stop offset=".5" stop-color="#ffd987"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient></defs><path d="M10 0 h4 v8 h-4z" fill="#00ae42"/><rect x="3" y="7" width="18" height="5" rx="1" fill="#2a3238"/><path d="M5 8 v3 M8 8 v3 M11 8 v3 M14 8 v3 M17 8 v3" stroke="#56626b" stroke-width="1"/><rect x="2" y="12" width="20" height="10" rx="1.5" fill="url(#fzA)"/><path d="M8 22 h8 l-2.5 8 h-3z" fill="url(#fzB)"/><circle class="hot" cx="12" cy="31.5" r="2.2" fill="#ffb347"/></svg></i></div></div><div class="wzdim" aria-hidden="true"><i class="l"></i><i class="r"></i><b>NEXUS · M 1:1</b></div><div class="rzbook" aria-hidden="true"><i class="pg l"></i><i class="pg r"></i></div><div class="rzcov" aria-hidden="true"><i class="f"></i><i class="b"></i></div><div class="rzhat" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42 C7 42 5 26 16 24 C14 11 30 7 33 16 C38 6 56 11 50 25 C61 27 58 43 46 42 Z" fill="#fff8ea"/><path d="M18 42 V54 H46 V42"/><path d="M24 44 V52 M32 44 V52 M40 44 V52" stroke-opacity=".6"/></svg></div><div class="sbox" aria-hidden="true"><i class="sb-in"></i><i class="sb-tis l"></i><i class="sb-tis r"></i><i class="sb-fr"><b class="sb-st"></b><b class="sb-lb"><u>NX</u><s></s></b></i><i class="sb-lid"></i></div><div class="reel" aria-hidden="true"><div class="strip"><div class="fm"></div></div><i class="rl"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><g class="rs"><circle r="47" fill="#150e2b" fill-opacity=".9" stroke="#d9c8ff" stroke-opacity=".7" stroke-width="2.5"/><circle r="38" fill="none" stroke="#d9c8ff" stroke-opacity=".25" stroke-width="1.2"/><circle cx="27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle r="8" fill="#f59650" fill-opacity=".9" stroke="#ffebd7" stroke-width="1.4"/><circle r="2.6" fill="#150e2b"/></g></svg></i></div>
+    <div><div class="ttl"><h1 aria-label="Nexus"><span class="nn">N</span><svg class="nlg" viewBox="-1.12 -1.05 2.24 2.1" aria-hidden="true" focusable="false"><defs><linearGradient id="nlgG" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffe2be"/><stop offset=".5" stop-color="#f59650"/><stop offset="1" stop-color="#be5f28"/></linearGradient><linearGradient id="nlgS" gradientUnits="userSpaceOnUse" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d0d8"/><stop offset=".5" stop-color="#6f7882"/><stop offset=".58" stop-color="#dfe4ea"/><stop offset="1" stop-color="#8a939d"/></linearGradient><linearGradient id="nlgR" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eeee"/><stop offset="1" stop-color="#d9cfcf"/></linearGradient><linearGradient id="nlgB" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1f5fbf"/></linearGradient><linearGradient id="nlgV" gradientUnits="userSpaceOnUse" x1="-1" y1="-1" x2="1" y2="1"><stop offset="0" stop-color="#d9ffe6"/><stop offset=".5" stop-color="#5fd68a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs><g class="nsp"><path class="nsv" pathLength="1" d="M0.885 -0.86 C0.88 -1.05 0.98 -1.12 1.02 -1.3"/><path class="nsl l1" d="M0.9 -1.05 C0.621 -1.004 0.435 -1.159 0.373 -1.391 C0.621 -1.391 0.838 -1.282 0.9 -1.05Z"/><path class="nsl l2" d="M0.97 -1.18 C1.172 -1.087 1.389 -1.18 1.482 -1.397 C1.249 -1.459 1.048 -1.366 0.97 -1.18Z"/></g><g fill="url(#nlgG)" stroke="#ffebd7" stroke-width=".07" stroke-linejoin="round"><path d="M-1 -0.95 C-0.45 -0.88 -0.2 -0.5 -0.06 -0.1 C-0.2 -0.3 -0.5 -0.57 -0.77 -0.57 L-0.77 -0.04 L-1 -0.04Z"/><path d="M1 0.95 C0.45 0.88 0.2 0.5 0.06 0.1 C0.2 0.3 0.5 0.57 0.77 0.57 L0.77 0.04 L1 0.04Z"/><path d="M1 -0.95 L1 -0.04 L0.77 -0.04 L0.77 -0.8Z"/><path d="M-1 0.95 L-1 0.04 L-0.77 0.04 L-0.77 0.8Z"/></g></svg><span>EXUS</span></h1><span class="nxver" id="nxVer" aria-label="App-Version">V2.18.0</span><!-- Version nach Semantic Versioning, Groß.Funktion.Korrektur (Liste: CHANGELOG.md im Repo). Bei jedem Update: Fehlerbehebung/kleine Anpassung → letzte Zahl +1; neue Funktion → mittlere Zahl +1, letzte 0; großer Umbau/grundlegend anders → erste Zahl +1, Rest 0. Tj die neue Nummer im Chat nennen. --><div class="f3d" aria-hidden="true"><i class="bed"></i><div class="fnz"><i><svg viewBox="0 0 24 34" aria-hidden="true" focusable="false"><defs><linearGradient id="fzA" x1="0" x2="1"><stop offset="0" stop-color="#8d979f"/><stop offset=".45" stop-color="#e9eef2"/><stop offset="1" stop-color="#6c767e"/></linearGradient><linearGradient id="fzB" x1="0" x2="1"><stop offset="0" stop-color="#a8792a"/><stop offset=".5" stop-color="#ffd987"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient></defs><path d="M10 0 h4 v8 h-4z" fill="#00ae42"/><rect x="3" y="7" width="18" height="5" rx="1" fill="#2a3238"/><path d="M5 8 v3 M8 8 v3 M11 8 v3 M14 8 v3 M17 8 v3" stroke="#56626b" stroke-width="1"/><rect x="2" y="12" width="20" height="10" rx="1.5" fill="url(#fzA)"/><path d="M8 22 h8 l-2.5 8 h-3z" fill="url(#fzB)"/><circle class="hot" cx="12" cy="31.5" r="2.2" fill="#ffb347"/></svg></i></div></div><div class="wzdim" aria-hidden="true"><i class="l"></i><i class="r"></i><b>NEXUS · M 1:1</b></div><div class="rzbook" aria-hidden="true"><i class="pg l"></i><i class="pg r"></i></div><div class="rzcov" aria-hidden="true"><i class="f"></i><i class="b"></i></div><div class="rzhat" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42 C7 42 5 26 16 24 C14 11 30 7 33 16 C38 6 56 11 50 25 C61 27 58 43 46 42 Z" fill="#fff8ea"/><path d="M18 42 V54 H46 V42"/><path d="M24 44 V52 M32 44 V52 M40 44 V52" stroke-opacity=".6"/></svg></div><div class="sbox" aria-hidden="true"><i class="sb-in"></i><i class="sb-tis l"></i><i class="sb-tis r"></i><i class="sb-fr"><b class="sb-st"></b><b class="sb-lb"><u>NX</u><s></s></b></i><i class="sb-lid"></i></div><div class="reel" aria-hidden="true"><div class="strip"><div class="fm"></div></div><i class="rl"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><g class="rs"><circle r="47" fill="#150e2b" fill-opacity=".9" stroke="#d9c8ff" stroke-opacity=".7" stroke-width="2.5"/><circle r="38" fill="none" stroke="#d9c8ff" stroke-opacity=".25" stroke-width="1.2"/><circle cx="27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-27.0" cy="0.0" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="-13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle cx="13.5" cy="-23.4" r="12" fill="#05030c" fill-opacity=".8" stroke="#d9c8ff" stroke-opacity=".45" stroke-width="1.4"/><circle r="8" fill="#f59650" fill-opacity=".9" stroke="#ffebd7" stroke-width="1.4"/><circle r="2.6" fill="#150e2b"/></g></svg></i></div>
       <svg class="lace" viewBox="0 0 290 56" aria-hidden="true" focusable="false">
         <g><path class="tl" pathLength="1" style="stroke:#04101e;stroke-width:7.5" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/><path class="tl" pathLength="1" style="stroke:#8ec3ee;stroke-width:4.5" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/><path class="tl" pathLength="1" style="stroke:#d6ebfb;stroke-width:1.2" d="M-10 40 C 10 54 34 54 36 34 C 38 14 16 14 18 30 C 20 46 60 50 90 30 S 150 6 190 28 S 250 52 300 24"/></g>
         <g style="--dl:.25s"><path class="tl" pathLength="1" style="stroke:#04101e;stroke-width:6.5" d="M-10 18 C 30 2 70 4 100 26 S 160 54 200 30 S 260 2 300 30"/><path class="tl" pathLength="1" style="stroke:#ff9a4d;stroke-width:4.2" d="M-10 18 C 30 2 70 4 100 26 S 160 54 200 30 S 260 2 300 30"/></g>
@@ -1615,9 +1616,9 @@ html,body{touch-action:pan-x pan-y}</style>
   function optLabel(f,v){if(f[0]==="familie"&&v&&typeof famCanon==="function")return famShow(famCanon(v));if(f[0]==="laenge"&&F.filme.indexOf(f)!==-1&&!isNaN(parseFloat(v)))return fmtLen(v);if(f[3]){for(var i=0;i<f[3].length;i++)if(f[3][i][0]===v)return f[3][i][1+L()];}if(f[0]==="preis"&&!isNaN(parseFloat(v)))return parseFloat(v).toLocaleString(lang==="de"?"de-DE":"en-GB",{style:"currency",currency:"EUR"});return v;}
   var LOCAL_MODE=false,blobMap={},thumbMap={},needFull=null;
   /* Großes Bild (Detailansicht). Im Konto-Modus wird es erst bei Bedarf geladen – bis dahin dient das Vorschaubild. */
-  function blobUrl(id){if(LOCAL_MODE){if(blobMap[id])return blobMap[id];if(needFull)needFull(id);return thumbMap[id]||"";}return "/_blob/"+encodeURIComponent(id);}
+  function blobUrl(id){if(/^nxdemo-/.test(id))return demoImg(id,900);if(LOCAL_MODE){if(blobMap[id])return blobMap[id];if(needFull)needFull(id);return thumbMap[id]||"";}return "/_blob/"+encodeURIComponent(id);}
   /* Kleines Vorschaubild (Übersicht, Leisten) */
-  function thumbUrl(id){if(LOCAL_MODE)return thumbMap[id]||blobMap[id]||"";return "/_blob/"+encodeURIComponent(id);}
+  function thumbUrl(id){if(/^nxdemo-/.test(id))return demoImg(id,360);if(LOCAL_MODE)return thumbMap[id]||blobMap[id]||"";return "/_blob/"+encodeURIComponent(id);}
 
   /* ---------- Zustand ---------- */
   var dbH=null,assetsH=null,items=[],loaded=false,statusKey="loading",pendingOpen=null,saving=false;
@@ -1633,11 +1634,62 @@ html,body{touch-action:pan-x pan-y}</style>
   function demoOn(){try{return document.body.classList.contains("nx-own")&&localStorage.getItem("nx_demo")==="1";}catch(e){return false;}}
   function premIos(){return !!(PREM_IOS&&PREM_IOS.active&&(!PREM_IOS.until||+PREM_IOS.until>Date.now()));}
   function premWhy(){if(document.body.classList.contains("nx-own"))return "own";if(NX_CREATED!=null&&NX_CREATED<PREM_CUT)return "early";if(premIos())return "abo";return "";}
+  /* ---------- Demo-Modus (nur Besitzer): erfundene Beispiel-Sammlung wie in der App ohne Abo ----------
+     Alle Kategorien mit erfundenen Artikeln und gezeichneten Beispielbildern. Ansehen, suchen und sortieren geht –
+     Anlegen, Ändern und Löschen öffnet das Premium-Fenster. Die echte Sammlung bleibt unberührt, gespeichert wird nichts. */
+  var REAL_ITEMS=[],DEMO_LIST=null,DEMO_IMG={};
+  var DEMO_EMO={messer:"🔪",pflanzen:"🌿",filme:"🎬",schuhe:"👟",filament:"🧵",werkzeug:"🔧",rezepte:"🍲"},
+      DEMO_COLS={messer:"#c0563a",pflanzen:"#2f9a5c",filme:"#6a4bc4",schuhe:"#2f7fc0",filament:"#d08a1f",werkzeug:"#c43a3a",rezepte:"#c9772b"};
+  function demoItems(){
+    if(DEMO_LIST)return DEMO_LIST;var n=0,now=Date.now();
+    function it(c,name,d,note,pics){n++;var im=[];for(var i=0;i<(pics==null?1:pics);i++)im.push("nxdemo-"+n+"-"+i);
+      return normalize({id:"nxdemo"+n,name:name,cat:c,data:d,note:note||"",images:im,ts:now-n*3600000});}
+    DEMO_LIST=[
+      it("messer","Nordwind Jäger",{hersteller:"Nordwind Blades",typ:"fest",bauart:"full",stahl:"1095 Carbonstahl",griff:"Micarta",laenge:"165",gesamt:"300",gewicht:"320",preis:"89.90"},"Beispiel: ein erfundenes Messer für den Demo-Modus.",2),
+      it("messer","Falke Taschenmesser",{hersteller:"Falke & Co.",typ:"tasche",bauart:"klapp",stahl:"Sandvik 12C27",griff:"G10",laenge:"75",gewicht:"92",preis:"39.95"}),
+      it("messer","Kumo Flipper",{hersteller:"Kumo",typ:"tasche",bauart:"klapp",stahl:"D2",laenge:"88",preis:"54.00"}),
+      it("pflanzen","Monstera Deliciosa",{gattung:"Monstera",standort:"hell",wasser:"mittel",preis:"24.99"},"",2),
+      it("pflanzen","Zwergbanane",{gattung:"Musa",standort:"sonnig",wasser:"viel"}),
+      it("pflanzen","Olivenbaum",{gattung:"Olea",standort:"sonnig",wasser:"wenig",preis:"49.00"}),
+      it("filme","Der Sternenpfad",{reihe:"Sternenpfad",teil:"1",genre:"fantasy",jahr:"2019",fsk:"12",format:"bluray",preis:"14.99"}),
+      it("filme","Nachtzug ins Blaue",{genre:"drama",jahr:"2013",fsk:"12",format:"dvd",preis:"7.99"}),
+      it("schuhe","Air Wave Retro",{marke:"Wave",modell:"Retro",typ:"sneaker",groesse:"43",farbe:"Weiß/Blau",material:"Leder",preis:"129.00"},"",2),
+      it("schuhe","Trail Boot Pro",{marke:"Alpinor",typ:"stiefel",groesse:"43",farbe:"Braun",material:"Wildleder",preis:"159.00"}),
+      it("filament","Galaxy Black PLA",{material:"pla",marke:"PrintStar",farbe:"Schwarz",gewicht:"1000",stueck:"2",preis:"19.99"}),
+      it("filament","Silk Gold PLA",{material:"pla",marke:"PrintStar",farbe:"Gold",gewicht:"1000",stueck:"1",preis:"22.99"}),
+      it("werkzeug","Kombizange 180 mm",{hersteller:"Werkmeister",artnr:"03 02 180",typ:"kombi",groesse:"180",preis:"29.90"}),
+      it("werkzeug","Wasserpumpenzange 250 mm",{hersteller:"Werkmeister",artnr:"87 01 250",edition:"Limited",edjahr:"2026",typ:"wapu",groesse:"250",preis:"44.00"}),
+      it("rezepte","Kürbissuppe",{gang:"suppe",kueche:"Deutsch",zeit:"40",portionen:"4",schwierigkeit:"leicht",zutaten:"1 Hokkaido-Kürbis\n2 Kartoffeln\n1 Zwiebel\n800 ml Brühe\n200 ml Kokosmilch",schritte:"Kürbis, Kartoffeln und Zwiebel würfeln und anbraten\nMit Brühe 20 Minuten kochen\nPürieren und Kokosmilch einrühren"})
+    ];
+    return DEMO_LIST;
+  }
+  /* Beispielbild: Farbverlauf der Kategorie mit großem Symbol und „Beispiel“ */
+  function demoImg(id,w){
+    var key=id+"@"+w;if(DEMO_IMG[key])return DEMO_IMG[key];
+    var it=null;(DEMO_LIST||[]).forEach(function(x){if(x.images.indexOf(id)!==-1)it=x;});
+    var c=DEMO_COLS[it?it.cat:""]||"#e8b04a",h=Math.round(w*3/4),v=/-1$/.test(id);
+    var mx=function(t){return "rgb("+[1,3,5].map(function(i){return Math.round(parseInt(c.substr(i,2),16)*(1-t));}).join(",")+")";};
+    try{var cv=document.createElement("canvas");cv.width=w;cv.height=h;var g=cv.getContext("2d");
+      var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,mx(v?.55:.15));gr.addColorStop(1,mx(v?.15:.65));g.fillStyle=gr;g.fillRect(0,0,w,h);
+      g.textAlign="center";g.textBaseline="middle";g.font=Math.round(h*.42)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      g.fillText(DEMO_EMO[it?it.cat:""]||"⭐",w/2,h*.48);
+      g.font="600 "+Math.round(h*.075)+"px system-ui,-apple-system,sans-serif";g.fillStyle="rgba(255,255,255,.78)";g.textAlign="right";g.textBaseline="alphabetic";
+      g.fillText(lang==="de"?"Beispiel":"Example",w-h*.05,h-h*.05);
+      return DEMO_IMG[key]=cv.toDataURL("image/jpeg",.86);}catch(e){return "";}
+  }
+  /* Umschalten zwischen echter Sammlung und Beispiel-Sammlung */
+  function demoSwap(){var on=demoOn();document.body.classList.toggle("nx-demo",on);items=on?demoItems():REAL_ITEMS;itemsSig.last=null;
+    try{if(dView.open)dView.close();}catch(e){}}
+  /* Schreibschutz: im Demo-Modus landet nichts in der Datenbank */
+  function demoGuard(c){if(typeof Proxy==="undefined"||!c)return c;
+    var ok=function(){return Promise.resolve();};
+    return new Proxy(c,{get:function(t,p){if(p==="doc"&&demoOn())return function(id){return {id:id||"nxdemo-x"+Date.now(),set:ok,update:ok,delete:ok};};
+      var v=t[p];return typeof v==="function"?v.bind(t):v;}});}
   function isFree(){if(demoOn())return true;if(!NX_UID||NX_CREATED==null)return false;return !premWhy();}
   function allKeys(){return Object.keys(CATS).filter(function(k){return !HIDDEN[k];});}
   function freeDefault(a){var n={};items.forEach(function(x){n[x.cat]=(n[x.cat]||0)+1;});
     return a.slice().sort(function(x,y){return (n[y]||0)-(n[x]||0)||a.indexOf(x)-a.indexOf(y);}).slice(0,PREM_CATS);}
-  function visKeys(){var a=allKeys(),v=VIS_PREF&&VIS_PREF.length?a.filter(function(k){return VIS_PREF.indexOf(k)!==-1;}):[];
+  function visKeys(){if(demoOn())return BUILTIN.slice();var a=allKeys(),v=VIS_PREF&&VIS_PREF.length?a.filter(function(k){return VIS_PREF.indexOf(k)!==-1;}):[];
     if(isFree()){if(!v.length)v=freeDefault(a);var keep=v.slice(0,PREM_CATS);return a.filter(function(k){return keep.indexOf(k)!==-1;});}
     return v.length?v:a;}
 
@@ -2095,7 +2147,7 @@ html,body{touch-action:pan-x pan-y}</style>
   function freeNewUrls(){pend.forEach(function(p){if(p.blob)try{URL.revokeObjectURL(p.src);}catch(e){}});}
 
   /* ---------- Hinzufügen / Bearbeiten ---------- */
-  function openAdd(c,it){if(!it&&isFree()&&items.length>=PREM_LIMIT){premShow("items");return;}
+  function openAdd(c,it){if(demoOn()){premShow("demo");return;}if(!it&&isFree()&&items.length>=PREM_LIMIT){premShow("items");return;}
     mainKey=null;
     addCat=c;editId=it?it.id:null;
     pend=it?it.images.map(function(id){return {id:id,src:thumbUrl(id)};}):[];
@@ -2829,7 +2881,7 @@ html,body{touch-action:pan-x pan-y}</style>
     if(e.target.closest("[data-edit]")){dView.close();openAdd(cur.cat,cur);return;}
     if(e.target.closest("[data-close]")){dView.close();return;}
     if(e.target.closest("[data-share]")){openShare(cur);return;}
-    if(e.target.closest("[data-del]")){dConf.showModal();}
+    if(e.target.closest("[data-del]")){if(demoOn()){premShow("demo");return;}dConf.showModal();}
   });
   /* ---------- Bild-Vollansicht ----------
      Antippen eines Bilds in der Detailansicht öffnet es im Vollbild (eigener Dialog, liegt über der Detailansicht).
@@ -2946,6 +2998,7 @@ html,body{touch-action:pan-x pan-y}</style>
   function premDraw(){
     var de=lang==="de",ios=iapOk(),n=items.length;
     var why=premWhyShown==="items"?(de?"Du hast schon "+n+" Artikel angelegt – in der Gratis-Version sind bis zu "+PREM_LIMIT+" möglich.":"You already have "+n+" items – the free version allows up to "+PREM_LIMIT+"."):
+      premWhyShown==="demo"?(de?"Das ist eine Beispiel-Sammlung. Mit Premium legst du deine eigenen Artikel und Kategorien an und kannst alles ändern.":"This is an example collection. With Premium you create your own items and categories and can change everything."):
       premWhyShown==="cats"?(de?"In der Gratis-Version kannst du "+PREM_CATS+" Kategorien nutzen. Mehr Kategorien und eigene gibt es mit Premium.":"The free version includes "+PREM_CATS+" categories. More and your own come with Premium."):"";
     dPrem.innerHTML='<div class="dpad prempad"><div class="premstar" aria-hidden="true">⭐</div>'+
       '<h2>'+(de?"Für mehr jetzt Premium-Funktionen einschalten":"Unlock Premium for more")+'</h2>'+
@@ -2965,14 +3018,14 @@ html,body{touch-action:pan-x pan-y}</style>
     var own=document.body.classList.contains("nx-own");if(!NX_UID&&!own)return "";
     var de=lang==="de",free=isFree(),why=premWhy(),a=allKeys(),v=visKeys(),cnt={};items.forEach(function(x){cnt[x.cat]=(cnt[x.cat]||0)+1;});
     var nm=function(k){return esc(CATS[k].n[L()])+" ("+(cnt[k]||0)+")";};
-    var st=demoOn()?(de?"Demo-Modus: du siehst Nexus wie neue Nutzer (Gratis-Version).":"Demo mode: you see Nexus like new users (free version)."):
+    var st=demoOn()?(de?"Demo-Modus: du siehst Nexus wie Leute ohne Abo – alle Kategorien mit erfundenen Beispielen. Deine echte Sammlung bleibt unverändert.":"Demo mode: you see Nexus like people without a subscription – every category with made-up examples. Your real collection stays untouched."):
       free?(de?"Gratis-Version · "+items.length+" von "+PREM_LIMIT+" Artikeln":"Free version · "+items.length+" of "+PREM_LIMIT+" items"):
       why==="own"?(de?"Premium · Besitzer":"Premium · owner"):why==="early"?(de?"Premium · dauerhaft frei (Konto von vor dem Store-Start)":"Premium · free forever (account from before launch)"):
       (de?"Premium-Abo aktiv":"Premium subscription active")+(PREM_IOS&&+PREM_IOS.until?(de?" · verlängert sich am ":" · renews on ")+new Date(+PREM_IOS.until).toLocaleDateString(de?"de-DE":"en-GB"):"");
     var h='<div class="msec">'+(de?"⭐ Premium & Kategorien":"⭐ Premium & categories")+'</div><p class="premst'+(free?' free':'')+'">'+esc(st)+'</p>'+
       (free?'<div class="acts"><button type="button" class="primary" data-prem-open>'+(de?"⭐ Premium holen":"⭐ Get Premium")+'</button></div>':'');
     if(own)h+='<label class="premdemo"><input type="checkbox" data-demo'+(demoOn()?' checked':'')+'> '+(de?"Demo-Modus – so sehen es Leute, die die App neu laden":"Demo mode – see it like new downloads")+'</label>';
-    if(free){
+    if(demoOn()){}else if(free){
       var sel=function(i){return '<select data-vissel="'+i+'" aria-label="'+(de?"Kategorie "+(i+1):"Category "+(i+1))+'">'+a.map(function(k){return '<option value="'+k+'"'+(v[i]===k?' selected':'')+'>'+nm(k)+'</option>';}).join("")+'</select>';};
       h+='<p class="autohint">'+(de?"Wähle deine "+PREM_CATS+" Kategorien:":"Choose your "+PREM_CATS+" categories:")+'</p><div class="vissel">'+sel(0)+sel(1)+'</div>';
     }else{
@@ -2993,7 +3046,7 @@ html,body{touch-action:pan-x pan-y}</style>
     return false;
   }
   function premSetChange(e){
-    var d=e.target.closest("[data-demo]");if(d){try{if(d.checked)localStorage.setItem("nx_demo","1");else localStorage.removeItem("nx_demo");}catch(x){}buildCatSelect();render();fillSet();return;}
+    var d=e.target.closest("[data-demo]");if(d){try{if(d.checked)localStorage.setItem("nx_demo","1");else localStorage.removeItem("nx_demo");}catch(x){}demoSwap();buildCatSelect();render();fillSet();return;}
     var s=e.target.closest("[data-vissel]");if(s){var v=visKeys().slice(0,PREM_CATS),i=+s.getAttribute("data-vissel"),o=v[1-i];v[i]=s.value;
       if(o===s.value){var a=allKeys();v[1-i]=a.filter(function(k){return k!==s.value;})[0];}
       visSave(v.filter(Boolean));}
@@ -3001,8 +3054,8 @@ html,body{touch-action:pan-x pan-y}</style>
   /* Demo-Hinweis oben (nur Besitzer): antippen beendet den Demo-Modus */
   function premUi(){var el=document.getElementById("nxDemo"),on=demoOn();
     if(on&&!el){el=document.createElement("button");el.type="button";el.id="nxDemo";el.className="nxdemo";document.body.appendChild(el);
-      el.addEventListener("click",function(){try{localStorage.removeItem("nx_demo");}catch(e){}buildCatSelect();render();});}
-    if(el){el.hidden=!on;if(on)el.textContent=(lang==="de"?"Demo-Modus · Gratis-Ansicht · "+items.length+"/"+PREM_LIMIT+" · beenden ✕":"Demo mode · free view · "+items.length+"/"+PREM_LIMIT+" · end ✕");}}
+      el.addEventListener("click",function(){try{localStorage.removeItem("nx_demo");}catch(e){}demoSwap();buildCatSelect();render();fillSet();});}
+    if(el){el.hidden=!on;if(on)el.textContent=(lang==="de"?"Demo-Modus · Beispiel-Sammlung · beenden ✕":"Demo mode · example collection · end ✕");}}
   function doDelete(){
     dConf.close();
     if(!dbH){alert(t("noStore"));return;}
@@ -3028,7 +3081,7 @@ html,body{touch-action:pan-x pan-y}</style>
   addbar.addEventListener("click",function(e){if(e.target.closest("[data-nfcr]")){nfcRead();return;}var g=e.target.closest("[data-go]");if(g){cat.value=g.getAttribute("data-go");render();return;}var b=e.target.closest("[data-add]");if(b)openAdd(b.getAttribute("data-add"));});
   [dAdd,dView,dConf].forEach(function(d){d.addEventListener("click",function(e){if(e.target===d){if(d===dAdd)freeNewUrls();d.close();}});});
   q.addEventListener("input",render);
-  cat.addEventListener("change",function(){if(cat.value==="__new"){cat.value=prevCat;if(isFree()){premShow("cats");return;}openCat(null);return;}render();});
+  cat.addEventListener("change",function(){if(cat.value==="__new"){cat.value=prevCat;if(demoOn()){premShow("demo");return;}if(isFree()){premShow("cats");return;}openCat(null);return;}render();});
   langSel.addEventListener("change",function(){lang=langSel.value;try{localStorage.setItem("sammlung-lang",lang);}catch(e){}applyLang();});
 
   /* ---------- Einmalige Übernahme der lokalen Einträge dieses Geräts ---------- */
@@ -3596,7 +3649,7 @@ html,body{touch-action:pan-x pan-y}</style>
     curTheme=tag;buildTheme(r.id,seedOf(String(key)+r.id),r.em);
   }
   var dCatDel=document.getElementById("dCatDel"),delKey=null;
-  function askDelCat(key){
+  function askDelCat(key){if(demoOn()){premShow("demo");return;}
     var c=CATS[key];if(!c)return;delKey=key;
     var n=items.filter(function(x){return x.cat===key;}).length;
     document.getElementById("cdT").textContent=t("cdQ").replace("{n}",c.n[L()]);
@@ -3653,7 +3706,7 @@ html,body{touch-action:pan-x pan-y}</style>
   }
   function onColor(hex){var r=hex2rgb(hex);return (0.299*r[0]+0.587*r[1]+0.114*r[2])>165?"#111":"#fff";}
   function crowHtml(k,l,ph){return '<div class="crow"><input class="cf" maxlength="40" placeholder="'+esc(ph)+'" value="'+esc(l||"")+'"'+(k?' data-k="'+k+'"':'')+'></div>';}
-  function openCat(key){
+  function openCat(key){if(demoOn()){premShow("demo");return;}
     catEditKey=key;
     var d=key&&CATS[key]?CATS[key].doc:null;
     catColor=d?d.color:PALETTE[Object.keys(CATS).length%PALETTE.length];
@@ -4355,7 +4408,7 @@ html,body{touch-action:pan-x pan-y}</style>
 
   /* ---------- Start ---------- */
   function subscribe(){
-    catsCol=dbH.collection("cats");
+    catsCol=demoGuard(dbH.collection("cats"));
     catsCol.onSnapshot(function(snap){
       var ds=snap.docs.map(function(d){var o=Object.assign({},d.data()||{});o.id=d.id;return o;});
       applyCustom(ds);
@@ -4364,23 +4417,23 @@ html,body{touch-action:pan-x pan-y}</style>
       render();
       if(pendingOpen)tryOpenPending();
     },function(){});
-    itemsCol=dbH.collection("items");
+    itemsCol=demoGuard(dbH.collection("items"));
     var timer=setTimeout(function(){if(!loaded)setStatus("slow");},10000);
     var migrated=false;
     itemsCol.onSnapshot(function(snap){
-      items=snap.docs.map(function(d){var o=Object.assign({},d.data()||{});o.id=d.id;return normalize(o);});
+      REAL_ITEMS=snap.docs.map(function(d){var o=Object.assign({},d.data()||{});o.id=d.id;return normalize(o);});items=demoOn()?demoItems():REAL_ITEMS;
       if(!snap.metadata.fromCache){
         loaded=true;clearTimeout(timer);
         if(statusKey==="slow"||statusKey==="loading")setStatus("");
-        if(!migrated){migrated=true;if(!LOCAL_MODE)migrate();}
+        if(!migrated&&!demoOn()){migrated=true;if(!LOCAL_MODE)migrate();}
       }
-      if(SNF&&loaded)setTimeout(snApply,0);
+      if(SNF&&loaded&&!demoOn())setTimeout(snApply,0);
       /* Nichts Sichtbares geändert (nur Gieß-Zeit oder nur Speicher-Bestätigung)? Dann nicht alles neu aufbauen – sonst blinkt die Seite */
       var sig=itemsSig(items);
       if(sig===itemsSig.last&&!pendingOpen){if(dView.open&&cur){var f0=find(cur.id);if(f0)cur=f0;}wTick();return;}
       itemsSig.last=sig;
       render();
-      if(!snap.metadata.fromCache)setTimeout(gFixCheck,1500);
+      if(!snap.metadata.fromCache&&!demoOn())setTimeout(gFixCheck,1500);
       if(pendingOpen)tryOpenPending();
       if(dView.open&&cur){var f=find(cur.id);if(f){cur=f;if(curIdx>=f.images.length)curIdx=0;if(wDragging){f.data.giessen=String(wDragging.value);}else drawView();}else if(!pendingOpen)dView.close();}
     },function(){clearTimeout(timer);setStatus("err");});
@@ -5274,7 +5327,7 @@ html,body{touch-action:pan-x pan-y}</style>
   var SNSK="nexus-snsort",snSortBy=(function(){try{var v=localStorage.getItem(SNSK);return v==="nr"||v==="g"?v:"m";}catch(e){return "m";}})();
   /* Reihenfolge „⏳ Gießen“: Tage bis zum Gießen; ohne Prognose (zu wenig Verlauf, trocknet kaum) danach nach Feuchte */
   function snDue(it){var pg=snProg(it),s=snOf(it);if(!s)return 1e9;if(snAge(s)>SN_OLD)return 1e8+snDry(it);return pg&&pg.days!=null?pg.days:1e6+snDry(it);}
-  function snModeOn(){return snMode&&cat.value==="pflanzen"&&snOn()&&document.body.classList.contains("nx-own");}
+  function snModeOn(){return snMode&&cat.value==="pflanzen"&&snOn()&&document.body.classList.contains("nx-own")&&!demoOn();}
   function snModeHtml(list){
     var de=lang==="de",nr=snSortBy==="nr",gd=snSortBy==="g",ps=list.filter(function(x){return x.cat==="pflanzen"&&x.data&&x.data.sensor;});
     var dueK={};if(gd)ps.forEach(function(x){dueK[x.id]=snDue(x);});
@@ -5643,6 +5696,7 @@ html,body{touch-action:pan-x pan-y}</style>
   /* Schnittstelle für Konto-Modul (account.js) */
   window.SS={
     boot:function(db,as){LOCAL_MODE=true;dbH=db;assetsH=as;subscribe();render();},
+    demoSync:function(){var was=document.body.classList.contains("nx-demo");if(was===demoOn())return;demoSwap();buildCatSelect();render();},
     setBlob:function(id,u){if(u)blobMap[id]=u;else delete blobMap[id];},
     hasBlob:function(id){return !!blobMap[id];},
     setThumb:function(id,u){if(u)thumbMap[id]=u;else delete thumbMap[id];},
@@ -6389,9 +6443,9 @@ function visDraw() {
   const c = visCount(visDocs, user0 && user0.uid), de = L() === "de", fmt = (x) => x.toLocaleString(de ? "de-DE" : "en-GB");
   el.innerHTML = '<em>★ Admin</em><div><b>👁 ' + fmt(c.n) + '</b> <span>' + (de ? "Besucher" : "visitors") + '</span></div><div><b>' + fmt(c.t) + '</b> <span>' + (de ? "heute" : "today") + '</span> · <b>' + fmt(c.v) + '</b> <span>' + (de ? "Aufrufe" : "views") + "</span></div>";
   el.title = de ? "Nur für dich sichtbar · ohne deine eigenen Besuche · höchstens ein Aufruf pro Gerät alle 30 Minuten" : "Only visible to you · without your own visits · at most one view per device every 30 minutes";
-  el.hidden = false; document.body.classList.add("hasvis", "nx-own"); requestAnimationFrame(visFit);   /* nx-own: Besitzer bestätigt (z. B. Knopf „Sensoren“) */
+  el.hidden = false; document.body.classList.add("hasvis", "nx-own"); if (window.SS && SS.demoSync) SS.demoSync(); requestAnimationFrame(visFit);   /* nx-own: Besitzer bestätigt (z. B. Knopf „Sensoren“) */
 }
-function visHide() { const el = $("nxVis"); if (el) el.hidden = true; document.body.classList.remove("hasvis", "nx-own"); }
+function visHide() { const el = $("nxVis"); if (el) el.hidden = true; document.body.classList.remove("hasvis", "nx-own"); if (window.SS && SS.demoSync) SS.demoSync(); }
 let visTimer = null;
 let user0 = null;
 /* Admin-Kästchen: nie über den Knöpfen oben. Wird es eng (kleines Handy, große Systemschrift), rutscht es unter die
