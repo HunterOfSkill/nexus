@@ -1,7 +1,7 @@
 .dart_tool/
 build/
-ios/
-android/
+/ios/
+/android/
 .flutter-plugins*
 .packages
 pubspec.lock
