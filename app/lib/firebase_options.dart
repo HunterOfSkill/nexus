@@ -8,9 +8,9 @@ class NexusFirebase {
   static const senderId = '214744434502';
   static const bucket = 'nexus-the-collectors-app.firebasestorage.app';
 
-  // TODO(Tj): aus GoogleService-Info.plist übernehmen (API_KEY und GOOGLE_APP_ID)
-  static const iosApiKey = 'IOS_API_KEY';
-  static const iosAppId = 'IOS_APP_ID';
+  // aus GoogleService-Info.plist (iOS-App „Nexus App“, de.hunterofskill.nexus)
+  static const iosApiKey = 'AIzaSyDh2oiKRG1oRrB09BqgCefp3hQMZvSPb2k';
+  static const iosAppId = '1:214744434502:ios:e8b4cec77cea1ab3b6c747';
 
   /// Erst wenn die echten Werte eingetragen sind, gibt es die (freiwillige) Anmeldung mit Nexus-Konto
   static bool get configured => !iosApiKey.startsWith('IOS_') && !iosAppId.startsWith('IOS_');
