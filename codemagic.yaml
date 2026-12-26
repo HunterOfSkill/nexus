@@ -42,9 +42,16 @@ workflows:
     name: Nexus App (Flutter) iOS
     max_build_duration: 60
     # Baut nur, wenn ein Versions-Tag „app-v…“ hochgeladen wird (Änderungen werden gesammelt, dann ein Build)
+    # Build startet, wenn auf den Zweig „testflight“ hochgeladen wird (oder bei einem Tag app-v*).
+    # Änderungen auf main (Testseite) lösen keinen Build aus.
     triggering:
       events:
+        - push
         - tag
+      branch_patterns:
+        - pattern: 'testflight'
+          include: true
+          source: true
       tag_patterns:
         - pattern: 'app-v*'
           include: true
