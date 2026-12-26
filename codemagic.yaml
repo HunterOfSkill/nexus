@@ -70,6 +70,8 @@ workflows:
     scripts:
       - name: iOS-Projekt erzeugen
         script: |
+          # Pakete über CocoaPods einbinden (der eigene Baustein nx_icon für das App-Symbol unterstützt nur CocoaPods)
+          flutter config --no-enable-swift-package-manager
           flutter create --platforms=ios --org de.hunterofskill --project-name nexus .
           rm -rf test
       - name: iOS anpassen (Name, Rechte, Icon, iOS 15)
