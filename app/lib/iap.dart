@@ -34,7 +34,18 @@ class Iap extends ChangeNotifier {
       }
     } catch (_) {}
     notifyListeners();
+    // Abo läuft bald ab oder ist abgelaufen → still bei Apple nachfragen, ob es sich verlängert hat
+    final a = app;
+    if (available && a != null && a.aboProduct.isNotEmpty && a.aboUntil < DateTime.now().millisecondsSinceEpoch + 3 * 86400000) {
+      _silent = true;
+      try {
+        await _iap.restorePurchases();
+      } catch (_) {}
+      Future.delayed(const Duration(seconds: 8), () => _silent = false);
+    }
   }
+
+  bool _silent = false;
 
   String price(String id) => products[id]?.price ?? (id == monthly ? '0,99 €' : '9,99 €');
 
@@ -83,7 +94,7 @@ class Iap extends ChangeNotifier {
         final until = t + days * 86400000;
         if (until > DateTime.now().millisecondsSinceEpoch) {
           await app?.setAbo(until: until, product: p.productID);
-          message = 'Danke! Premium ist jetzt aktiv.';
+          if (!_silent) message = 'Danke! Premium ist jetzt aktiv.';
         }
       } else if (p.status == PurchaseStatus.error) {
         message = 'Kauf fehlgeschlagen: ${p.error?.message ?? ''}';
