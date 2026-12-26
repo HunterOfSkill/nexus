@@ -677,13 +677,40 @@ class HoldHint extends StatefulWidget {
   State<HoldHint> createState() => _HoldHintState();
 }
 
+/// wird true, sobald der Startbildschirm weg ist – erst dann laufen die 3 Sekunden der Tipps
+final splashDone = ValueNotifier<bool>(false);
+
 class _HoldHintState extends State<HoldHint> {
   bool show = false;
   bool gone = false;
+  bool started = false;
 
   @override
   void initState() {
     super.initState();
+    if (splashDone.value) {
+      _start();
+    } else {
+      splashDone.addListener(_wait);
+    }
+  }
+
+  void _wait() {
+    if (splashDone.value) {
+      splashDone.removeListener(_wait);
+      _start();
+    }
+  }
+
+  @override
+  void dispose() {
+    splashDone.removeListener(_wait);
+    super.dispose();
+  }
+
+  void _start() {
+    if (started) return;
+    started = true;
     Future.delayed(const Duration(milliseconds: 150), () {
       if (mounted) setState(() => show = true);
     });

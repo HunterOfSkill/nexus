@@ -20,6 +20,7 @@ class _NxStartState extends State<NxStart> {
   void _bye() {
     if (fading) return;
     setState(() => fading = true);
+    splashDone.value = true;
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => gone = true);
     });
