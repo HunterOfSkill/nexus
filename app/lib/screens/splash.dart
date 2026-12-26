@@ -176,9 +176,7 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
   Widget _leaf(String d) {
     final t = sec;
     return Stack(fit: StackFit.expand, children: [
-      const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.08), radius: .9, colors: [Color(0xFF1C4A37), Color(0xFF10301F), Color(0xFF071612), Color(0xFF020605)], stops: [0, .34, .66, 1]))),
       CustomPaint(painter: LeafPlantPainter(t)),
-      const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(radius: .9, colors: [Color(0x00000000), Color(0x00000000), Color(0x8C000000), Color(0xE0000000)], stops: [0, .36, .76, 1]))),
       Align(alignment: const Alignment(0, -.12), child: _texts(at: .2, sub: const Color(0xFF9FD8B4), welcome: const Color(0xFF9FD8B4), sprout: true)),
     ]);
   }

@@ -1214,9 +1214,25 @@ class LeafPlantPainter extends CustomPainter {
     return (-4 + 10 * e) * math.pi / 180;
   }
 
+  /// CSS radial-gradient(ellipse at cx cy, …) mit farthest-corner
+  static void _ellGrad(Canvas c, Size size, double cx, double cy, List<Color> cols, List<double> stops) {
+    final w = size.width, h = size.height;
+    final px = cx * w, py = cy * h;
+    final dx = math.max(px, w - px), dy = math.max(py, h - py);
+    final rx = dx * math.sqrt2, ry = dy * math.sqrt2;
+    c.save();
+    c.translate(px, py);
+    c.scale(1, ry / rx);
+    c.drawRect(Rect.fromCenter(center: Offset.zero, width: rx * 2, height: rx * 2), Paint()..shader = ui.Gradient.radial(Offset.zero, rx, cols, stops));
+    c.restore();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    _ellGrad(canvas, size, .5, .46, const [Color(0xFF1C4A37), Color(0xFF10301F), Color(0xFF071612), Color(0xFF020605)], const [0, .34, .66, 1]);
     void plant(double width, double left, bool mirror, double delay) {
       final s = width / 400, hh = 420 * s;
       final ox = mirror ? w + 24 - width : left;
@@ -1238,6 +1254,8 @@ class LeafPlantPainter extends CustomPainter {
 
     plant(math.min(w * .54, 400), -24, false, 0);
     plant(math.min(w * .4, 300), 0, true, 3);
+    _ellGrad(canvas, size, .5, .5, const [Color(0x00000000), Color(0x00000000), Color(0x8C000000), Color(0xE0000000)], const [0, .36, .76, 1]);
+    canvas.restore();
   }
 
   @override
