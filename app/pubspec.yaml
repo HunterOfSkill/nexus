@@ -19,7 +19,6 @@ dependencies:
   shared_preferences: any
   url_launcher: any
   path_provider: any
-  google_fonts: any
 
 flutter:
   uses-material-design: true

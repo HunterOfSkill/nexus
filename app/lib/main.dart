@@ -1,6 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_state.dart';
 import 'catalog.dart';
@@ -19,7 +18,6 @@ Future<void> main() async {
       await Firebase.initializeApp(options: NexusFirebase.ios);
     } catch (_) {}
   }
-  GoogleFonts.config.allowRuntimeFetching = true;
   await look.load();
   await Catalog.load();
   await app.init();
@@ -41,7 +39,6 @@ class NexusApp extends StatelessWidget {
       title: 'Nexus',
       debugShowCheckedModeBanner: false,
       theme: base.copyWith(
-        textTheme: GoogleFonts.outfitTextTheme(base.textTheme),
         scaffoldBackgroundColor: bg,
         cardColor: card,
         appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0),
