@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../nx_fx.dart';
 import '../nx_ui.dart';
 import 'home.dart';
 
@@ -79,8 +80,8 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
       for (var i = 0; i < _gTimes.length; i++) {
         precacheImage(AssetImage('assets/splash/${d}_garden_${look.seasonNow}_$i.jpg'), context);
       }
-    } else {
-      precacheImage(AssetImage('assets/splash/${d}_${widget.style}.jpg'), context);
+    } else if (widget.style == 'leaf') {
+      precacheImage(AssetImage('assets/splash/${d}_leaf.jpg'), context);
     }
   }
 
@@ -164,19 +165,16 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
 
   /* ---------- Nexus-Netz: Lichtring zieht sich zusammen, dann erscheint das N ---------- */
   Widget _nexus(String d) {
-    final ring = (sec / 3.3).clamp(0.0, 1.0);
-    final show = _in(3.3, 1.2);
     return Stack(fit: StackFit.expand, children: [
       const DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(center: Alignment(0, -.28), radius: 1.1, colors: [Color(0xFF10193A), Color(0xFF0A1024), Color(0xFF04060F)], stops: [0, .45, 1]),
         ),
       ),
-      if (show > 0) Opacity(opacity: show, child: Transform.scale(scale: .94 + .06 * show, child: Image.asset('assets/splash/${d}_nexus.jpg', fit: BoxFit.cover))),
-      if (ring < 1) CustomPaint(painter: _Ring(ring, sec)),
+      CustomPaint(painter: NxNetPainter(sec)),
       Align(
         alignment: const Alignment(0, .62),
-        child: _texts(at: 5.0, sub: const Color(0xFFD99467), welcome: const Color(0xFF8FB3EE)),
+        child: _texts(at: 5.3, sub: const Color(0xFFD99467), welcome: const Color(0xFF8FB3EE)),
       ),
     ]);
   }
@@ -239,41 +237,4 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
       ),
     ]);
   }
-}
-
-/// Lichtring aus vielen Punkten, der sich dreht und zu einem Punkt zusammenzieht
-class _Ring extends CustomPainter {
-  _Ring(this.p, this.sec);
-  final double p;
-  final double sec;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * .36);
-    final ease = Curves.easeInCubic.transform(p);
-    final r = size.width * .42 * (1 - ease) + 4;
-    final rnd = math.Random(7);
-    final glow = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-    for (var i = 0; i < 150; i++) {
-      final a0 = rnd.nextDouble() * 2 * math.pi, j = (rnd.nextDouble() - .5) * 22, sp = .6 + rnd.nextDouble();
-      final ang = a0 + sec * sp * 1.2;
-      final rr = r + j * (1 - ease);
-      final o = Offset(c.dx + math.cos(ang) * rr, c.dy + math.sin(ang) * rr * .92);
-      final col = i % 5 == 0 ? const Color(0xFFFFB27A) : const Color(0xFFBFD8FF);
-      final al = .4 + .6 * (.5 + .5 * math.sin(sec * 5 + i));
-      glow.color = col.withValues(alpha: .35 * al);
-      canvas.drawCircle(o, 4, glow);
-      canvas.drawCircle(o, 1.3, Paint()..color = col.withValues(alpha: al));
-    }
-    if (p > .85) {
-      final f = ((p - .85) / .15).clamp(0.0, 1.0);
-      canvas.drawCircle(c, 6 + 14 * f, Paint()
-        ..color = Colors.white.withValues(alpha: .9 * f)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
-      canvas.drawCircle(c, 5, Paint()..color = Colors.white.withValues(alpha: f));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _Ring old) => old.p != p || old.sec != sec;
 }

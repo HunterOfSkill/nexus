@@ -6,6 +6,7 @@ import 'package:nx_icon/nx_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'catalog.dart';
+import 'nx_fx.dart';
 import 'store.dart';
 
 /// Design wie auf der Webseite: Hintergrund je Kategorie, Glas-Knöpfe, farbige Leisten, Karten.
@@ -188,6 +189,7 @@ class _Fx extends CustomPainter {
   final Animation<double> a;
   final String cat;
   static final Map<String, TextPainter> _glyphs = {};
+  static final AlleNet _alle = AlleNet();
 
   TextPainter _glyph(String ch, double size, Color col) {
     final key = '$ch$size${col.toARGB32()}';
@@ -234,24 +236,8 @@ class _Fx extends CustomPainter {
     switch (cat) {
       case 'alle':
         {
-          // schwebende „N“ und funkelnde Sterne
-          for (var i = 0; i < 30; i++) {
-            final x = rnd.nextDouble() * w, y = rnd.nextDouble() * h, ph = rnd.nextDouble() * 6.3, sp = .5 + rnd.nextDouble();
-            final al = .3 + .7 * (.5 + .5 * math.sin(sec * sp * 2 + ph));
-            _glow(canvas, Offset(x, y), .9 + rnd.nextDouble() * 1.3, const Color(0xFFBFD4FF), al);
-          }
-          for (var i = 0; i < 12; i++) {
-            final x0 = rnd.nextDouble(), sp = .015 + rnd.nextDouble() * .03, ph = rnd.nextDouble();
-            final sz = 18.0 + rnd.nextInt(5) * 10;
-            final y = h * (1.1 - _f(sec * sp + ph) * 1.25);
-            final x = w * x0 + math.sin(sec * .4 + ph * 6) * 26;
-            final tp = _glyph('N', sz, const Color(0xFFD9A066).withValues(alpha: .35));
-            canvas.save();
-            canvas.translate(x, y);
-            canvas.rotate(math.sin(sec * .3 + ph * 6) * .6);
-            tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-            canvas.restore();
-          }
+          // genau wie auf der Webseite: Lichtnetz und schwebende geschwungene N
+          _alle.paint(canvas, size, sec);
         }
       case 'messer':
         {
