@@ -34,7 +34,7 @@ jobs:
           flutter create --platforms=web --org de.hunterofskill --project-name nexus .
           rm -rf test
           flutter pub get
-          flutter build web --release --base-href /nexus/preview/
+          flutter build web --release --no-web-resources-cdn --base-href /nexus/preview/
 
       - name: Vorschau veröffentlichen
         run: |
