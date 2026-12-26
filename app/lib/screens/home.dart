@@ -546,8 +546,8 @@ class _HomeState extends State<Home> {
                           items: shown,
                           thumb: (it) => it.images.isEmpty
                               ? Container(color: const Color(0x386CC17A), alignment: Alignment.center, child: const Text('P', style: TextStyle(color: Color(0xFF9FE0AD), fontWeight: FontWeight.w700, fontSize: 20)))
-                              : ItemThumb(store: store, id: it.images.first),
-                          onOpen: (it) => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: store, id: it.id))),
+                              : ItemThumb(store: exIds.contains(it.id) ? app.examples : store, id: it.images.first),
+                          onOpen: (it) => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: exIds.contains(it.id) ? app.examples : store, id: it.id))),
                           onClose: () => setState(() => snMode = false),
                         ),
                       ),
