@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart' show Color;
 
 import 'catalog.dart';
+import 'sensor.dart';
 import 'store.dart';
 
 /// Nexus-Konto: Daten in Firebase, gleich wie die Webseite (users/<uid>/items, cats, photos, thumbs)
@@ -16,7 +17,7 @@ class CloudStore extends Store {
   }
   final User user;
   final _db = FirebaseFirestore.instance;
-  StreamSubscription? _itemsSub, _catsSub;
+  StreamSubscription? _itemsSub, _catsSub, _snSub;
   Map<String, dynamic>? premDoc;
 
   @override
@@ -40,6 +41,11 @@ class CloudStore extends Store {
   }
 
   void _start() {
+    // Pflanzensensoren (Home Assistant schreibt sie ins Konto) – angezeigt nur für den Besitzer
+    _snSub = col('sensorfeed').snapshots().listen((s) {
+      sensors.setFeed(SensorFeed.pick(s.docs.map((d) => d.data()).toList()));
+      notifyListeners();
+    }, onError: (_) {});
     _itemsSub = col('items').snapshots().listen((s) {
       items = s.docs.map((d) => Item.from(d.id, d.data())).toList();
       loaded = true;
@@ -71,6 +77,8 @@ class CloudStore extends Store {
   void dispose() {
     _itemsSub?.cancel();
     _catsSub?.cancel();
+    _snSub?.cancel();
+    sensors.setFeed(null);
     super.dispose();
   }
 

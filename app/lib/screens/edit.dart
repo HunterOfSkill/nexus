@@ -45,7 +45,11 @@ class _EditScreenState extends State<EditScreen> {
   }
 
   Map<String, String> _data() {
-    final m = <String, String>{};
+    // Werte, die hier nicht bearbeitet werden (z. B. Sensor, Gieß-Daten), bleiben erhalten
+    final m = <String, String>{...?widget.item?.data};
+    for (final f in c.fields) {
+      if (f.isSelect && !sel.containsKey(f.key)) m.remove(f.key);
+    }
     txt.forEach((k, v) => m[k] = v.text);
     m.addAll(sel);
     return m;

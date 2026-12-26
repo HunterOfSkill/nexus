@@ -11,6 +11,7 @@ import '../app_state.dart';
 import '../knife.dart';
 import '../main.dart' show app;
 import '../nx_ui.dart';
+import '../sensor.dart';
 import '../store.dart';
 import 'category_edit.dart';
 import 'detail.dart';
@@ -25,7 +26,7 @@ class Home extends StatefulWidget {
   State<Home> createState() => _HomeState();
 }
 
-enum Sort { newest, name, price }
+enum Sort { newest, name, price, sensor }
 
 const _layNames = ['klein', 'mittel', 'groß'];
 
@@ -37,6 +38,7 @@ class _HomeState extends State<Home> {
   String q = '';
   bool searching = false;
   Sort sort = Sort.newest;
+  bool snMode = false; // Sensoren-Ansicht (nur Besitzer, Pflanzen)
   int lay = 1; // 0 klein, 1 mittel, 2 groß
   bool dragging = false;
   bool overBin = false;
@@ -282,7 +284,14 @@ class _HomeState extends State<Home> {
             shown.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
           case Sort.price:
             shown.sort((a, b) => (b.price ?? -1).compareTo(a.price ?? -1));
+          case Sort.sensor:
+            shown.sort((a, b) {
+              final r = sensors.rank(a) - sensors.rank(b);
+              return r != 0 ? r : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+            });
         }
+        final snBtn = sel == 'pflanzen' && sensors.on && shown.any(sensors.has);
+        final snView = snMode && snBtn;
         final w = MediaQuery.sizeOf(context).width;
         final base = w > 1100 ? 5 : w > 800 ? 4 : w > 560 ? 3 : 2;
         final int cols = math.max(1, math.min(6, base + (lay == 0 ? 1 : (lay == 2 ? -1 : 0))));
@@ -422,13 +431,15 @@ class _HomeState extends State<Home> {
                           initialValue: sort,
                           onSelected: (s) => setState(() => sort = s),
                           color: const Color(0xFF161C24),
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: Sort.newest, child: Text('Neueste zuerst')),
-                            PopupMenuItem(value: Sort.name, child: Text('Name A–Z')),
-                            PopupMenuItem(value: Sort.price, child: Text('Preis (höchster zuerst)')),
+                          itemBuilder: (_) => [
+                            const PopupMenuItem(value: Sort.newest, child: Text('Neueste zuerst')),
+                            const PopupMenuItem(value: Sort.name, child: Text('Name A–Z')),
+                            const PopupMenuItem(value: Sort.price, child: Text('Preis (höchster zuerst)')),
+                            if (snBtn) const PopupMenuItem(value: Sort.sensor, child: Text('🌱 Sensoren zuerst')),
                           ],
                           child: const IgnorePointer(child: NxPill(icon: Icons.swap_vert_rounded, label: 'Sortieren')),
                         ),
+                        if (snBtn) NxPill(icon: Icons.show_chart_rounded, label: 'Sensoren${sensors.count > 0 ? ' (${sensors.count})' : ''}', on: snView, onTap: () => setState(() => snMode = !snView)),
                         NxPill(icon: Icons.search_rounded, label: 'Suchen', on: searching || q.isNotEmpty, onTap: () => setState(() => searching = !searching)),
                         NxPill(icon: Icons.add_rounded, label: 'Kategorie hinzufügen', onTap: newCategory),
                         NxPill(icon: Icons.delete_outline_rounded, label: 'Kategorie löschen', onTap: () => pickDelete(vis, counts)),
@@ -524,6 +535,20 @@ class _HomeState extends State<Home> {
                           q.isNotEmpty ? 'Nichts gefunden für „$q“' : (selCat == null ? 'Noch keine Einträge.' : 'Noch keine Einträge in dieser Kategorie.'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Colors.white70, fontSize: 16),
+                        ),
+                      ),
+                    )
+                  else if (snView)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(hp, 12, hp, 60),
+                      sliver: SliverToBoxAdapter(
+                        child: SensorList(
+                          items: shown,
+                          thumb: (it) => it.images.isEmpty
+                              ? Container(color: const Color(0x386CC17A), alignment: Alignment.center, child: const Text('P', style: TextStyle(color: Color(0xFF9FE0AD), fontWeight: FontWeight.w700, fontSize: 20)))
+                              : ItemThumb(store: store, id: it.images.first),
+                          onOpen: (it) => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: store, id: it.id))),
+                          onClose: () => setState(() => snMode = false),
                         ),
                       ),
                     )
@@ -749,6 +774,7 @@ class ItemCard extends StatelessWidget {
                       SizedBox(height: 10 * fs),
                       Wrap(spacing: 6, runSpacing: 6, children: [for (final x in info.chips) chip(x)]),
                     ],
+                    if (item.cat == 'pflanzen') SensorPills(item: item, small: small),
                     if (info.summary.isNotEmpty) ...[
                       SizedBox(height: 10 * fs),
                       Text(info.summary, style: TextStyle(color: mute, fontSize: 14 * fs)),

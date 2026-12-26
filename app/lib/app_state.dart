@@ -9,6 +9,7 @@ import 'cloud_store.dart';
 import 'demo_store.dart';
 import 'firebase_options.dart';
 import 'local_store.dart';
+import 'sensor.dart';
 import 'store.dart';
 
 /// Wer sieht was:
@@ -77,6 +78,13 @@ class AppState extends ChangeNotifier {
 
   /// Die echte Sammlung (auch während des Admin-Demos)
   Store get realStore => _store;
+
+  @override
+  void notifyListeners() {
+    // Sensoren nur beim Besitzer mit Konto, nicht in der Demo
+    sensors.setEnabled(owner && !adminDemo && _store is CloudStore);
+    super.notifyListeners();
+  }
   int aboUntil = 0;
   String aboProduct = '';
   bool ready = false;

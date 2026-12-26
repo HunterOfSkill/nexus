@@ -6,6 +6,7 @@ import '../catalog.dart';
 import '../main.dart' show app, gold;
 import 'paywall.dart';
 import '../demo_store.dart';
+import '../sensor.dart';
 import '../store.dart';
 import 'edit.dart';
 import '../nx_ui.dart' show NxBackground;
@@ -136,6 +137,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   ]),
               ]),
             ),
+            if (it.cat == 'pflanzen') SensorPanel(item: it),
             for (final r in rows)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
