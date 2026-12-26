@@ -787,7 +787,7 @@ class _SensorListState extends State<SensorList> {
     return GestureDetector(
       onTap: () => widget.onOpen(it),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF101A15).withValues(alpha: .62), const Color(0xFF101A15).withValues(alpha: .4)]),
           borderRadius: BorderRadius.circular(18),
@@ -795,20 +795,25 @@ class _SensorListState extends State<SensorList> {
         ),
         child: IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 66, child: widget.thumb(it))),
-            const SizedBox(width: 10),
+            // Bild füllt den linken Rand der Zeile ganz aus
+            SizedBox(width: 92, child: widget.thumb(it)),
+            const SizedBox(width: 12),
             Expanded(
               flex: 5,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(it.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, height: 1.2)),
                 const SizedBox(height: 3),
                 Wrap(spacing: 8, runSpacing: 1, children: sub),
               ]),
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(flex: 4, child: Center(child: SensorSpark(item: it))),
             const SizedBox(width: 8),
             Center(child: v),
+            const SizedBox(width: 12),
           ]),
         ),
       ),
