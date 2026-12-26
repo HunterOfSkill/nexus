@@ -1,10 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'app_state.dart';
 import 'catalog.dart';
 import 'firebase_options.dart';
 import 'iap.dart';
+import 'nx_fx.dart' show LacesFx;
 import 'nx_ui.dart' show look, LogoMeta;
 import 'screens/splash.dart';
 
@@ -21,6 +23,7 @@ Future<void> main() async {
   }
   await look.load();
   await LogoMeta.load();
+  await LacesFx.load(rootBundle.loadString);
   await Catalog.load();
   await app.init();
   iap.app = app;

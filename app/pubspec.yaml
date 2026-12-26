@@ -26,6 +26,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/cats.json
+    - assets/laces.json
     - assets/demo/
     - assets/bg/
     - assets/logo/anim/

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -750,5 +751,347 @@ class ForgeFx {
       dot.color = const Color(0xFFFF9A3C).withValues(alpha: op);
       c.drawCircle(Offset(x, y), e[3] / 2, dot);
     }
+  }
+}
+
+// ───────────────────────── Filament (wie #fifx auf der Webseite) ─────────────────────────
+
+double _eio(double x) {
+  // CSS ease-in-out
+  x = _cl(x);
+  return x < .5 ? 2 * x * x : 1 - math.pow(-2 * x + 2, 2) / 2;
+}
+
+/// hin und her (animation-direction: alternate) mit ease-in-out, 0..1
+double _alt(double t, double dur) {
+  final p = t / dur;
+  final n = p.floor();
+  final f = p - n;
+  return _eio(n.isEven ? f : 1 - f);
+}
+
+class FilamentFx {
+  double acc = 0;
+  double? last;
+  // left %, top %, Größe, Drehrichtung, Dauer Drehen, Dauer Wippen, Verzögerung Drehen, Verzögerung Wippen, Farbe
+  static const _sp = [
+    [5.0, 44.0, 124.0, 1.0, 22.0, 8.8, 5.0, 5.5, 0xFF00AE42],
+    [88.0, 24.0, 99.0, -1.0, 28.0, 8.9, 4.6, 3.5, 0xFFF2F2F2],
+    [16.0, 70.0, 89.0, -1.0, 26.0, 7.7, 4.6, 3.8, 0xFFFF6A13],
+    [38.0, 80.0, 113.0, 1.0, 32.0, 10.2, 0.8, 1.8, 0xFF2B2B2B],
+    [50.0, 95.0, 94.0, 1.0, 30.0, 7.4, 7.3, 4.2, 0xFF9AA0A6],
+    [72.0, 10.0, 70.0, 1.0, 24.0, 7.2, 8.8, 5.8, 0xFFE8333A],
+    [30.0, 36.0, 64.0, -1.0, 20.0, 9.6, 5.5, 0.9, 0xFF00AE42],
+  ];
+  static final Map<int, ui.Picture> _pics = {};
+
+  static ui.Picture _spool(int col) => _pics.putIfAbsent(col, () {
+        final r = ui.PictureRecorder();
+        final c = Canvas(r);
+        const o = Offset(50, 50);
+        c.drawCircle(o, 46, Paint()..color = Color(col));
+        final ring = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .7
+          ..color = const Color(0x33000000);
+        for (var i = 0; i < 12; i++) {
+          c.drawCircle(o, 18 + 2.5 * i, ring);
+        }
+        c.drawCircle(o, 46, Paint()..shader = ui.Gradient.radial(const Offset(40.8, 36.2), 64.4, const [Color(0x66FFFFFF), Color(0x00FFFFFF), Color(0x66000000)], const [0, .5, 1]));
+        final rim = Path()
+          ..fillType = PathFillType.evenOdd
+          ..addOval(Rect.fromCircle(center: o, radius: 50))
+          ..addOval(Rect.fromCircle(center: o, radius: 45));
+        c.drawPath(rim, Paint()..color = const Color(0xFF232528));
+        c.drawCircle(o, 49.3, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = const Color(0xFF45494E));
+        final spoke = Path()..addPolygon(const [Offset(46.5, 6), Offset(53.5, 6), Offset(52.5, 36), Offset(47.5, 36)], true);
+        for (var k = 0; k < 4; k++) {
+          c.save();
+          c.translate(50, 50);
+          c.rotate(k * math.pi / 2);
+          c.translate(-50, -50);
+          c.drawPath(spoke, Paint()..color = const Color(0xFF232528));
+          c.restore();
+        }
+        c.drawCircle(o, 16, Paint()..color = const Color(0xFF2C2F33));
+        c.drawCircle(o, 16, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = const Color(0xFF45494E));
+        c.drawCircle(o, 11, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = const Color(0xFF00AE42));
+        c.drawCircle(o, 6.5, Paint()..color = const Color(0xFF08090A));
+        return r.endRecording();
+      });
+
+  void paint(Canvas c, Size size, double t, {bool still = false}) {
+    final ms = t * 1000;
+    var dt = last == null ? 16.0 : ms - last!;
+    if (dt < 0) dt = 16;
+    if (dt > 50) dt = 50;
+    last = ms;
+    if (!still) acc += dt / 1000;
+    final T = acc;
+    final w = size.width, h = size.height;
+    final phone = w <= 520;
+    for (final s in _sp) {
+      final sz = s[2] * (phone ? .62 : 1);
+      final cx = w * s[0] / 100, cy = h * s[1] / 100;
+      final rot = still ? 0.0 : s[3] * 2 * math.pi * (((T + s[6]) / s[4]) % 1);
+      final bob = still ? 0.0 : -18 * _alt(T + s[7], s[5]);
+      final k = sz / 100;
+      c.saveLayer(Rect.fromCircle(center: Offset(cx, cy + bob + 6), radius: sz * .8), Paint()..color = const Color(0x99000000));
+      c.drawCircle(Offset(cx, cy + bob + 6), sz / 2, Paint()
+        ..color = const Color(0x8C000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7));
+      c.translate(cx, cy + bob);
+      c.rotate(rot);
+      c.scale(k);
+      c.translate(-50, -50);
+      c.drawPicture(_spool(s[8].toInt()));
+      c.restore();
+    }
+    _hotend(c, size, phone, still ? 0 : T);
+  }
+
+  void _hotend(Canvas c, Size size, bool phone, double T) {
+    final wd = phone ? 104.0 : 150.0;
+    final hd = wd * 230 / 120;
+    final right = size.width * (phone ? .02 : .04);
+    final left = size.width - right - wd;
+    final top = size.height * 1.02 - hd;
+    final k = wd / 120;
+    final dx = -26 + 42 * _alt(T, 6);
+    c.saveLayer(null, Paint()..color = const Color(0x99000000));
+    c.translate(left + dx, top);
+    c.scale(k);
+    Paint st(int col, double wdt, {bool round = false}) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = wdt
+      ..strokeCap = round ? StrokeCap.round : StrokeCap.butt
+      ..color = Color(col);
+    Paint fl(int col) => Paint()..color = Color(col);
+    // Filament von oben (mit wandernden Strichen)
+    c.drawLine(const Offset(60, -40), const Offset(60, 12), st(0xB3F2F2F2, 5));
+    final ph = (T * 10) % 10;
+    final gp = st(0xFF00AE42, 2);
+    for (var y = -50.0 + ph; y < 12; y += 10) {
+      final a = math.max(-40.0, y), b = math.min(12.0, y + 4);
+      if (b > a) c.drawLine(Offset(60, a), Offset(60, b), gp);
+    }
+    // Gehäuse mit Lüfter
+    final body = RRect.fromRectAndRadius(const Rect.fromLTWH(8, 10, 104, 76), const Radius.circular(8));
+    c.drawRRect(body, fl(0xFF1F2124));
+    c.drawRRect(body, st(0xFF33363A, 2));
+    c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(8, 10, 104, 8), const Radius.circular(4)), fl(0xFF00AE42));
+    c.drawCircle(const Offset(60, 50), 29, fl(0xFF0D0E10));
+    c.drawCircle(const Offset(60, 50), 29, st(0xFF3A3D42, 2));
+    c.save();
+    c.translate(60, 50);
+    c.rotate(2 * math.pi * ((T / .5) % 1));
+    c.translate(-60, -50);
+    c.drawCircle(const Offset(60, 50), 7, fl(0xFF2B2E32));
+    final blade = Path()
+      ..moveTo(60, 50)
+      ..cubicTo(58, 38, 64, 28, 74, 26)
+      ..cubicTo(70, 34, 68, 42, 60, 50)
+      ..close();
+    for (var i = 0; i < 6; i++) {
+      c.save();
+      c.translate(60, 50);
+      c.rotate(i * math.pi / 3);
+      c.translate(-60, -50);
+      c.drawPath(blade, fl(0xFF4A4E54));
+      c.restore();
+    }
+    c.restore();
+    c.drawCircle(const Offset(60, 50), 4, fl(0xFF00AE42));
+    // Kühlrippen
+    for (var i = 0; i < 6; i++) {
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(22, 88 + 7.0 * i, 76, 4), const Radius.circular(1)), fl(0xFF565B61));
+    }
+    c.drawRect(const Rect.fromLTWH(54, 88, 12, 44), fl(0xFF3C4045));
+    // Heizblock
+    final blk = RRect.fromRectAndRadius(const Rect.fromLTWH(26, 132, 68, 34), const Radius.circular(4));
+    c.drawRRect(blk, Paint()..shader = ui.Gradient.linear(const Offset(26, 0), const Offset(94, 0), const [Color(0xFF8A9097), Color(0xFFE6EAEE), Color(0xFF6D737A)], const [0, .45, 1]));
+    c.drawRRect(blk, st(0x4D000000, 1));
+    c.drawCircle(const Offset(40, 149), 4, fl(0xFF5A6066));
+    c.drawLine(const Offset(80, 140), const Offset(90, 140), st(0xFFE8333A, 2));
+    c.drawLine(const Offset(80, 158), const Offset(90, 158), st(0xFFE8333A, 2));
+    // Düse
+    final nz = Path()..addPolygon(const [Offset(50, 166), Offset(70, 166), Offset(64, 186), Offset(56, 186)], true);
+    c.drawPath(nz, Paint()..shader = ui.Gradient.linear(const Offset(50, 0), const Offset(70, 0), const [Color(0xFFA8792A), Color(0xFFFFD987), Color(0xFF8A5F1C)], const [0, .5, 1]));
+    // Glühen
+    final ga = .45 + .55 * _alt(T, 1.2);
+    c.drawCircle(const Offset(60, 188), 14, Paint()
+      ..shader = ui.Gradient.radial(const Offset(60, 188), 14, [Color.fromRGBO(255, 207, 112, ga), Color.fromRGBO(255, 122, 26, .7 * ga), const Color.fromRGBO(255, 77, 0, 0)], const [0, .4, 1]));
+    // gedruckte Linie
+    final ext = Path()
+      ..moveTo(60, 186)
+      ..lineTo(60, 196)
+      ..cubicTo(60, 204, 30, 204, -10, 204);
+    final len = 120 - 60 * (1 - _alt(T, 6));
+    for (final m in ext.computeMetrics()) {
+      c.drawPath(m.extractPath(0, math.min(len, m.length)), st(0xFF00AE42, 5, round: true));
+    }
+    final bed = st(0x8C00AE42, 5, round: true);
+    for (final y in [210.0, 216.0, 222.0]) {
+      c.drawLine(Offset(-60, y), Offset(180, y), bed);
+    }
+    c.restore();
+  }
+}
+
+// ───────────────────────── Schnürsenkel (wie #laces auf der Webseite) ─────────────────────────
+
+class LacesFx {
+  static List<Map<String, dynamic>> ops = const [];
+  static Future<void> load(Future<String> Function(String) read) async {
+    try {
+      final raw = jsonDecode(await read('assets/laces.json')) as List;
+      ops = raw.cast<Map<String, dynamic>>();
+    } catch (_) {}
+  }
+
+  double acc = 0;
+  double? last;
+  double entry = 0;
+  ui.Picture? _done;
+  Size? _doneSize;
+
+  void restart() => entry = acc;
+
+  static Color _c(List v, double a) => Color.fromRGBO((v[0] as num).toInt(), (v[1] as num).toInt(), (v[2] as num).toInt(), ((v[3] as num).toDouble() * a).clamp(0.0, 1.0));
+
+  static ui.Shader _grad(String id, Rect b) {
+    switch (id) {
+      case 'eyG':
+        return ui.Gradient.linear(b.topLeft, b.bottomRight, const [Color(0xFFFFFFFF), Color(0xFFC9CED6), Color(0xFF7D8590), Color(0xFFDFE3E8)], const [0, .35, .6, 1]);
+      case 'agC':
+        return ui.Gradient.linear(b.topCenter, b.bottomCenter, const [Color(0x8CFFFFFF), Color(0x1FFFFFFF), Color(0x14000000), Color(0x52000000)], const [0, .35, .7, 1]);
+      case 'agR':
+        return ui.Gradient.linear(b.topCenter, b.bottomCenter, const [Color(0xB3FFFFFF), Color(0x26FFFFFF), Color(0x4D000000)], const [0, .5, 1]);
+      default:
+        return ui.Gradient.linear(b.topCenter, b.bottomCenter, const [Color(0xF2FFFFFF), Color(0xE6D9DDE2), Color(0xE69AA3AD), Color(0xF2C3C9D0)], const [0, .45, .55, 1]);
+    }
+  }
+
+  void _draw(Canvas c, double t) {
+    var inShadow = false;
+    for (final o in ops) {
+      double a = 1;
+      final d = o['d'];
+      if (d != null) {
+        final f = (o['f'] as num).toDouble();
+        final x = (t - (d as num).toDouble()) / f;
+        if (x <= 0) continue;
+        a = x >= 1 ? 1 : 1 - (1 - x) * (1 - x);
+      }
+      final sh = o['sh'] == 1;
+      if (sh && !inShadow) {
+        c.saveLayer(null, Paint()..color = const Color(0x8C000000));
+        c.translate(1.6, 2.6);
+        inShadow = true;
+      } else if (!sh && inShadow) {
+        c.restore();
+        inShadow = false;
+      }
+      c.save();
+      final g = o['g'];
+      if (g != null) {
+        c.translate((g[0] as num).toDouble(), (g[1] as num).toDouble());
+        c.rotate((g[2] as num).toDouble() * math.pi / 180);
+      }
+      final off = o['o'];
+      if (off != null) c.translate((off[0] as num).toDouble(), (off[1] as num).toDouble());
+      // Form
+      Path? path;
+      Rect bb;
+      final ty = o['t'];
+      if (ty == 'c') {
+        final v = o['c'] as List;
+        bb = Rect.fromCircle(center: Offset((v[0] as num).toDouble(), (v[1] as num).toDouble()), radius: (v[2] as num).toDouble());
+        path = Path()..addOval(bb);
+      } else if (ty == 'r') {
+        final v = (o['r'] as List).map((e) => (e as num).toDouble()).toList();
+        bb = Rect.fromLTWH(v[0], v[1], v[2], v[3]);
+        path = Path()..addRRect(RRect.fromRectAndRadius(bb, Radius.circular(v[4])));
+      } else if (ty == 'a') {
+        final v = (o['a'] as List).map((e) => (e as num).toDouble()).toList();
+        path = Path()
+          ..moveTo(v[0], v[1])
+          ..arcToPoint(Offset(v[7], v[8]), radius: Radius.circular(v[2]), largeArc: v[5] == 1, clockwise: v[6] == 1);
+        bb = path.getBounds();
+      } else {
+        final p = (o['p'] as List).map((e) => (e as num).toDouble()).toList();
+        final pts = <Offset>[for (var i = 0; i + 1 < p.length; i += 2) Offset(p[i], p[i + 1])];
+        path = Path()..addPolygon(pts, o['z'] == 1);
+        bb = path.getBounds();
+      }
+      if (o['fc'] != null || o['fg'] != null) {
+        final p = Paint();
+        if (o['fg'] != null) {
+          p.shader = _grad(o['fg'] as String, bb);
+          p.color = Color.fromRGBO(0, 0, 0, a);
+        } else {
+          p.color = _c(o['fc'] as List, a);
+        }
+        c.drawPath(path, p);
+      }
+      if (o['sc'] != null || o['sg'] != null) {
+        final p = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (o['w'] as num).toDouble()
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = o['rc'] == 1 ? StrokeCap.round : StrokeCap.butt;
+        if (o['sg'] != null) {
+          p.shader = _grad(o['sg'] as String, bb);
+          p.color = Color.fromRGBO(0, 0, 0, a);
+        } else {
+          p.color = _c(o['sc'] as List, a);
+        }
+        c.drawPath(path, p);
+      }
+      c.restore();
+    }
+    if (inShadow) c.restore();
+  }
+
+  void paint(Canvas c, Size size, double tt, {bool still = false}) {
+    if (ops.isEmpty) return;
+    final ms = tt * 1000;
+    var dt = last == null ? 16.0 : ms - last!;
+    if (dt < 0) dt = 16;
+    if (dt > 50) dt = 50;
+    last = ms;
+    acc += dt / 1000;
+    final t = still ? 99.0 : acc - entry;
+    final w = size.width, h = size.height;
+    final k = math.max(w / 400, h / 800);
+    void scene(Canvas cc, double tm) {
+      cc.saveLayer(null, Paint()..color = const Color(0xE6000000));
+      cc.translate((w - 400 * k) / 2, (h - 800 * k) / 2);
+      cc.scale(k);
+      _draw(cc, tm);
+      cc.restore();
+    }
+
+    if (t > 11) {
+      // fertig eingefädelt: einmal aufzeichnen und dann nur noch abspielen
+      if (_done == null || _doneSize != size) {
+        final r = ui.PictureRecorder();
+        scene(Canvas(r), 99);
+        _done = r.endRecording();
+        _doneSize = size;
+      }
+      c.drawPicture(_done!);
+      return;
+    }
+    scene(c, t);
   }
 }

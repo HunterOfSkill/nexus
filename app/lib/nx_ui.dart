@@ -197,7 +197,7 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
         ),
       ),
       if (k == 'filme') IgnorePointer(child: _FilmReels(anim: _c, still: look.still)),
-      if (!look.still) IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, k), size: Size.infinite))),
+      if (!look.still || k == 'schuhe' || k == 'filament') IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, k, still: look.still), size: Size.infinite))),
       if (widget.scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: widget.scrim)),
       widget.child,
     ]);
@@ -229,13 +229,16 @@ class _FilmReels extends StatelessWidget {
 
 /// Bewegte Effekte je Kategorie (angelehnt an die Webseite)
 class _Fx extends CustomPainter {
-  _Fx(this.a, this.cat) : super(repaint: a);
+  _Fx(this.a, this.cat, {this.still = false}) : super(repaint: a);
   final Animation<double> a;
   final String cat;
+  final bool still;
   static final Map<String, TextPainter> _glyphs = {};
   static final AlleNet _alle = AlleNet();
   static final FilmFx _film = FilmFx();
   static final ForgeFx _forge = ForgeFx();
+  static final FilamentFx _fil = FilamentFx();
+  static final LacesFx _laces = LacesFx();
   static String _lastCat = '';
 
   TextPainter _glyph(String ch, double size, Color col) {
@@ -310,26 +313,14 @@ class _Fx extends CustomPainter {
         }
       case 'filament':
         {
-          // Spulen drehen sich, bunte Filament-Punkte schweben
-          const cols = [Color(0xFF3DDC76), Color(0xFFFFC43D), Color(0xFFFF6B5F), Color(0xFF5FB4FF), Color(0xFFEC4899), Color(0xFFFFFFFF)];
-          for (var i = 0; i < 4; i++) {
-            final o = Offset(w * (.15 + rnd.nextDouble() * .7), h * (.1 + rnd.nextDouble() * .8));
-            final r = 26.0 + rnd.nextDouble() * 30;
-            final pp = Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 3
-              ..color = cols[i].withValues(alpha: .22);
-            for (var k = 0; k < 6; k++) {
-              final st = sec * (i.isEven ? .6 : -.5) + k * math.pi / 3;
-              canvas.drawArc(Rect.fromCircle(center: o, radius: r), st, .55, false, pp);
-            }
-          }
-          for (var i = 0; i < 34; i++) {
-            final x0 = rnd.nextDouble(), sp = .01 + rnd.nextDouble() * .02, ph = rnd.nextDouble();
-            final y = h * (1.05 - _f(sec * sp + ph) * 1.1);
-            final x = w * x0 + math.sin(sec * .5 + ph * 8) * 18;
-            _glow(canvas, Offset(x, y), 1.6 + rnd.nextDouble() * 1.5, cols[i % cols.length], .7);
-          }
+          // wie auf der Webseite: schwebende, drehende Spulen und ein druckendes Hotend mit Lüfter
+          _fil.paint(canvas, size, sec, still: still);
+        }
+      case 'schuhe':
+        {
+          // wie auf der Webseite: Schnürsenkel fädeln sich beim Öffnen durch die Ösen
+          if (_lastCat != 'schuhe') _laces.restart();
+          _laces.paint(canvas, size, sec, still: still);
         }
       case 'werkzeug':
         {
@@ -404,7 +395,7 @@ class _Fx extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _Fx old) => old.cat != cat;
+  bool shouldRepaint(covariant _Fx old) => old.cat != cat || old.still != still;
 }
 
 /// Glasfläche (verschwommener Hintergrund, heller Rand) wie die Knöpfe auf der Webseite
@@ -647,6 +638,9 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
   }
 
   // Filme: linke Kante des Filmstreifens je Bild (in Pixeln von 860) – der Schriftzug erscheint erst, wenn der Streifen darüber läuft
+  // Platz unter dem Schriftzug, den das Logo braucht (Schuhkarton, Druckbett, Buch …), damit nichts den Untertitel überdeckt
+  static const _below = {'pflanzen': 15.5, 'filme': 1.0, 'schuhe': 28.0, 'filament': 8.0, 'werkzeug': 17.0, 'rezepte': 40.0};
+
   static const _filmEdge = [860, 860, 860, 330, 288, 249, 211, 178, 151, 128, 109, 91, 76, 64, 53, 45, 37, 29, 24, 17, 16, 8, 8, 0];
 
   Widget _filmReveal(int i, Widget img) {
@@ -666,10 +660,12 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
     final m = LogoMeta.all[_k];
     if (m == null) return SizedBox(height: widget.height);
     final i = math.min(m.frames - 1, (_c.value * m.frames).floor());
-    final s = widget.height / (m.h1[3] - m.h1[1]);
+    // gleicher Maßstab für alle Kategorien (wie auf der Webseite: Filament hat eine kleinere Schrift)
+    final s = widget.height / 50.39;
+    final extra = _below[_k] ?? 0;
     return SizedBox(
       width: (m.h1[2] - m.h1[0]) * s,
-      height: widget.height + 8,
+      height: (m.h1[3] - m.h1[1] + extra) * s + 8,
       child: OverflowBox(
         alignment: Alignment.topLeft,
         minWidth: 0,

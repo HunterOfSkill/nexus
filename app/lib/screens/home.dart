@@ -379,7 +379,7 @@ class _HomeState extends State<Home> {
                         ]),
                         const SizedBox(height: 2),
                         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, children: [
-                          Text("The Collector's App", style: TextStyle(color: premiumLine ? nxGold : nxFg, fontSize: 19, fontWeight: premiumLine ? FontWeight.w700 : FontWeight.w400)),
+                          Text("The Collector's App", style: TextStyle(color: premiumLine ? nxGold : nxFg, fontSize: 19, fontWeight: premiumLine ? FontWeight.w700 : FontWeight.w400, shadows: const [Shadow(color: Color(0xE6000000), blurRadius: 4, offset: Offset(0, 1)), Shadow(color: Color(0xA6000000), blurRadius: 12)])),
                           if (premiumLine) const Text('★ PREMIUM', style: TextStyle(color: nxGold, fontWeight: FontWeight.w800, letterSpacing: 2.6, fontSize: 15)),
                         ]),
                       ]),
