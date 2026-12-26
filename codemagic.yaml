@@ -41,19 +41,14 @@ workflows:
   nexus-flutter-ios:
     name: Nexus App (Flutter) iOS
     max_build_duration: 60
-    # Baut automatisch, sobald auf main etwas im Ordner app/ (oder diese Datei) geändert wird
+    # Baut nur, wenn ein Versions-Tag „app-v…“ hochgeladen wird (Änderungen werden gesammelt, dann ein Build)
     triggering:
       events:
-        - push
-      branch_patterns:
-        - pattern: main
+        - tag
+      tag_patterns:
+        - pattern: 'app-v*'
           include: true
       cancel_previous_builds: true
-    when:
-      changeset:
-        includes:
-          - 'app/'
-          - 'codemagic.yaml'
     instance_type: mac_mini_m2
     working_directory: app
     integrations:
