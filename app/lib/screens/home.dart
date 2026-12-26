@@ -466,17 +466,14 @@ class _HomeState extends State<Home> {
                     ),
                   // Übersicht: Kategorie-Leisten  ·  in einer Kategorie: „+ … hinzufügen“
                   if (selCat == null) ...[
-                    if (look.hintHold && vis.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: Padding(padding: const EdgeInsets.fromLTRB(hp + 8, 14, hp, 0), child: Align(alignment: Alignment.centerLeft, child: HoldHint(onClose: () => look.setHintHold(false)))),
-                      ),
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(hp, look.hintHold && vis.isNotEmpty ? 2 : 16, hp, 8),
+                        padding: const EdgeInsets.fromLTRB(hp, 16, hp, 8),
                         child: LayoutBuilder(builder: (context, bc) {
                           const gap = 12.0;
                           final bw = (bc.maxWidth - gap * (barCols - 1)) / barCols;
-                          return Wrap(spacing: gap, runSpacing: gap, children: [
+                          return Stack(clipBehavior: Clip.none, children: [
+                            Wrap(spacing: gap, runSpacing: gap, children: [
                             for (final c in vis)
                               SizedBox(
                                 width: (c == vis.last && vis.length % barCols == 1) ? bc.maxWidth : bw,
@@ -500,6 +497,8 @@ class _HomeState extends State<Home> {
                                   child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () => setState(() => sel = c.key), onAdd: () => addItem(c)),
                                 ),
                               ),
+                          ]),
+                            if (vis.isNotEmpty) const Positioned(left: 14, top: -62, child: HoldHint()),
                           ]);
                         }),
                       ),
@@ -526,17 +525,14 @@ class _HomeState extends State<Home> {
                       ),
                     )
                   else ...[
-                    if (look.hintCards)
-                      SliverToBoxAdapter(
-                        child: Padding(padding: const EdgeInsets.fromLTRB(hp + 8, 12, hp, 0), child: Align(alignment: Alignment.centerLeft, child: HoldHint(onClose: () => look.setHintCards(false)))),
-                      ),
                     SliverPadding(
-                      padding: EdgeInsets.fromLTRB(hp, look.hintCards ? 2 : 12, hp, 60),
+                      padding: const EdgeInsets.fromLTRB(hp, 12, hp, 60),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate(
                           (ctx, r) => Padding(
                             padding: const EdgeInsets.only(bottom: 14),
-                            child: IntrinsicHeight(
+                            child: Stack(clipBehavior: Clip.none, children: [
+                            IntrinsicHeight(
                               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                                 for (var k = 0; k < cols; k++) ...[
                                   if (k > 0) const SizedBox(width: 14),
@@ -544,6 +540,8 @@ class _HomeState extends State<Home> {
                                 ],
                               ]),
                             ),
+                            if (r == 0) const Positioned(left: 14, top: -62, child: HoldHint()),
+                            ]),
                           ),
                           childCount: rows.length,
                         ),

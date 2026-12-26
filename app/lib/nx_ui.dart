@@ -670,32 +670,62 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Kleine Sprechblase über den Kategorien: „Halten, um zu löschen“ (antippen blendet sie aus)
-class HoldHint extends StatelessWidget {
-  const HoldHint({super.key, required this.onClose});
-  final VoidCallback onClose;
+/// Sprechblase „Halten, um zu löschen“ mit Pfeil nach unten – grau durchscheinend, bleibt 3 Sekunden und verschwindet dann
+class HoldHint extends StatefulWidget {
+  const HoldHint({super.key});
+  @override
+  State<HoldHint> createState() => _HoldHintState();
+}
+
+class _HoldHintState extends State<HoldHint> {
+  bool show = false;
+  bool gone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (mounted) setState(() => show = true);
+    });
+    Future.delayed(const Duration(milliseconds: 3150), () {
+      if (mounted) setState(() => show = false);
+    });
+    Future.delayed(const Duration(milliseconds: 3700), () {
+      if (mounted) setState(() => gone = true);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onClose,
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-          decoration: BoxDecoration(
-            color: const Color(0xFF121820).withValues(alpha: .88),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white24),
-          ),
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.touch_app_outlined, size: 16, color: nxFg),
-            SizedBox(width: 6),
-            Text('Halten, um zu löschen', style: TextStyle(color: nxFg, fontSize: 13)),
-            SizedBox(width: 6),
-            Icon(Icons.close_rounded, size: 14, color: Colors.white54),
+    if (gone) return const SizedBox.shrink();
+    const bg = Color(0x99606A74);
+    return IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: show ? 1 : 0,
+        duration: const Duration(milliseconds: 400),
+        child: AnimatedSlide(
+          offset: show ? Offset.zero : const Offset(0, .15),
+          duration: const Duration(milliseconds: 400),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 18, 10),
+                  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white30)),
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.touch_app_rounded, size: 22, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text('Halten, um zu löschen', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+              ),
+            ),
+            Padding(padding: const EdgeInsets.only(left: 30), child: CustomPaint(size: const Size(24, 14), painter: _Tail())),
           ]),
         ),
-        Padding(padding: const EdgeInsets.only(left: 22), child: CustomPaint(size: const Size(14, 8), painter: _Tail())),
-      ]),
+      ),
     );
   }
 }
@@ -708,7 +738,7 @@ class _Tail extends CustomPainter {
       ..lineTo(s.width, 0)
       ..lineTo(s.width / 2, s.height)
       ..close();
-    c.drawPath(p, Paint()..color = const Color(0xFF121820).withValues(alpha: .88));
+    c.drawPath(p, Paint()..color = const Color(0x99606A74));
   }
 
   @override
