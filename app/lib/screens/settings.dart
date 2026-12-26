@@ -68,7 +68,7 @@ class SettingsScreen extends StatelessWidget {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Tipps anzeigen'),
-                subtitle: const Text('Kurze Hinweise wie „Halten, um zu löschen“ (verschwinden nach 3 Sekunden).'),
+                subtitle: const Text('Kurze Hinweise wie „Ziehen zum Löschen“ (verschwinden nach 3 Sekunden).'),
                 value: look.hintHold,
                 activeTrackColor: gold,
                 onChanged: look.setHintHold,

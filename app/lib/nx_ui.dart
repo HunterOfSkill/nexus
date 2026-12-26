@@ -665,7 +665,11 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
     // gleicher Maßstab für alle Kategorien (wie auf der Webseite: Filament hat eine kleinere Schrift)
     final s = widget.height / 50.39;
     final extra = _below[_k] ?? 0;
-    return SizedBox(
+    final hh = (m.h1[3] - m.h1[1]) * s;
+    // im Dezember: Weihnachtsmütze auf dem N (nicht bei Rezepte – dort trägt das N schon die Kochmütze)
+    final xmas = DateTime.now().month == 12 && _k != 'rezepte';
+    final drop = Curves.easeOutBack.transform(math.min(1.0, _c.value * 2.2));
+    final logo = SizedBox(
       width: (m.h1[2] - m.h1[0]) * s,
       height: (m.h1[3] - m.h1[1] + extra) * s + 8,
       child: OverflowBox(
@@ -680,10 +684,25 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
         ),
       ),
     );
+    if (!xmas) return logo;
+    final hw = hh * .78;
+    return Stack(clipBehavior: Clip.none, children: [
+      logo,
+      Positioned(
+        left: hh * .3 - hw * .5,
+        top: 4 + hh * .26 - hw * .78 - 26 * (1 - drop),
+        child: IgnorePointer(
+          child: Opacity(
+            opacity: drop.clamp(0.0, 1.0),
+            child: Transform.rotate(angle: -.24, alignment: Alignment.bottomCenter, child: CustomPaint(size: Size(hw, hw * .82), painter: _SantaHat())),
+          ),
+        ),
+      ),
+    ]);
   }
 }
 
-/// Sprechblase „Halten, um zu löschen“ mit Pfeil nach unten – grau durchscheinend, bleibt 3 Sekunden und verschwindet dann
+/// Sprechblase „Ziehen zum Löschen“ mit Pfeil nach unten – grau durchscheinend, bleibt 3 Sekunden und verschwindet dann
 class HoldHint extends StatefulWidget {
   const HoldHint({super.key});
   @override
@@ -757,7 +776,7 @@ class _HoldHintState extends State<HoldHint> {
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.touch_app_rounded, size: 22, color: Colors.white),
                     SizedBox(width: 8),
-                    Text('Halten, um zu löschen', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                    Text('Ziehen zum Löschen', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
                   ]),
                 ),
               ),
@@ -966,4 +985,38 @@ class _PullToCloseState extends State<PullToClose> {
       ),
     );
   }
+}
+
+/// Weihnachtsmütze (rot mit weißem Rand und Bommel, Spitze nach rechts hängend)
+class _SantaHat extends CustomPainter {
+  @override
+  void paint(Canvas c, Size z) {
+    final w = z.width, h = z.height;
+    c.drawShadow(Path()..addOval(Rect.fromLTWH(w * .05, h * .7, w * .9, h * .26)), Colors.black, 3, false);
+    final cone = Path()
+      ..moveTo(w * .1, h * .8)
+      ..cubicTo(w * .16, h * .4, w * .42, h * .06, w * .7, h * .08)
+      ..quadraticBezierTo(w * .9, h * .1, w * .94, h * .42)
+      ..quadraticBezierTo(w * .8, h * .26, w * .68, h * .3)
+      ..cubicTo(w * .82, h * .46, w * .88, h * .62, w * .9, h * .8)
+      ..close();
+    c.drawPath(cone, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: const [Color(0xFFE53935), Color(0xFFB71C1C), Color(0xFF7F0E0E)]).createShader(Offset.zero & z));
+    c.drawPath(
+        Path()
+          ..moveTo(w * .22, h * .7)
+          ..cubicTo(w * .26, h * .42, w * .42, h * .2, w * .6, h * .14),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w * .05
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0x40FFFFFF));
+    final band = RRect.fromRectAndRadius(Rect.fromLTWH(0, h * .7, w, h * .26), Radius.circular(h * .13));
+    final fur = Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFFFFF), Color(0xFFDCE3EA)]).createShader(band.outerRect);
+    c.drawRRect(band, fur);
+    c.drawCircle(Offset(w * .93, h * .44), w * .11, Paint()..color = const Color(0xFFDCE3EA));
+    c.drawCircle(Offset(w * .91, h * .42), w * .09, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter o) => false;
 }
