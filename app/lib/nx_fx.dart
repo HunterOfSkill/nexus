@@ -759,7 +759,7 @@ class ForgeFx {
 double _eio(double x) {
   // CSS ease-in-out
   x = _cl(x);
-  return x < .5 ? 2 * x * x : 1 - math.pow(-2 * x + 2, 2) / 2;
+  return x < .5 ? 2 * x * x : 1 - (-2 * x + 2) * (-2 * x + 2) / 2;
 }
 
 /// hin und her (animation-direction: alternate) mit ease-in-out, 0..1
@@ -839,7 +839,8 @@ class FilamentFx {
     final T = acc;
     final w = size.width, h = size.height;
     final phone = w <= 520;
-    for (final s in _sp) {
+    for (final sr in _sp) {
+      final s = [for (final v in sr) v.toDouble()];
       final sz = s[2] * (phone ? .62 : 1);
       final cx = w * s[0] / 100, cy = h * s[1] / 100;
       final rot = still ? 0.0 : s[3] * 2 * math.pi * (((T + s[6]) / s[4]) % 1);
