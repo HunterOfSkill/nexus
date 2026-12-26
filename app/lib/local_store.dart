@@ -107,6 +107,9 @@ class LocalStore extends Store {
     final key = id ?? newId();
     final old = id == null ? null : cat(id);
     _cats[key] = Store.customCatDoc(name: name, singular: singular, color: color, fieldLabels: fieldLabels, ts: old?.ts ?? DateTime.now().millisecondsSinceEpoch);
+    // neue Kategorie gleich auf der Startseite zeigen
+    final v = visPref;
+    if (id == null && v != null && !v.contains(key)) _cats['nx_vis'] = {'vis': [...v, key], 'ts': DateTime.now().millisecondsSinceEpoch};
     await _save();
   }
 

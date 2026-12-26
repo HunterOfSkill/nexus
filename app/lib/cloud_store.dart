@@ -97,6 +97,9 @@ class CloudStore extends Store {
     final ref = id == null ? col('cats').doc() : col('cats').doc(id);
     final old = id == null ? null : cat(id);
     await ref.set(Store.customCatDoc(name: name, singular: singular, color: color, fieldLabels: fieldLabels, ts: old?.ts ?? DateTime.now().millisecondsSinceEpoch));
+    // neue Kategorie gleich auf der Startseite zeigen (nicht erst in den Einstellungen einschalten)
+    final v = visPref;
+    if (id == null && v != null && !v.contains(ref.id)) await setVis([...v, ref.id]);
   }
 
   @override
