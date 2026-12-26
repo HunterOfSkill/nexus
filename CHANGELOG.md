@@ -8,6 +8,9 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.21.1 – 26.12.2026 · Verbesserung
+- Sensor-Liste: Pflanzenfotos deutlich größer (füllen die Höhe des Kästchens, auf dem Handy 64 × ~108 px statt 44 × 44 px). Die Kästchen bleiben gleich hoch, das Diagramm gibt dafür etwas Breite ab.
+
 ## 2.21.0 – 26.12.2026 · Neue Funktion
 - Kategorie in der Hauptansicht lange gedrückt halten (ca. ½ Sekunde): Sie hängt am Finger und unten erscheint ein roter Mülleimer-Kreis. Hineinziehen und loslassen → Sicherheitsfrage → Kategorie samt Einträgen löschen. Woanders loslassen bricht ab; kurzes Tippen öffnet die Kategorie wie bisher.
 
