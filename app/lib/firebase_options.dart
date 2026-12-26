@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Zugang zu Firebase (dasselbe Projekt wie die Webseite – gleiche Konten, gleiche Sammlung).
 /// Die iOS-Werte stammen aus der Datei GoogleService-Info.plist der in Firebase registrierten iPhone-App.
@@ -14,6 +15,18 @@ class NexusFirebase {
 
   /// Erst wenn die echten Werte eingetragen sind, gibt es die (freiwillige) Anmeldung mit Nexus-Konto
   static bool get configured => !iosApiKey.startsWith('IOS_') && !iosAppId.startsWith('IOS_');
+
+  /// Für die Web-Vorschau (hunterofskill.github.io/nexus/preview/) – dieselbe Web-App wie die Webseite
+  static FirebaseOptions get web => const FirebaseOptions(
+        apiKey: 'AIzaSyB0C0S3tDQpxhcIK9PBxsclQHjzkxmifoU',
+        appId: '1:214744434502:web:d544d9ab99c18f08b6c747',
+        messagingSenderId: senderId,
+        projectId: projectId,
+        authDomain: 'nexus-the-collectors-app.firebaseapp.com',
+        storageBucket: bucket,
+      );
+
+  static FirebaseOptions get current => kIsWeb ? web : ios;
 
   static FirebaseOptions get ios => const FirebaseOptions(
         apiKey: iosApiKey,

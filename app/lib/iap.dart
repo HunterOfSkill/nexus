@@ -11,7 +11,7 @@ import 'app_state.dart';
 class Iap extends ChangeNotifier {
   static const monthly = 'de.hunterofskill.nexus.monthly';
   static const yearly = 'de.hunterofskill.nexus.yearly';
-  final _iap = InAppPurchase.instance;
+  InAppPurchase get _iap => InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _sub;
   AppState? app;
   Map<String, ProductDetails> products = {};
@@ -20,6 +20,7 @@ class Iap extends ChangeNotifier {
   String? message;
 
   Future<void> init() async {
+    if (kIsWeb) return; // Web-Vorschau: Käufe gibt es nur in der iPhone-App
     _sub ??= _iap.purchaseStream.listen(_onPurchases, onError: (e) {
       busy = false;
       message = 'Kauf fehlgeschlagen: $e';

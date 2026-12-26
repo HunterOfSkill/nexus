@@ -1,0 +1,48 @@
+# Web-Vorschau der echten App (Flutter) – kostenlos über GitHub, ohne Codemagic-Minuten.
+# Nach jeder Änderung im Ordner app/ erscheint sie unter https://hunterofskill.github.io/nexus/preview/
+name: App-Vorschau (Web)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-preview
+  cancel-in-progress: true
+
+jobs:
+  vorschau:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Web-Version bauen
+        working-directory: app
+        run: |
+          flutter create --platforms=web --org de.hunterofskill --project-name nexus .
+          rm -rf test
+          flutter pub get
+          flutter build web --release --base-href /nexus/preview/
+
+      - name: Vorschau veröffentlichen
+        run: |
+          rm -rf preview
+          mkdir preview
+          cp -R app/build/web/. preview/
+          git config user.name "Nexus Vorschau"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview
+          git commit -m "App-Vorschau aktualisiert" || exit 0
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

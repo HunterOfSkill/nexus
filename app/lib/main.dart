@@ -15,7 +15,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (NexusFirebase.configured) {
     try {
-      await Firebase.initializeApp(options: NexusFirebase.ios);
+      await Firebase.initializeApp(options: NexusFirebase.current);
     } catch (_) {}
   }
   await look.load();
