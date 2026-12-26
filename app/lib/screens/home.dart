@@ -135,6 +135,41 @@ class _HomeState extends State<Home> {
     );
   }
 
+  /// „Kategorie löschen“: Kategorie auswählen, dann die Sicherheitsfrage (oder lange drücken und in den Mülleimer ziehen)
+  void pickDelete(List<NxCategory> vis, Map<String, int> counts) {
+    if (!app.canCustom) {
+      showPaywall(context, reason: 'cats');
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF121820),
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('Welche Kategorie löschen?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          ),
+          for (final c in vis)
+            ListTile(
+              leading: Container(width: 14, height: 14, decoration: BoxDecoration(color: lighter(baseOf(c), .2), shape: BoxShape.circle)),
+              title: Text('${c.name} (${counts[c.key] ?? 0})'),
+              trailing: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF7A6E)),
+              onTap: () {
+                Navigator.pop(ctx);
+                askDelete(c, store.items.where((i) => i.cat == c.key).length);
+              },
+            ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
+            child: Text('Tipp: Du kannst eine Kategorie auch lange drücken und in den roten Mülleimer ziehen.', style: TextStyle(color: Colors.white54, fontSize: 13)),
+          ),
+        ]),
+      ),
+    );
+  }
+
   Future<void> askDelete(NxCategory c, int n) async {
     if (!app.canCustom) {
       showPaywall(context, reason: 'cats');
@@ -363,6 +398,8 @@ class _HomeState extends State<Home> {
                           child: const IgnorePointer(child: NxPill(icon: Icons.swap_vert_rounded, label: 'Sortieren')),
                         ),
                         NxPill(icon: Icons.search_rounded, label: 'Suchen', on: searching || q.isNotEmpty, onTap: () => setState(() => searching = !searching)),
+                        NxPill(icon: Icons.add_rounded, label: 'Kategorie hinzufügen', onTap: newCategory),
+                        NxPill(icon: Icons.delete_outline_rounded, label: 'Kategorie löschen', onTap: () => pickDelete(vis, counts)),
                       ]),
                     ),
                   ),
@@ -402,21 +439,7 @@ class _HomeState extends State<Home> {
                   if (selCat == null) ...[
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(hp, 14, hp, 8),
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: Glass(
-                            onTap: newCategory,
-                            alpha: .3,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                            child: const Text('+ Neu', style: TextStyle(color: nxFg, fontSize: 15)),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(hp, 4, hp, 8),
+                        padding: const EdgeInsets.fromLTRB(hp, 16, hp, 8),
                         child: LayoutBuilder(builder: (context, bc) {
                           const gap = 12.0;
                           final bw = (bc.maxWidth - gap * (barCols - 1)) / barCols;
@@ -513,7 +536,7 @@ class _HomeState extends State<Home> {
                           dragging = false;
                           overBin = false;
                         });
-                        if (c != null) askDelete(c, counts[c.key] ?? 0);
+                        if (c != null) askDelete(c, store.items.where((i) => i.cat == c.key).length);
                       },
                       builder: (ctx, cand, rej) => AnimatedScale(
                         scale: overBin ? 1.25 : 1,
