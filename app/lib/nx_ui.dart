@@ -235,6 +235,8 @@ class _Fx extends CustomPainter {
   static final Map<String, TextPainter> _glyphs = {};
   static final AlleNet _alle = AlleNet();
   static final FilmFx _film = FilmFx();
+  static final ForgeFx _forge = ForgeFx();
+  static String _lastCat = '';
 
   TextPainter _glyph(String ch, double size, Color col) {
     final key = '$ch$size${col.toARGB32()}';
@@ -286,23 +288,9 @@ class _Fx extends CustomPainter {
         }
       case 'messer':
         {
-          // Funken steigen aus der Glut, dazu glimmende Glut unten
-          final glow = Paint()
-            ..shader = ui.Gradient.radial(Offset(w * .5, h * 1.05), h * .45, [const Color(0x66FF6A1A), const Color(0x00FF6A1A)]);
-          canvas.drawRect(Offset.zero & size, glow);
-          for (var i = 0; i < 46; i++) {
-            final x0 = rnd.nextDouble(), sp = .12 + rnd.nextDouble() * .25, ph = rnd.nextDouble(), dx = (rnd.nextDouble() - .5) * 120;
-            final life = _f(sec * sp + ph);
-            final y = h * (1.02 - life * 1.1);
-            final x = w * x0 + dx * life + math.sin(sec * 3 + ph * 9) * 6;
-            final al = (1 - life) * (life < .08 ? life / .08 : 1);
-            final col = Color.lerp(const Color(0xFFFFF1C4), const Color(0xFFFF6A1A), life)!;
-            canvas.drawLine(Offset(x, y), Offset(x - dx * .02, y + 10 + 14 * (1 - life)), Paint()
-              ..color = col.withValues(alpha: .8 * al)
-              ..strokeWidth = 1.6
-              ..strokeCap = StrokeCap.round);
-            _glow(canvas, Offset(x, y), 1.6, col, al);
-          }
+          // wie auf der Webseite: Funkenregen beim Öffnen, dann Dauerfunken und aufsteigende Glut
+          if (_lastCat != 'messer') _forge.restart();
+          _forge.paint(canvas, size, sec);
         }
       case 'pflanzen':
         {
@@ -412,6 +400,7 @@ class _Fx extends CustomPainter {
           }
         }
     }
+    _lastCat = cat;
   }
 
   @override
