@@ -26,6 +26,18 @@ class AppState extends ChangeNotifier {
   /// Ohne Abo: so viele eigene Einträge sind frei
   static const freeLimit = 12;
   bool showExamples = true;
+  Set<String> hiddenEx = {}; // gelöschte (ausgeblendete) Beispiele
+
+  /// Sichtbare Beispiele (ohne die gelöschten)
+  List<Item> get exampleItems => examples.items.where((e) => !hiddenEx.contains(e.id)).toList();
+
+  /// Beispiel „löschen“ = für immer ausblenden (es sind ja keine echten Einträge)
+  Future<void> hideExample(String id) async {
+    hiddenEx = {...hiddenEx, id};
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList('hidden_examples', hiddenEx.toList());
+  }
   User? user;
 
   /// Besitzer (Admin): Konto, das die Besucherzahlen lesen darf – wie auf der Webseite
@@ -56,9 +68,11 @@ class AppState extends ChangeNotifier {
 
   Future<void> setShowExamples(bool v) async {
     showExamples = v;
+    if (v) hiddenEx = {}; // wieder einschalten holt auch gelöschte Beispiele zurück
     notifyListeners();
     final p = await SharedPreferences.getInstance();
     await p.setBool('show_examples', v);
+    if (v) await p.setStringList('hidden_examples', const []);
   }
 
   /// Die echte Sammlung (auch während des Admin-Demos)
@@ -86,6 +100,7 @@ class AppState extends ChangeNotifier {
     aboProduct = p.getString('abo_product') ?? '';
     demoPref = p.getBool('own_demo') ?? false;
     showExamples = p.getBool('show_examples') ?? true;
+    hiddenEx = (p.getStringList('hidden_examples') ?? const []).toSet();
     _store.addListener(notifyListeners);
     examples.addListener(notifyListeners);
     if (cloudAvailable) {

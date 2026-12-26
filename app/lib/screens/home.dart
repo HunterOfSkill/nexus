@@ -135,6 +135,62 @@ class _HomeState extends State<Home> {
     );
   }
 
+  /// Karte lange drücken → in den Mülleimer ziehen
+  Widget _dragCard(Item it, Store st, bool small) {
+    return LongPressDraggable<Object>(
+      data: it,
+      delay: const Duration(milliseconds: 450),
+      hapticFeedbackOnStart: true,
+      onDragStarted: () => setState(() => dragging = true),
+      onDragEnd: (_) => setState(() {
+        dragging = false;
+        overBin = false;
+      }),
+      feedback: Material(
+        color: Colors.transparent,
+        child: Transform.rotate(
+          angle: -.03,
+          child: Container(
+            width: 230,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: const Color(0xFF161C24).withValues(alpha: .95), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white24), boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18)]),
+            child: Row(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(width: 52, height: 52, child: it.images.isNotEmpty ? ItemThumb(store: st, id: it.images.first) : Container(color: Colors.white10)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nxFg, fontSize: 15, fontWeight: FontWeight.w600))),
+            ]),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: .3, child: ItemCard(store: st, item: it, small: small)),
+      child: ItemCard(store: st, item: it, small: small),
+    );
+  }
+
+  /// Eintrag löschen (Beispiele werden nur ausgeblendet)
+  Future<void> askDeleteItem(Item it, bool example) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('„${it.name}“ löschen?'),
+        content: Text(example ? 'Das Beispiel wird entfernt. In den Einstellungen („Beispiele anzeigen“) kannst du die Beispiele wieder einblenden.' : 'Der Eintrag und seine Bilder werden gelöscht. Das kann man nicht rückgängig machen.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Abbrechen')),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD93636)), onPressed: () => Navigator.pop(ctx, true), child: const Text('Löschen')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (example) {
+      await app.hideExample(it.id);
+    } else {
+      await store.deleteItem(it);
+    }
+  }
+
   /// „Kategorie löschen“: Kategorie auswählen, dann die Sicherheitsfrage (oder lange drücken und in den Mülleimer ziehen)
   void pickDelete(List<NxCategory> vis, Map<String, int> counts) {
     if (!app.canCustom) {
@@ -198,10 +254,10 @@ class _HomeState extends State<Home> {
       listenable: Listenable.merge([app, look]),
       builder: (context, _) {
         final store = app.store;
-        final free = !app.premiumNow;
         // eigene Einträge + (ohne Abo) die erfundenen Beispiele
-        final exIds = app.examplesVisible ? app.examples.items.map((e) => e.id).toSet() : <String>{};
-        final allItems = [...store.items, if (app.examplesVisible) ...app.examples.items];
+        final exList = app.examplesVisible ? app.exampleItems : <Item>[];
+        final exIds = exList.map((e) => e.id).toSet();
+        final allItems = [...store.items, ...exList];
         final vis = store.visCats;
         final visKeys = vis.map((c) => c.key).toSet();
         if (sel != 'alle' && !visKeys.contains(sel)) sel = 'alle';
@@ -230,7 +286,6 @@ class _HomeState extends State<Home> {
         final barCols = w > 900 ? 4 : w > 560 ? 3 : 2;
         final selCat = sel == 'alle' ? null : store.cat(sel);
         final premiumLine = app.premiumNow;
-        final left = AppState.freeLimit - app.ownCount;
         final rows = <List<Item>>[];
         for (var i = 0; i < shown.length; i += cols) {
           rows.add(shown.sublist(i, math.min(i + cols, shown.length)));
@@ -280,7 +335,7 @@ class _HomeState extends State<Home> {
                           ),
                         ),
                         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                          GestureDetector(onTap: logoTap, behavior: HitTestBehavior.opaque, child: NxLogo(cat: sel, height: w >= 600 ? 76.0 : 58.0)),
+                          GestureDetector(onTap: logoTap, behavior: HitTestBehavior.opaque, child: NxLogo(cat: sel, height: w >= 600 ? 60.0 : 46.0)),
                           if (!app.adminDemo && (app.owner || app.user == null)) ...[
                             const SizedBox(width: 8),
                             Container(
@@ -327,32 +382,6 @@ class _HomeState extends State<Home> {
                       ]),
                     ),
                   ),
-                  // Hinweis für Leute ohne Abo (nicht im Admin-Demo, das hat oben den goldenen Hinweis)
-                  if (free)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(hp, 14, hp, 0),
-                        child: Glass(
-                          radius: 18,
-                          tint: const Color(0xFF2A2008),
-                          alpha: .55,
-                          borderColor: const Color(0xFFE8B04A),
-                          padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
-                          child: Row(children: [
-                            Expanded(
-                              child: Text(
-                                left > 0
-                                    ? 'Ohne Abo kannst du bis zu ${AppState.freeLimit} eigene Einträge anlegen – noch $left frei. Die Beispiele zeigen, was möglich ist.'
-                                    : 'Du hast ${AppState.freeLimit} eigene Einträge angelegt. Mit Premium werden es unbegrenzt viele.',
-                                style: const TextStyle(color: nxFg, fontSize: 14),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            FilledButton(onPressed: () => showPaywall(context), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE8B04A), foregroundColor: Colors.black), child: const Text('★ Premium')),
-                          ]),
-                        ),
-                      ),
-                    ),
                   // Kategorie-Auswahl + Anzahl
                   SliverToBoxAdapter(
                     child: Padding(
@@ -437,9 +466,13 @@ class _HomeState extends State<Home> {
                     ),
                   // Übersicht: Kategorie-Leisten  ·  in einer Kategorie: „+ … hinzufügen“
                   if (selCat == null) ...[
+                    if (look.hintHold && vis.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Padding(padding: const EdgeInsets.fromLTRB(hp + 8, 14, hp, 0), child: Align(alignment: Alignment.centerLeft, child: HoldHint(onClose: () => look.setHintHold(false)))),
+                      ),
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(hp, 16, hp, 8),
+                        padding: EdgeInsets.fromLTRB(hp, look.hintHold && vis.isNotEmpty ? 2 : 16, hp, 8),
                         child: LayoutBuilder(builder: (context, bc) {
                           const gap = 12.0;
                           final bw = (bc.maxWidth - gap * (barCols - 1)) / barCols;
@@ -447,7 +480,7 @@ class _HomeState extends State<Home> {
                             for (final c in vis)
                               SizedBox(
                                 width: (c == vis.last && vis.length % barCols == 1) ? bc.maxWidth : bw,
-                                child: LongPressDraggable<String>(
+                                child: LongPressDraggable<Object>(
                                   data: c.key,
                                   delay: const Duration(milliseconds: 450),
                                   hapticFeedbackOnStart: true,
@@ -492,9 +525,13 @@ class _HomeState extends State<Home> {
                         ),
                       ),
                     )
-                  else
+                  else ...[
+                    if (look.hintCards)
+                      SliverToBoxAdapter(
+                        child: Padding(padding: const EdgeInsets.fromLTRB(hp + 8, 12, hp, 0), child: Align(alignment: Alignment.centerLeft, child: HoldHint(onClose: () => look.setHintCards(false)))),
+                      ),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(hp, 12, hp, 60),
+                      padding: EdgeInsets.fromLTRB(hp, look.hintCards ? 2 : 12, hp, 60),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate(
                           (ctx, r) => Padding(
@@ -503,7 +540,7 @@ class _HomeState extends State<Home> {
                               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                                 for (var k = 0; k < cols; k++) ...[
                                   if (k > 0) const SizedBox(width: 14),
-                                  Expanded(child: k < rows[r].length ? ItemCard(store: exIds.contains(rows[r][k].id) ? app.examples : store, item: rows[r][k], small: cols >= 4 && w < 900) : const SizedBox.shrink()),
+                                  Expanded(child: k < rows[r].length ? _dragCard(rows[r][k], exIds.contains(rows[r][k].id) ? app.examples : store, cols >= 4 && w < 900) : const SizedBox.shrink()),
                                 ],
                               ]),
                             ),
@@ -512,16 +549,17 @@ class _HomeState extends State<Home> {
                         ),
                       ),
                     ),
+                  ],
                 ]),
               ),
-              // Roter Mülleimer-Kreis beim Ziehen einer Kategorie
+              // Roter Mülleimer-Kreis beim Ziehen einer Kategorie oder Karte
               if (dragging)
                 Positioned(
                   left: 0,
                   right: 0,
                   bottom: 34 + MediaQuery.paddingOf(context).bottom,
                   child: Center(
-                    child: DragTarget<String>(
+                    child: DragTarget<Object>(
                       onWillAcceptWithDetails: (d) {
                         if (!overBin) {
                           HapticFeedback.selectionClick();
@@ -531,11 +569,16 @@ class _HomeState extends State<Home> {
                       },
                       onLeave: (_) => setState(() => overBin = false),
                       onAcceptWithDetails: (d) {
-                        final c = store.cat(d.data);
                         setState(() {
                           dragging = false;
                           overBin = false;
                         });
+                        final data = d.data;
+                        if (data is Item) {
+                          askDeleteItem(data, exIds.contains(data.id));
+                          return;
+                        }
+                        final c = store.cat('$data');
                         if (c != null) askDelete(c, store.items.where((i) => i.cat == c.key).length);
                       },
                       builder: (ctx, cand, rej) => AnimatedScale(

@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:nx_icon/nx_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +37,8 @@ class NxLook extends ChangeNotifier {
   String splash = 'nexus'; // nexus | leaf | garden
   String season = 'auto'; // auto | spring | summer | autumn | winter
   String icon = 'standard'; // standard | n | name (App-Symbol)
+  bool hintHold = true; // Sprechblase „Halten, um zu löschen“ bei den Kategorien
+  bool hintCards = true; // … und bei den Karten
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -43,6 +47,8 @@ class NxLook extends ChangeNotifier {
     splash = p.getString('look_splash') ?? 'nexus';
     season = p.getString('look_season') ?? 'auto';
     icon = p.getString('look_icon') ?? 'standard';
+    hintHold = p.getBool('look_hint_hold') ?? true;
+    hintCards = p.getBool('look_hint_cards') ?? true;
     notifyListeners();
   }
 
@@ -84,6 +90,20 @@ class NxLook extends ChangeNotifier {
     notifyListeners();
     final p = await SharedPreferences.getInstance();
     await p.setString('look_season', v);
+  }
+
+  Future<void> setHintCards(bool v) async {
+    hintCards = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('look_hint_cards', v);
+  }
+
+  Future<void> setHintHold(bool v) async {
+    hintHold = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('look_hint_hold', v);
   }
 
   /// Jahreszeit nach Monat (Winter ab Dezember)
@@ -553,38 +573,157 @@ class AddBar extends StatelessWidget {
   }
 }
 
-/// Logo „NEXUS“ der Kategorie (Bild aus der Webseite)
-class NxLogo extends StatelessWidget {
-  const NxLogo({super.key, required this.cat, this.height = 64});
+/// Daten der Logo-Animationen (aus der Webseite aufgenommen): Bilderzahl, Abstand, Größe und Lage des Schriftzugs
+class LogoMeta {
+  LogoMeta(this.frames, this.ms, this.w, this.h, this.h1);
+  final int frames;
+  final int ms;
+  final double w, h;
+  final List<double> h1; // links, oben, rechts, unten des Schriftzugs im Bild (CSS-Pixel)
+  static final Map<String, LogoMeta> all = {};
+
+  static Future<void> load() async {
+    try {
+      final m = jsonDecode(await rootBundle.loadString('assets/logo/anim/meta.json')) as Map<String, dynamic>;
+      m.forEach((k, v) {
+        final x = v as Map<String, dynamic>;
+        all[k] = LogoMeta((x['frames'] as num).toInt(), (x['ms'] as num).toInt(), (x['w'] as num).toDouble(), (x['h'] as num).toDouble(),
+            [for (final e in x['h1'] as List) (e as num).toDouble()]);
+      });
+    } catch (_) {}
+  }
+}
+
+/// Logo „NEXUS“ der Kategorie – mit der Entstehungs-Animation wie auf der Webseite
+/// (Filmrolle rollt ab, Schuhkarton klappt auf, 3D-Drucker druckt, Kochbuch öffnet sich …)
+class NxLogo extends StatefulWidget {
+  const NxLogo({super.key, required this.cat, this.height = 50});
   final String cat;
-  final double height;
+  final double height; // Höhe des Schriftzugs
+  @override
+  State<NxLogo> createState() => _NxLogoState();
+}
+
+class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this);
+  String _k = 'alle';
+  bool _pre = false;
+
+  String get _key => bgKeys.contains(widget.cat) ? widget.cat : 'alle';
+  String _path(int i) => 'assets/logo/anim/$_k/${i.toString().padLeft(3, '0')}.webp';
+
+  @override
+  void initState() {
+    super.initState();
+    _k = _key;
+    _c.addListener(() => setState(() {}));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_pre) {
+      _pre = true;
+      _start();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant NxLogo old) {
+    super.didUpdateWidget(old);
+    if (_key != _k) {
+      _k = _key;
+      _start();
+    }
+  }
+
+  void _start() {
+    final m = LogoMeta.all[_k];
+    if (m == null) return;
+    for (var i = 0; i < m.frames; i++) {
+      precacheImage(AssetImage(_path(i)), context);
+    }
+    _c.duration = Duration(milliseconds: m.frames * m.ms);
+    if (look.still) {
+      _c.value = 1;
+    } else {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final k = bgKeys.contains(cat) ? cat : 'alle';
-    // Das Bild hat rundum Platz, damit das Leuchten weich ausläuft – der Schriftzug selbst sitzt bündig links
-    final h = height * 1.77;
-    // Rand im Bild: links 16, rechts 30 (bei 110 Höhe)
-    final pad = h * 16 / 110;
-    final padR = h * 30 / 110;
+    final m = LogoMeta.all[_k];
+    if (m == null) return SizedBox(height: widget.height);
+    final i = math.min(m.frames - 1, (_c.value * m.frames).floor());
+    final s = widget.height / (m.h1[3] - m.h1[1]);
     return SizedBox(
-      width: h * 1.58 - pad - padR,
-      height: height + 8,
+      width: (m.h1[2] - m.h1[0]) * s,
+      height: widget.height + 8,
       child: OverflowBox(
-        alignment: Alignment.centerLeft,
+        alignment: Alignment.topLeft,
         minWidth: 0,
-        maxWidth: h * 1.8,
+        maxWidth: m.w * s,
         minHeight: 0,
-        maxHeight: h,
+        maxHeight: m.h * s,
         child: Transform.translate(
-          offset: Offset(-pad, 0),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 350),
-            child: Image.asset('assets/logo/$k.png', key: ValueKey(k), height: h, fit: BoxFit.contain, alignment: Alignment.centerLeft),
-          ),
+          offset: Offset(-m.h1[0] * s, -m.h1[1] * s + 4),
+          child: Image.asset(_path(i), width: m.w * s, height: m.h * s, fit: BoxFit.fill, gaplessPlayback: true),
         ),
       ),
     );
   }
+}
+
+/// Kleine Sprechblase über den Kategorien: „Halten, um zu löschen“ (antippen blendet sie aus)
+class HoldHint extends StatelessWidget {
+  const HoldHint({super.key, required this.onClose});
+  final VoidCallback onClose;
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onClose,
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+          decoration: BoxDecoration(
+            color: const Color(0xFF121820).withValues(alpha: .88),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white24),
+          ),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.touch_app_outlined, size: 16, color: nxFg),
+            SizedBox(width: 6),
+            Text('Halten, um zu löschen', style: TextStyle(color: nxFg, fontSize: 13)),
+            SizedBox(width: 6),
+            Icon(Icons.close_rounded, size: 14, color: Colors.white54),
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.only(left: 22), child: CustomPaint(size: const Size(14, 8), painter: _Tail())),
+      ]),
+    );
+  }
+}
+
+class _Tail extends CustomPainter {
+  @override
+  void paint(Canvas c, Size s) {
+    final p = Path()
+      ..moveTo(0, 0)
+      ..lineTo(s.width, 0)
+      ..lineTo(s.width / 2, s.height)
+      ..close();
+    c.drawPath(p, Paint()..color = const Color(0xFF121820).withValues(alpha: .88));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /* ---------- Karten-Inhalt wie auf der Webseite ---------- */

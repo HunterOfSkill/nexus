@@ -5,7 +5,7 @@ import 'app_state.dart';
 import 'catalog.dart';
 import 'firebase_options.dart';
 import 'iap.dart';
-import 'nx_ui.dart' show look;
+import 'nx_ui.dart' show look, LogoMeta;
 import 'screens/splash.dart';
 
 final iap = Iap();
@@ -20,6 +20,7 @@ Future<void> main() async {
     } catch (_) {}
   }
   await look.load();
+  await LogoMeta.load();
   await Catalog.load();
   await app.init();
   iap.app = app;

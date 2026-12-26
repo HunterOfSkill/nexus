@@ -28,6 +28,14 @@ flutter:
     - assets/cats.json
     - assets/demo/
     - assets/bg/
-    - assets/logo/
+    - assets/logo/anim/
+    - assets/logo/anim/alle/
+    - assets/logo/anim/messer/
+    - assets/logo/anim/pflanzen/
+    - assets/logo/anim/filme/
+    - assets/logo/anim/schuhe/
+    - assets/logo/anim/filament/
+    - assets/logo/anim/werkzeug/
+    - assets/logo/anim/rezepte/
     - assets/splash/
     - assets/icons/

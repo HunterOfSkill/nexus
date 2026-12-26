@@ -34,7 +34,7 @@ class _DetailScreenState extends State<DetailScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Wirklich löschen?'),
-        content: Text('„${it.name}“ und seine Bilder werden gelöscht.'),
+        content: Text(widget.store is DemoStore ? 'Das Beispiel „${it.name}“ wird entfernt. In den Einstellungen („Beispiele anzeigen“) kannst du die Beispiele wieder einblenden.' : '„${it.name}“ und seine Bilder werden gelöscht.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Abbrechen')),
           FilledButton(onPressed: () => Navigator.pop(c, true), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD9534F)), child: const Text('Löschen')),
@@ -42,7 +42,11 @@ class _DetailScreenState extends State<DetailScreen> {
       ),
     );
     if (ok == true) {
-      await widget.store.deleteItem(it);
+      if (widget.store is DemoStore) {
+        await app.hideExample(it.id); // Beispiel: nur ausblenden
+      } else {
+        await widget.store.deleteItem(it);
+      }
       if (mounted) Navigator.pop(context);
     }
   }
@@ -83,16 +87,12 @@ class _DetailScreenState extends State<DetailScreen> {
                   if (widget.store is! DemoStore) {
                     Navigator.push(context, MaterialPageRoute(builder: (_) => EditScreen(store: widget.store, cat: c!, item: it)));
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das ist ein Beispiel. Lege deinen eigenen Eintrag an – ohne Abo gehen bis zu 12.')));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das ist ein Beispiel – ändern geht nicht, aber du kannst es löschen und deinen eigenen Eintrag anlegen.')));
                   }
                 },
               ),
               IconButton(tooltip: 'Löschen', icon: const Icon(Icons.delete_outline), onPressed: () {
-                if (widget.store is! DemoStore) {
-                  _delete(it);
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das ist ein Beispiel. Lege deinen eigenen Eintrag an – ohne Abo gehen bis zu 12.')));
-                }
+                _delete(it);
               }),
             ],
           ),
