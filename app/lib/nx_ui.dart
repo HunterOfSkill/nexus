@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:nx_icon/nx_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'catalog.dart';
@@ -32,6 +33,7 @@ class NxLook extends ChangeNotifier {
   bool still = false;
   String splash = 'nexus'; // nexus | leaf | garden
   String season = 'auto'; // auto | spring | summer | autumn | winter
+  String icon = 'standard'; // standard | n | name (App-Symbol)
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -39,7 +41,20 @@ class NxLook extends ChangeNotifier {
     still = p.getBool('look_still') ?? false;
     splash = p.getString('look_splash') ?? 'nexus';
     season = p.getString('look_season') ?? 'auto';
+    icon = p.getString('look_icon') ?? 'standard';
     notifyListeners();
+  }
+
+  /// App-Symbol wechseln (iOS fragt nicht nach, zeigt aber einen kurzen Hinweis)
+  Future<bool> setIcon(String v) async {
+    final ok = await NxIcon.set(v == 'n' ? 'NexusN' : (v == 'name' ? 'NexusName' : null));
+    if (ok) {
+      icon = v;
+      notifyListeners();
+      final p = await SharedPreferences.getInstance();
+      await p.setString('look_icon', v);
+    }
+    return ok;
   }
 
   Future<void> setGlass(double v) async {
@@ -560,9 +575,26 @@ class NxLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = bgKeys.contains(cat) ? cat : 'alle';
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 350),
-      child: Image.asset('assets/logo/$k.png', key: ValueKey(k), height: height, fit: BoxFit.contain, alignment: Alignment.centerLeft),
+    // Das Bild hat rundum Platz, damit das Leuchten weich ausläuft – der Schriftzug selbst sitzt bündig links
+    final h = height * 1.77;
+    final pad = h * 30 / 110;
+    return SizedBox(
+      width: h * 1.58 - pad * 2,
+      height: height + 8,
+      child: OverflowBox(
+        alignment: Alignment.centerLeft,
+        minWidth: 0,
+        maxWidth: h * 1.8,
+        minHeight: 0,
+        maxHeight: h,
+        child: Transform.translate(
+          offset: Offset(-pad, 0),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            child: Image.asset('assets/logo/$k.png', key: ValueKey(k), height: h, fit: BoxFit.contain, alignment: Alignment.centerLeft),
+          ),
+        ),
+      ),
     );
   }
 }

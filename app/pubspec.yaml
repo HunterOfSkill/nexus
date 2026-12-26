@@ -1,7 +1,7 @@
 name: nexus
 description: Nexus – The Collector's App (echte App für iPhone und Android)
 publish_to: "none"
-version: 2.2.1+1
+version: 2.3.0+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -19,6 +19,8 @@ dependencies:
   shared_preferences: any
   url_launcher: any
   path_provider: any
+  nx_icon:
+    path: packages/nx_icon
 
 flutter:
   uses-material-design: true
@@ -28,3 +30,4 @@ flutter:
     - assets/bg/
     - assets/logo/
     - assets/splash/
+    - assets/icons/

@@ -71,6 +71,32 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: look.setStill,
               ),
               const SizedBox(height: 6),
+              const Text('App-Symbol', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 14, runSpacing: 10, children: [
+                for (final e in const [['standard', 'Standard'], ['n', 'Nur N'], ['name', 'N + NEXUS']])
+                  GestureDetector(
+                    onTap: () async {
+                      final ok = await look.setIcon(e[0]);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das App-Symbol konnte nicht gewechselt werden.')));
+                      }
+                    },
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: look.icon == e[0] ? gold : Colors.transparent, width: 2.5),
+                        ),
+                        child: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset('assets/icons/${e[0]}.png', width: 64, height: 64)),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(e[1], style: TextStyle(fontSize: 12, color: look.icon == e[0] ? gold : Colors.white70)),
+                    ]),
+                  ),
+              ]),
+              const SizedBox(height: 14),
               const Text('Startbildschirm', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Wrap(spacing: 6, runSpacing: 6, children: [
@@ -197,7 +223,7 @@ class SettingsScreen extends StatelessWidget {
               ],
             ],
             const SizedBox(height: 30),
-            const Center(child: Text('Nexus · App-Version V2.2.1', style: TextStyle(color: Colors.white54, fontSize: 12))),
+            const Center(child: Text('Nexus · App-Version V2.3.0', style: TextStyle(color: Colors.white54, fontSize: 12))),
           ]),
             ),
           ),
