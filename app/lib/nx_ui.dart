@@ -646,6 +646,21 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  // Filme: linke Kante des Filmstreifens je Bild (in Pixeln von 860) – der Schriftzug erscheint erst, wenn der Streifen darüber läuft
+  static const _filmEdge = [860, 860, 860, 330, 288, 249, 211, 178, 151, 128, 109, 91, 76, 64, 53, 45, 37, 29, 24, 17, 16, 8, 8, 0];
+
+  Widget _filmReveal(int i, Widget img) {
+    final e = i < _filmEdge.length ? _filmEdge[i] : 0;
+    if (e <= 0) return img;
+    final a = math.min(e + 40, 300) / 860.0;
+    final b = math.min(a + 90 / 860.0, 1.0);
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => LinearGradient(colors: const [Colors.transparent, Colors.transparent, Colors.white, Colors.white], stops: [0, a, b, 1]).createShader(r),
+      child: img,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = LogoMeta.all[_k];
@@ -663,7 +678,7 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
         maxHeight: m.h * s,
         child: Transform.translate(
           offset: Offset(-m.h1[0] * s, -m.h1[1] * s + 4),
-          child: Image.asset(_path(i), width: m.w * s, height: m.h * s, fit: BoxFit.fill, gaplessPlayback: true),
+          child: _k == 'filme' ? _filmReveal(i, Image.asset(_path(i), width: m.w * s, height: m.h * s, fit: BoxFit.fill, gaplessPlayback: true)) : Image.asset(_path(i), width: m.w * s, height: m.h * s, fit: BoxFit.fill, gaplessPlayback: true),
         ),
       ),
     );
