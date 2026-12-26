@@ -100,14 +100,27 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 14),
               const Text('Startbildschirm', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final e in const [['nexus', 'Nexus-Netz (animiert)'], ['leaf', 'Blätter (klassisch)'], ['garden', 'Pflanzen (Licht & Wachstum)']])
-                  ChoiceChip(
-                    label: Text(e[1]),
-                    selected: look.splash == e[0],
-                    showCheckmark: false,
-                    selectedColor: gold.withValues(alpha: .35),
-                    onSelected: (_) => look.setSplash(e[0]),
+              Wrap(spacing: 12, runSpacing: 10, children: [
+                for (final e in const [['nexus', 'Nexus-Netz'], ['leaf', 'Blätter'], ['garden', 'Pflanzen']])
+                  GestureDetector(
+                    onTap: () => look.setSplash(e[0]),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: look.splash == e[0] ? gold : Colors.white24, width: look.splash == e[0] ? 2.5 : 1),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: e[0] == 'garden'
+                              ? Image.asset('assets/splash/phone_garden_${look.seasonNow}_6.jpg', width: 72, height: 156, fit: BoxFit.cover)
+                              : Image.asset('assets/icons/splash_${e[0]}.jpg', width: 72, height: 156, fit: BoxFit.cover),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(e[1], style: TextStyle(fontSize: 12, color: look.splash == e[0] ? gold : Colors.white70)),
+                    ]),
                   ),
               ]),
               if (look.splash == 'garden') ...[
