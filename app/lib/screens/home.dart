@@ -1,15 +1,20 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../catalog.dart';
-import '../knife.dart';
 import '../demo_store.dart';
-import '../main.dart' show app, card, gold;
+import '../knife.dart';
+import '../main.dart' show app;
+import '../nx_ui.dart';
 import '../store.dart';
 import 'category_edit.dart';
 import 'detail.dart';
 import 'edit.dart';
+import 'login.dart';
 import 'paywall.dart';
 import 'settings.dart';
 
@@ -21,13 +26,30 @@ class Home extends StatefulWidget {
 
 enum Sort { newest, name, price }
 
+const _layNames = ['klein', 'mittel', 'groß'];
+
 class _HomeState extends State<Home> {
   String sel = 'alle';
   String q = '';
+  bool searching = false;
   Sort sort = Sort.newest;
+  int lay = 1; // 0 klein, 1 mittel, 2 groß
+  bool dragging = false;
+  bool overBin = false;
+  int _taps = 0;
+  Timer? _tapT;
+  final _search = TextEditingController();
+
   Store get store => app.store;
 
-  /// Neuer Artikel: erst mit Abo (oder Konto von vor dem Store-Start) – im Demo-Modus öffnet sich das Abo-Fenster
+  @override
+  void dispose() {
+    _tapT?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Neuer Artikel: erst mit Abo – im Demo-Modus öffnet sich das Abo-Fenster
   Future<void> addItem(NxCategory c) async {
     if (!app.canEdit) {
       showPaywall(context, reason: 'demo');
@@ -36,24 +58,71 @@ class _HomeState extends State<Home> {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => EditScreen(store: store, cat: c)));
   }
 
-  void pickCategoryToAdd() {
-    final cats = store.visCats;
+  void newCategory() {
+    if (!app.canEdit) {
+      showPaywall(context, reason: 'demo');
+      return;
+    }
+    Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryEdit(store: store)));
+  }
+
+  /// Logo: einmal tippen = zurück zu „Alle“, fünfmal schnell = Admin (Anmelden bzw. Demo an/aus)
+  void logoTap() {
+    _taps++;
+    _tapT?.cancel();
+    _tapT = Timer(const Duration(milliseconds: 1600), () => _taps = 0);
+    if (_taps >= 5) {
+      _taps = 0;
+      _admin();
+      return;
+    }
+    setState(() {
+      sel = 'alle';
+      q = '';
+      searching = false;
+      _search.clear();
+    });
+  }
+
+  void _admin() {
+    HapticFeedback.mediumImpact();
+    if (app.owner) {
+      app.setDemo(!app.demoPref);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(app.demoPref ? 'Demo-Modus an – so sehen es Leute ohne Abo' : 'Demo-Modus aus – deine Sammlung')));
+    } else if (app.cloudAvailable && app.user == null) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+    } else if (!app.cloudAvailable) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Die Anmeldung kommt mit dem nächsten Update (Firebase-Datei fehlt noch).')));
+    } else {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+    }
+  }
+
+  void pickCategory(List<NxCategory> vis, Map<String, int> counts) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: const Color(0xFF121820),
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
-          for (final c in cats)
+          ListTile(
+            title: Text('Alle Kategorien (${vis.length})', style: TextStyle(fontWeight: sel == 'alle' ? FontWeight.w700 : FontWeight.w400)),
+            onTap: () {
+              Navigator.pop(ctx);
+              setState(() => sel = 'alle');
+            },
+          ),
+          for (final c in vis)
             ListTile(
-              leading: CircleAvatar(backgroundColor: c.color, child: Text(c.ini, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700))),
-              title: Text(c.addLabel),
+              leading: Container(width: 14, height: 14, decoration: BoxDecoration(color: lighter(baseOf(c), .2), shape: BoxShape.circle)),
+              title: Text('${c.name} (${counts[c.key] ?? 0})', style: TextStyle(fontWeight: sel == c.key ? FontWeight.w700 : FontWeight.w400)),
               onTap: () {
                 Navigator.pop(ctx);
-                addItem(c);
+                setState(() => sel = c.key);
               },
             ),
           ListTile(
-            leading: const CircleAvatar(child: Icon(Icons.add)),
+            leading: const Icon(Icons.add),
             title: const Text('Neue Kategorie anlegen'),
             onTap: () {
               Navigator.pop(ctx);
@@ -65,20 +134,35 @@ class _HomeState extends State<Home> {
     );
   }
 
-  void newCategory() {
+  Future<void> askDelete(NxCategory c, int n) async {
     if (!app.canEdit) {
       showPaywall(context, reason: 'demo');
       return;
     }
-    Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryEdit(store: store)));
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('„${c.name}“ löschen?'),
+        content: Text(n == 0 ? 'Die Kategorie wird entfernt.' : 'Die Kategorie und ihre $n ${n == 1 ? 'Eintrag' : 'Einträge'} werden gelöscht. Das kann man nicht rückgängig machen.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Abbrechen')),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD93636)), onPressed: () => Navigator.pop(ctx, true), child: const Text('Löschen')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      if (sel == c.key) setState(() => sel = 'alle');
+      await store.deleteCategory(c.key);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: app,
+      listenable: Listenable.merge([app, look]),
       builder: (context, _) {
         final store = app.store;
+        final demo = store is DemoStore;
         final vis = store.visCats;
         final visKeys = vis.map((c) => c.key).toSet();
         if (sel != 'alle' && !visKeys.contains(sel)) sel = 'alle';
@@ -87,7 +171,7 @@ class _HomeState extends State<Home> {
           counts[i.cat] = (counts[i.cat] ?? 0) + 1;
         }
         final qq = katNorm(q);
-        var shown = store.items.where((i) {
+        final shown = store.items.where((i) {
           if (!visKeys.contains(i.cat)) return false;
           if (sel != 'alle' && i.cat != sel) return false;
           if (qq.isEmpty) return true;
@@ -102,147 +186,353 @@ class _HomeState extends State<Home> {
             shown.sort((a, b) => (b.price ?? -1).compareTo(a.price ?? -1));
         }
         final w = MediaQuery.sizeOf(context).width;
-        final cols = w > 1100 ? 5 : w > 800 ? 4 : w > 560 ? 3 : 2;
+        final base = w > 1100 ? 5 : w > 800 ? 4 : w > 560 ? 3 : 2;
+        final int cols = math.max(1, math.min(6, base + (lay == 0 ? 1 : (lay == 2 ? -1 : 0))));
+        final barCols = w > 900 ? 4 : w > 560 ? 3 : 2;
+        final selCat = sel == 'alle' ? null : store.cat(sel);
+        final premiumLine = app.premium && !demo;
+        final rows = <List<Item>>[];
+        for (var i = 0; i < shown.length; i += cols) {
+          rows.add(shown.sublist(i, math.min(i + cols, shown.length)));
+        }
+        const hp = 16.0;
+
         return Scaffold(
-          body: SafeArea(
-            bottom: false,
-            child: CustomScrollView(slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 8, 4),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('NEXUS', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 4, color: gold)),
-                        if (app.premium)
-                          const Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
-                            Text("The Collector's App", style: TextStyle(color: Color(0xFFF2C94C), fontWeight: FontWeight.w700)),
-                            Text('★ PREMIUM', style: TextStyle(color: Color(0xFFF2C94C), fontWeight: FontWeight.w800, letterSpacing: 2.4, fontSize: 13)),
-                          ])
-                        else
-                          const Text("The Collector's App", style: TextStyle(color: Colors.white60)),
+          backgroundColor: Colors.transparent,
+          body: NxBackground(
+            cat: sel,
+            child: Stack(children: [
+              SafeArea(
+                bottom: false,
+                child: CustomScrollView(slivers: [
+                  // Admin-Demo: goldener Hinweis oben (wie auf der Webseite)
+                  if (app.adminDemo)
+                    SliverToBoxAdapter(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Material(
+                            color: const Color(0xFF3A2C0C).withValues(alpha: .9),
+                            shape: const StadiumBorder(side: BorderSide(color: Color(0xFFE8B04A))),
+                            child: InkWell(
+                              customBorder: const StadiumBorder(),
+                              onTap: () => app.setDemo(false),
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                child: Text('Demo-Modus · Beispiel-Sammlung · beenden ✕', style: TextStyle(color: Color(0xFFF2C94C), fontWeight: FontWeight.w600)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  // Oben rechts: Einstellungen und Transparenz
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(hp, 10, hp, 0),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Spacer(),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Glass(
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                            padding: const EdgeInsets.all(12),
+                            child: const Icon(Icons.settings_outlined, color: nxFg, size: 24),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: 210,
+                            child: Glass(
+                              radius: 18,
+                              alpha: .5,
+                              tint: const Color(0xFF6E7880),
+                              padding: const EdgeInsets.fromLTRB(14, 8, 12, 6),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                const Text('Transparenz', style: TextStyle(color: nxFg, fontSize: 12)),
+                                Row(children: [
+                                  Expanded(
+                                    child: SliderTheme(
+                                      data: SliderTheme.of(context).copyWith(trackHeight: 6, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8), overlayShape: SliderComponentShape.noOverlay, activeTrackColor: const Color(0xFF2E8B6A), inactiveTrackColor: Colors.white, thumbColor: const Color(0xFF2E8B6A)),
+                                      child: Slider(value: look.glass, onChanged: look.setGlass),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text('${(look.glass * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                                ]),
+                              ]),
+                            ),
+                          ),
+                        ]),
                       ]),
                     ),
-                    IconButton(
-                      tooltip: 'Einstellungen',
-                      icon: const Icon(Icons.settings_outlined),
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
-                    ),
-                  ]),
-                ),
-              ),
-              if (store is DemoStore)
-                SliverToBoxAdapter(
-                  child: Container(
-                    margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
-                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                    decoration: BoxDecoration(color: gold.withValues(alpha: .12), border: Border.all(color: gold.withValues(alpha: .6)), borderRadius: BorderRadius.circular(16)),
-                    child: Row(children: [
-                      const Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Demo-Modus', style: TextStyle(fontWeight: FontWeight.w800)),
-                          Text('Erfundene Beispiele zum Ausprobieren. Deine eigene Sammlung legst du mit Premium an.', style: TextStyle(fontSize: 13, color: Colors.white70)),
-                        ]),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(onPressed: () => showPaywall(context), style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: Colors.black), child: const Text('Premium')),
-                    ]),
                   ),
-                ),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 48,
-                  child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14), children: [
-                    _chip('Alle', sel == 'alle', gold, () => setState(() => sel = 'alle'), count: vis.fold<int>(0, (s, c) => s + (counts[c.key] ?? 0))),
-                    for (final c in vis) _chip(c.name, sel == c.key, c.color, () => setState(() => sel = c.key), count: counts[c.key] ?? 0),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                      child: ActionChip(avatar: const Icon(Icons.add, size: 18), label: const Text('Kategorie'), onPressed: newCategory),
-                    ),
-                  ]),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-                  child: Row(children: [
-                    Expanded(
-                      child: TextField(
-                        decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Suchen …', isDense: true),
-                        onChanged: (v) => setState(() => q = v),
-                      ),
-                    ),
-                    PopupMenuButton<Sort>(
-                      tooltip: 'Sortieren',
-                      icon: const Icon(Icons.swap_vert),
-                      initialValue: sort,
-                      onSelected: (s) => setState(() => sort = s),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: Sort.newest, child: Text('Neueste zuerst')),
-                        PopupMenuItem(value: Sort.name, child: Text('Name A–Z')),
-                        PopupMenuItem(value: Sort.price, child: Text('Preis (höchster zuerst)')),
-                      ],
-                    ),
-                  ]),
-                ),
-              ),
-              if (!store.loaded)
-                const SliverFillRemaining(child: Center(child: CircularProgressIndicator()))
-              else if (shown.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
+                  // Logo + „The Collector's App“ (mit Premium in Gold)
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(q.isNotEmpty ? 'Nichts gefunden für „$q“' : 'Noch keine Einträge. Tippe unten auf „Neu“.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60)),
+                      padding: const EdgeInsets.fromLTRB(hp, 14, hp, 0),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          GestureDetector(onTap: logoTap, behavior: HitTestBehavior.opaque, child: NxLogo(cat: sel, height: w >= 600 ? 76.0 : 62.0)),
+                          if (app.owner && !app.adminDemo) ...[
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white24)),
+                              child: const Text('App 2.1.0', style: TextStyle(color: nxFg, fontSize: 14)),
+                            ),
+                          ],
+                        ]),
+                        const SizedBox(height: 6),
+                        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, children: [
+                          Text("The Collector's App", style: TextStyle(color: premiumLine ? nxGold : nxFg, fontSize: 20, fontWeight: premiumLine ? FontWeight.w700 : FontWeight.w400)),
+                          if (premiumLine) const Text('★ PREMIUM', style: TextStyle(color: nxGold, fontWeight: FontWeight.w800, letterSpacing: 2.6, fontSize: 15)),
+                        ]),
+                      ]),
                     ),
                   ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .66),
-                    delegate: SliverChildBuilderDelegate(
-                      (ctx, i) => ItemCard(store: store, item: shown[i]),
-                      childCount: shown.length,
+                  // Hinweis für Leute ohne Abo (nicht im Admin-Demo, das hat oben den goldenen Hinweis)
+                  if (demo && !app.adminDemo)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(hp, 14, hp, 0),
+                        child: Glass(
+                          radius: 18,
+                          tint: const Color(0xFF2A2008),
+                          alpha: .55,
+                          borderColor: const Color(0xFFE8B04A),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+                          child: Row(children: [
+                            const Expanded(
+                              child: Text('Beispiel-Sammlung zum Ausprobieren. Deine eigene Sammlung legst du mit Premium an.', style: TextStyle(color: nxFg, fontSize: 14)),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton(onPressed: () => showPaywall(context), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE8B04A), foregroundColor: Colors.black), child: const Text('★ Premium')),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  // Kategorie-Auswahl + Anzahl
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(hp, 16, hp, 0),
+                      child: Row(children: [
+                        Expanded(
+                          child: Glass(
+                            onTap: () => pickCategory(vis, counts),
+                            padding: const EdgeInsets.fromLTRB(22, 14, 16, 14),
+                            child: Row(children: [
+                              Expanded(
+                                child: Text(
+                                  selCat == null ? 'Alle Kategorien (${vis.length})' : '${selCat.name} (${counts[selCat.key] ?? 0})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: nxFg, fontSize: 19, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              const Icon(Icons.keyboard_arrow_down_rounded, color: nxFg, size: 28),
+                            ]),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text('${shown.length} ${shown.length == 1 ? 'Eintrag' : 'Einträge'}', style: const TextStyle(color: nxFg, fontSize: 16)),
+                      ]),
+                    ),
+                  ),
+                  // Ansicht, Sortieren, Suchen
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(hp, 12, hp, 0),
+                      child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                        NxPill(icon: Icons.grid_view_rounded, label: 'Ansicht · Raster ${_layNames[lay]}', onTap: () => setState(() => lay = (lay + 1) % 3)),
+                        PopupMenuButton<Sort>(
+                          initialValue: sort,
+                          onSelected: (s) => setState(() => sort = s),
+                          color: const Color(0xFF161C24),
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: Sort.newest, child: Text('Neueste zuerst')),
+                            PopupMenuItem(value: Sort.name, child: Text('Name A–Z')),
+                            PopupMenuItem(value: Sort.price, child: Text('Preis (höchster zuerst)')),
+                          ],
+                          child: const IgnorePointer(child: NxPill(icon: Icons.swap_vert_rounded, label: 'Sortieren')),
+                        ),
+                        NxPill(icon: Icons.search_rounded, label: 'Suchen', on: searching || q.isNotEmpty, onTap: () => setState(() => searching = !searching)),
+                      ]),
+                    ),
+                  ),
+                  if (searching || q.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(hp, 12, hp, 0),
+                        child: Glass(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: TextField(
+                            controller: _search,
+                            autofocus: q.isEmpty,
+                            style: const TextStyle(color: nxFg, fontSize: 17),
+                            decoration: InputDecoration(
+                              hintText: 'In allen Einträgen suchen …',
+                              hintStyle: const TextStyle(color: Colors.white54),
+                              border: InputBorder.none,
+                              filled: false,
+                              icon: const Icon(Icons.search_rounded, color: nxFg),
+                              suffixIcon: q.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      icon: const Icon(Icons.close_rounded, color: nxFg),
+                                      onPressed: () => setState(() {
+                                        q = '';
+                                        _search.clear();
+                                        searching = false;
+                                      }),
+                                    ),
+                            ),
+                            onChanged: (v) => setState(() => q = v),
+                          ),
+                        ),
+                      ),
+                    ),
+                  // Übersicht: Kategorie-Leisten  ·  in einer Kategorie: „+ … hinzufügen“
+                  if (selCat == null) ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(hp, 14, hp, 8),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Glass(
+                            onTap: newCategory,
+                            alpha: .3,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                            child: const Text('+ Neu', style: TextStyle(color: nxFg, fontSize: 15)),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(hp, 4, hp, 8),
+                        child: LayoutBuilder(builder: (context, bc) {
+                          const gap = 12.0;
+                          final bw = (bc.maxWidth - gap * (barCols - 1)) / barCols;
+                          return Wrap(spacing: gap, runSpacing: gap, children: [
+                            for (final c in vis)
+                              SizedBox(
+                                width: (c == vis.last && vis.length % barCols == 1) ? bc.maxWidth : bw,
+                                child: LongPressDraggable<String>(
+                                  data: c.key,
+                                  delay: const Duration(milliseconds: 450),
+                                  hapticFeedbackOnStart: true,
+                                  onDragStarted: () => setState(() => dragging = true),
+                                  onDragEnd: (_) => setState(() {
+                                    dragging = false;
+                                    overBin = false;
+                                  }),
+                                  feedback: Material(
+                                    color: Colors.transparent,
+                                    child: Transform.rotate(
+                                      angle: -.03,
+                                      child: SizedBox(width: bw, child: Opacity(opacity: .93, child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () {}, onAdd: () {}))),
+                                    ),
+                                  ),
+                                  childWhenDragging: Opacity(opacity: .3, child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () {}, onAdd: () {})),
+                                  child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () => setState(() => sel = c.key), onAdd: () => addItem(c)),
+                                ),
+                              ),
+                          ]);
+                        }),
+                      ),
+                    ),
+                  ] else
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(hp, 16, hp, 4),
+                        child: AddBar(cat: selCat, onTap: () => addItem(selCat)),
+                      ),
+                    ),
+                  // Karten
+                  if (!store.loaded)
+                    const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())))
+                  else if (shown.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          q.isNotEmpty ? 'Nichts gefunden für „$q“' : (selCat == null ? 'Noch keine Einträge.' : 'Noch keine Einträge in dieser Kategorie.'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70, fontSize: 16),
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(hp, 12, hp, 60),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (ctx, r) => Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: IntrinsicHeight(
+                              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                for (var k = 0; k < cols; k++) ...[
+                                  if (k > 0) const SizedBox(width: 14),
+                                  Expanded(child: k < rows[r].length ? ItemCard(store: store, item: rows[r][k], small: cols >= 4 && w < 900) : const SizedBox.shrink()),
+                                ],
+                              ]),
+                            ),
+                          ),
+                          childCount: rows.length,
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+              // Roter Mülleimer-Kreis beim Ziehen einer Kategorie
+              if (dragging)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 34 + MediaQuery.paddingOf(context).bottom,
+                  child: Center(
+                    child: DragTarget<String>(
+                      onWillAcceptWithDetails: (d) {
+                        if (!overBin) {
+                          HapticFeedback.selectionClick();
+                          setState(() => overBin = true);
+                        }
+                        return true;
+                      },
+                      onLeave: (_) => setState(() => overBin = false),
+                      onAcceptWithDetails: (d) {
+                        final c = store.cat(d.data);
+                        setState(() {
+                          dragging = false;
+                          overBin = false;
+                        });
+                        if (c != null) askDelete(c, counts[c.key] ?? 0);
+                      },
+                      builder: (ctx, cand, rej) => AnimatedScale(
+                        scale: overBin ? 1.25 : 1,
+                        duration: const Duration(milliseconds: 160),
+                        child: Container(
+                          width: 84,
+                          height: 84,
+                          decoration: BoxDecoration(
+                            color: overBin ? const Color(0xFFFF3B3B) : const Color(0xFFD93636),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(color: Colors.black.withValues(alpha: .5), blurRadius: 28, offset: const Offset(0, 8)),
+                              BoxShadow(color: (overBin ? const Color(0xFFFF3B3B) : Colors.white).withValues(alpha: overBin ? .35 : .2), spreadRadius: overBin ? 10 : 4),
+                            ],
+                          ),
+                          child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 38),
+                        ),
+                      ),
                     ),
                   ),
                 ),
             ]),
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () {
-              if (sel != 'alle') {
-                final c = store.cat(sel);
-                if (c != null) {
-                  addItem(c);
-                  return;
-                }
-              }
-              pickCategoryToAdd();
-            },
-            backgroundColor: sel != 'alle' ? (store.cat(sel)?.color ?? gold) : gold,
-            foregroundColor: Colors.black,
-            icon: const Icon(Icons.add),
-            label: Text(sel != 'alle' ? (store.cat(sel)?.addLabel ?? 'Neu') : 'Neu'),
-          ),
         );
       },
     );
   }
-
-  Widget _chip(String label, bool on, Color c, VoidCallback tap, {int? count}) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        child: ChoiceChip(
-          label: Text(count == null ? label : '$label ($count)'),
-          selected: on,
-          onSelected: (_) => tap(),
-          selectedColor: c.withValues(alpha: .35),
-          side: BorderSide(color: on ? c : Colors.white24),
-          showCheckmark: false,
-        ),
-      );
 }
 
 /// Vorschaubild aus der Sammlung (lädt nach und wiederholt bei Fehlern)
@@ -282,77 +572,133 @@ Widget badge42a(String? v) {
 
 String? p42aOf(Item it) => it.cat != 'messer' ? null : ((it.data['p42a'] ?? '').isNotEmpty ? it.data['p42a'] : nx42a(it.name, it.data));
 
+/// Karte wie auf der Webseite: Bild, farbige Linie, Name, Kategorie, Chips / Werte, Preis
 class ItemCard extends StatelessWidget {
-  const ItemCard({super.key, required this.store, required this.item});
+  const ItemCard({super.key, required this.store, required this.item, this.small = false});
   final Store store;
   final Item item;
+  final bool small;
+
   @override
   Widget build(BuildContext context) {
     final c = store.cat(item.cat);
-    final color = c?.color ?? gold;
-    final chips = <String>[];
-    for (final k in (c?.group ?? const <String>[])) {
-      if (k == 'p42a') continue;
-      final f = c!.field(k);
-      final v = f?.show(item.data[k]) ?? '';
-      if (v.isNotEmpty) chips.add(k == 'laenge' && item.cat == 'messer' ? '$v mm' : v);
-      if (chips.length >= 3) break;
+    final base = baseOf(c);
+    final accent = c?.color ?? lighter(base, .3);
+    final paper = item.cat == 'rezepte';
+    final blue = item.cat == 'werkzeug';
+    final text = paper ? const Color(0xFF3A2A1A) : nxFg;
+    final mute = paper ? const Color(0xFF7A5A3A) : Colors.white.withValues(alpha: .6);
+    final info = cardInfo(item, c, p42aOf(item));
+    final price = priceText(item);
+    final fs = small ? .88 : 1.0;
+
+    final List<Color> grad = paper
+        ? const [Color(0xFFFBF3E2), Color(0xFFF1E4C8)]
+        : blue
+            ? [const Color(0xFF061E3C).withValues(alpha: look.a(.78)), const Color(0xFF061E3C).withValues(alpha: look.a(.55))]
+            : [const Color(0xFF101A15).withValues(alpha: look.a(.45)), const Color(0xFF101A15).withValues(alpha: look.a(.17))];
+    final border = paper ? const Color(0x59785028) : blue ? const Color(0x47C8E6FF) : Colors.white.withValues(alpha: .3);
+
+    Widget chip(NxChip x) {
+      final col = x.ok ? const Color(0xFF7FE0A0) : x.bad ? const Color(0xFFFF7A6E) : (paper ? const Color(0xFF8A5A2A) : accent);
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: 10 * fs, vertical: 4 * fs),
+        decoration: BoxDecoration(
+          color: (x.hi || x.ok || x.bad) ? col.withValues(alpha: paper ? .14 : .2) : (paper ? Colors.black.withValues(alpha: .04) : Colors.white.withValues(alpha: .06)),
+          border: Border.all(color: (x.hi || x.ok || x.bad) ? col.withValues(alpha: .75) : (paper ? const Color(0x33785028) : Colors.white.withValues(alpha: .22))),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          x.icon.isEmpty ? x.text : '${x.icon} ${x.text}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: (x.ok || x.bad) ? col : text, fontSize: 13.5 * fs, fontWeight: (x.hi || x.ok || x.bad) ? FontWeight.w600 : FontWeight.w400),
+        ),
+      );
     }
-    final p = item.price;
-    return Material(
-      color: card,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: store, id: item.id))),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(
-            flex: 5,
-            child: Stack(fit: StackFit.expand, children: [
-              if (item.images.isNotEmpty)
-                ItemThumb(store: store, id: item.images.first)
-              else if (item.cat == 'filament')
-                Container(color: color.withValues(alpha: .12), child: Center(child: Icon(Icons.album, size: 64, color: hexColor(item.data['farbhex'], color))))
-              else
-                Container(color: color.withValues(alpha: .12), child: Center(child: Text(c?.ini ?? '?', style: TextStyle(fontSize: 46, fontWeight: FontWeight.w700, color: color.withValues(alpha: .6))))),
-              if (item.images.length > 1)
-                Positioned(
-                  right: 8,
-                  bottom: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(999)),
-                    child: Text('${item.images.length}', style: const TextStyle(fontSize: 12)),
-                  ),
-                ),
-            ]),
-          ),
-          Container(height: 3, color: color),
-          Expanded(
-            flex: 4,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, height: 1.2)),
-                Text(c?.name ?? item.cat, style: TextStyle(color: color, fontSize: 12)),
-                const SizedBox(height: 6),
-                if (item.cat == 'messer') badge42a(p42aOf(item)),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: Wrap(spacing: 4, runSpacing: 4, clipBehavior: Clip.hardEdge, children: [
-                    for (final t in chips)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(border: Border.all(color: Colors.white24), borderRadius: BorderRadius.circular(999)),
-                        child: Text(t, style: const TextStyle(fontSize: 11), overflow: TextOverflow.ellipsis),
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 28, offset: const Offset(0, 10))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(15),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: store, id: item.id))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Stack(fit: StackFit.expand, children: [
+                  if (item.images.isNotEmpty)
+                    ItemThumb(store: store, id: item.images.first)
+                  else if (item.cat == 'filament')
+                    Container(color: base.withValues(alpha: .18), child: Center(child: Icon(Icons.album, size: 72, color: hexColor(item.data['farbhex'], accent))))
+                  else
+                    Container(color: base.withValues(alpha: .18), child: Center(child: Text(c?.ini ?? '?', style: TextStyle(fontSize: 52, fontWeight: FontWeight.w700, color: accent.withValues(alpha: .7))))),
+                  if (item.images.length > 1)
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: const Color(0xFF1A1A1A).withValues(alpha: .85), borderRadius: BorderRadius.circular(10)),
+                        child: Text('${item.images.length}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
                       ),
+                    ),
+                ]),
+              ),
+              Container(height: 6, color: paper ? const Color(0xFFB5651D) : base),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16 * fs, 12 * fs, 16 * fs, 14 * fs),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(item.name, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: text, fontSize: 19 * fs, fontWeight: FontWeight.w500, height: 1.2)),
+                    const SizedBox(height: 4),
+                    Text(c?.name ?? item.cat, style: TextStyle(color: paper ? const Color(0xFF9A6A3A) : accent.withValues(alpha: .85), fontSize: 15 * fs)),
+                    if (info.chips.isNotEmpty) ...[
+                      SizedBox(height: 10 * fs),
+                      Wrap(spacing: 6, runSpacing: 6, children: [for (final x in info.chips) chip(x)]),
+                    ],
+                    if (info.summary.isNotEmpty) ...[
+                      SizedBox(height: 10 * fs),
+                      Text(info.summary, style: TextStyle(color: mute, fontSize: 14 * fs)),
+                    ],
+                    if (info.kv.isNotEmpty) ...[
+                      SizedBox(height: 10 * fs),
+                      for (final kv in info.kv)
+                        kv[0].isEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Text(kv[1], style: TextStyle(color: text, fontSize: 15 * fs, fontWeight: FontWeight.w600)),
+                              )
+                            : Container(
+                                padding: const EdgeInsets.symmetric(vertical: 6),
+                                decoration: BoxDecoration(border: Border(top: BorderSide(color: text.withValues(alpha: .15)))),
+                                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text(kv[0], style: TextStyle(color: mute, fontSize: 15 * fs)),
+                                  const SizedBox(width: 10),
+                                  Expanded(child: Text(kv[1], textAlign: TextAlign.right, style: TextStyle(color: text, fontSize: 15 * fs))),
+                                ]),
+                              ),
+                    ],
+                    const Spacer(),
+                    if (price.isNotEmpty) ...[
+                      if (info.kv.isNotEmpty) Divider(height: 14, color: text.withValues(alpha: .2)),
+                      Align(alignment: Alignment.centerRight, child: Text(price, style: TextStyle(color: text, fontSize: 19 * fs, fontWeight: FontWeight.w700))),
+                    ],
                   ]),
                 ),
-                if (p != null) Align(alignment: Alignment.centerRight, child: Text('${p.toStringAsFixed(2).replaceAll('.', ',')} €', style: const TextStyle(fontWeight: FontWeight.w800))),
-              ]),
-            ),
+              ),
+            ]),
           ),
-        ]),
+        ),
       ),
     );
   }

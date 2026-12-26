@@ -7,6 +7,7 @@ import '../main.dart' show app, gold;
 import '../store.dart';
 import 'home.dart' show ItemThumb, badge42a;
 import 'paywall.dart';
+import '../nx_ui.dart' show NxBackground;
 
 /// Eintrag anlegen oder bearbeiten – Felder kommen aus der Kategorie (wie auf der Webseite)
 class EditScreen extends StatefulWidget {
@@ -169,7 +170,11 @@ class _EditScreenState extends State<EditScreen> {
   Widget build(BuildContext context) {
     final fields = c.fields.where((f) => f.key != 'farbhex').toList();
     final p42 = c.key == 'messer' ? ((sel['p42a'] ?? '').isNotEmpty ? sel['p42a'] : nx42a(name.text, _data())) : null;
-    return Scaffold(
+    return NxBackground(
+      cat: c.key,
+      scrim: .45,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(widget.item == null ? c.addLabel : 'Bearbeiten'),
         actions: [
@@ -246,6 +251,6 @@ class _EditScreenState extends State<EditScreen> {
           ),
         ]),
       ),
-    );
+    ));
   }
 }

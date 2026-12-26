@@ -7,6 +7,7 @@ import '../main.dart' show app, gold;
 import 'paywall.dart';
 import '../store.dart';
 import 'edit.dart';
+import '../nx_ui.dart' show NxBackground;
 import 'home.dart' show ItemThumb, badge42a, p42aOf;
 
 class DetailScreen extends StatefulWidget {
@@ -66,7 +67,11 @@ class _DetailScreenState extends State<DetailScreen> {
           if (f.key == 'preis') v = '${v.replaceAll('.', ',')} €';
           rows.add(MapEntry(f.label, v));
         }
-        return Scaffold(
+        return NxBackground(
+          cat: it.cat,
+          scrim: .45,
+          child: Scaffold(
+          backgroundColor: Colors.transparent,
           appBar: AppBar(
             title: Text(c?.name ?? ''),
             actions: [
@@ -149,7 +154,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 ]),
               ),
           ]),
-        );
+        ));
       },
     );
   }

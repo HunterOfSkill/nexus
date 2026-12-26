@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../catalog.dart';
 import '../store.dart';
+import '../nx_ui.dart' show NxBackground;
 
 /// Eigene Kategorie anlegen oder ändern (Premium) – gleiches Format wie die Webseite
 class CategoryEdit extends StatefulWidget {
@@ -37,7 +38,11 @@ class _CategoryEditState extends State<CategoryEdit> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return NxBackground(
+      cat: 'alle',
+      scrim: .45,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(widget.edit == null ? 'Neue Kategorie' : 'Kategorie bearbeiten'),
         actions: [TextButton(onPressed: busy ? null : _save, child: const Text('Speichern'))],
@@ -76,6 +81,6 @@ class _CategoryEditState extends State<CategoryEdit> {
         const SizedBox(height: 8),
         const Text('„Preis (€)“ ist immer dabei.', style: TextStyle(color: Colors.white54, fontSize: 12)),
       ]),
-    );
+    ));
   }
 }

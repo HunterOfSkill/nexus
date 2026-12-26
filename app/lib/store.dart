@@ -83,6 +83,17 @@ abstract class Store extends ChangeNotifier {
   Future<String> saveItem({Item? old, required String name, required String cat, required Map<String, String> data, required String note, required List<String> images});
   Future<void> deleteItem(Item it);
 
+  /// Kategorie entfernen: eigene Kategorie löschen, eingebaute ausblenden (wie die Webseite: cats/hide_<key>)
+  Future<void> removeCat(String key);
+
+  /// Kategorie samt ihren Einträgen löschen
+  Future<void> deleteCategory(String key) async {
+    for (final it in items.where((i) => i.cat == key).toList()) {
+      await deleteItem(it);
+    }
+    await removeCat(key);
+  }
+
   static Map<String, String> cleanData(Map<String, String> data) {
     final clean = <String, String>{};
     data.forEach((k, v) {

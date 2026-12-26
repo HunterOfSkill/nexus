@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../cloud_store.dart';
 import '../demo_store.dart';
 import '../main.dart' show app, gold, iap;
+import '../nx_ui.dart';
 import 'category_edit.dart';
 import 'login.dart';
 import 'paywall.dart';
@@ -13,7 +14,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: app,
+      listenable: Listenable.merge([app, look]),
       builder: (context, _) {
         final store = app.store;
         final all = store.allCats;
@@ -36,8 +37,45 @@ class SettingsScreen extends StatelessWidget {
           st = 'Kein aktives Abo – nur ansehen';
         }
         return Scaffold(
-          appBar: AppBar(title: const Text('Einstellungen')),
-          body: ListView(padding: const EdgeInsets.all(18), children: [
+          backgroundColor: Colors.transparent,
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(backgroundColor: Colors.transparent, title: const Text('Einstellungen')),
+          body: NxBackground(
+            cat: 'alle',
+            scrim: .35,
+            child: SafeArea(
+              child: ListView(padding: const EdgeInsets.all(18), children: [
+            if (app.owner) ...[
+              _head('★ ADMIN'),
+              _panel([
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Demo-Modus'),
+                  subtitle: const Text('Zeigt die App so, wie Leute sie sehen, die sie gerade heruntergeladen und noch nicht gekauft haben. Deine Sammlung bleibt unverändert.'),
+                  value: app.demoPref,
+                  activeTrackColor: gold,
+                  onChanged: app.setDemo,
+                ),
+              ]),
+              const SizedBox(height: 18),
+            ],
+            _head('🎞️ AUSSEHEN'),
+            _panel([
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Bewegung anhalten'),
+                subtitle: const Text('Der Hintergrund bleibt als ruhiges Bild stehen.'),
+                value: look.still,
+                activeTrackColor: gold,
+                onChanged: look.setStill,
+              ),
+              Row(children: [
+                const Text('Transparenz'),
+                Expanded(child: Slider(value: look.glass, onChanged: look.setGlass)),
+                Text('${(look.glass * 100).round()} %'),
+              ]),
+            ]),
+            const SizedBox(height: 18),
             _head('⭐ PREMIUM'),
             Text(st, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             if (!app.canEdit) ...[
@@ -115,12 +153,21 @@ class SettingsScreen extends StatelessWidget {
               ],
             ],
             const SizedBox(height: 30),
-            const Center(child: Text('Nexus · App-Version 2.0.0', style: TextStyle(color: Colors.white38, fontSize: 12))),
+            const Center(child: Text('Nexus · App-Version 2.1.0', style: TextStyle(color: Colors.white54, fontSize: 12))),
           ]),
+            ),
+          ),
         );
       },
     );
   }
+
+  Widget _panel(List<Widget> children) => Glass(
+        radius: 18,
+        alpha: .5,
+        padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      );
 
   Widget _head(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 6),

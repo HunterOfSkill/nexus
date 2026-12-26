@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../nx_ui.dart' show NxBackground;
 
 import '../main.dart' show gold;
 
@@ -79,7 +80,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return NxBackground(
+      cat: 'alle',
+      scrim: .45,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(),
       body: SafeArea(
         child: Center(
@@ -129,6 +134,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

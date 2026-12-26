@@ -108,6 +108,15 @@ class CloudStore extends Store {
   }
 
   @override
+  Future<void> removeCat(String key) async {
+    if (Catalog.builtinKeys.contains(key)) {
+      await col('cats').doc('hide_$key').set({'hide': key, 'ts': DateTime.now().millisecondsSinceEpoch});
+    } else {
+      await col('cats').doc(key).delete();
+    }
+  }
+
+  @override
   Future<void> deleteItem(Item it) async {
     await col('items').doc(it.id).delete();
     for (final id in it.images) {

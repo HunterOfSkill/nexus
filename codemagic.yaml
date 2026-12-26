@@ -91,7 +91,7 @@ workflows:
       - name: App bauen
         script: |
           flutter build ipa --release \
-            --build-name=2.0.0 \
+            --build-name=2.1.0 \
             --build-number=$BUILD_NUMBER \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:

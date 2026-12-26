@@ -100,6 +100,16 @@ class LocalStore extends Store {
   }
 
   @override
+  Future<void> removeCat(String key) async {
+    if (Catalog.builtinKeys.contains(key)) {
+      _cats['hide_$key'] = {'hide': key, 'ts': DateTime.now().millisecondsSinceEpoch};
+    } else {
+      _cats.remove(key);
+    }
+    await _save();
+  }
+
+  @override
   Future<void> deleteItem(Item it) async {
     _items.remove(it.id);
     await _save();
