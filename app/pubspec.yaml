@@ -27,6 +27,7 @@ flutter:
   assets:
     - assets/cats.json
     - assets/laces.json
+    - assets/rain.json
     - assets/demo/
     - assets/bg/
     - assets/logo/anim/

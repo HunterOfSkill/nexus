@@ -185,11 +185,11 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
       AnimatedBuilder(
         animation: _c,
         builder: (context, child) {
-          final t = look.still ? 0.0 : _c.value * 2 * math.pi;
-          // deutlicher sichtbar: stärker zoomen und weiter wandern
-          final s = 1.12 + .06 * math.sin(t * 2);
+          // dreimal pro Minute ein Umlauf, deutlich sichtbar zoomen und wandern
+          final t = look.still ? 0.0 : _c.value * 2 * math.pi * 3;
+          final s = 1.15 + .07 * math.sin(t * 2);
           return Transform.translate(
-            offset: Offset(math.sin(t * 3) * 24 + math.sin(t * 7) * 6, math.cos(t * 2) * 30),
+            offset: Offset(math.sin(t) * 34 + math.sin(t * 3) * 8, math.cos(t * 2) * 38),
             child: Transform.scale(scale: s, child: child),
           );
         },
@@ -200,7 +200,7 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
         ),
       ),
       if (k == 'filme') IgnorePointer(child: _FilmReels(anim: _c, still: look.still)),
-      if (!look.still || k == 'schuhe' || k == 'filament') IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, k, still: look.still), size: Size.infinite))),
+      if (!look.still || k == 'schuhe' || k == 'filament' || k == 'pflanzen') IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, k, still: look.still), size: Size.infinite))),
       if (widget.scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: widget.scrim)),
       widget.child,
     ]);
@@ -242,6 +242,8 @@ class _Fx extends CustomPainter {
   static final ForgeFx _forge = ForgeFx();
   static final FilamentFx _fil = FilamentFx();
   static final LacesFx _laces = LacesFx();
+  static final RainFx _rain = RainFx();
+  static final FireflyFx _ffly = FireflyFx();
   static String _lastCat = '';
 
   TextPainter _glyph(String ch, double size, Color col) {
@@ -300,14 +302,10 @@ class _Fx extends CustomPainter {
         }
       case 'pflanzen':
         {
-          // Glühwürmchen wandern und blinken
-          for (var i = 0; i < 40; i++) {
-            final x0 = rnd.nextDouble(), y0 = rnd.nextDouble(), sp = .05 + rnd.nextDouble() * .08, ph = rnd.nextDouble() * 6.3;
-            final x = w * _f(x0 + math.sin(sec * sp + ph) * .08 + math.sin(sec * sp * 2.3) * .03);
-            final y = h * _f(y0 + math.cos(sec * sp * 1.3 + ph) * .06 - sec * .002);
-            final blink = math.max(0.0, math.sin(sec * (.8 + sp * 6) + ph));
-            _glow(canvas, Offset(x, y), 1.8 + rnd.nextDouble() * 1.4, const Color(0xFFD8FF7A), .15 + .85 * blink * blink);
-          }
+          // wie auf der Webseite: hängende Ranken wachsen beim Öffnen nach unten, Pflanzen unten wachsen beim Scrollen, Glühwürmchen
+          if (_lastCat != 'pflanzen') _rain.restart();
+          _rain.paint(canvas, size, sec, still: still, logoRight: 16 + (w >= 600 ? 60.0 : 46.0) * 2.7);
+          _ffly.paint(canvas, size, sec, still: still);
         }
       case 'filme':
         {

@@ -1097,3 +1097,288 @@ class LacesFx {
     scene(c, t);
   }
 }
+
+// ───────────────────────── Pflanzen: Regenwald (wie #rain auf der Webseite) ─────────────────────────
+// Oben hängen Ranken, die beim Öffnen der Kategorie langsam nach unten wachsen (Stiel schiebt sich vor, Blätter entfalten sich),
+// unten stehen große Pflanzen, die beim Herunterscrollen wachsen. Dazu kleine leuchtende Glühwürmchen.
+
+/// Wie weit die Liste gescrollt ist (0 = oben, 1 = ganz unten) – setzt die Startseite
+final pflScroll = ValueNotifier<double>(0);
+
+class _ROp {
+  _ROp(this.m);
+  final Map<String, dynamic> m;
+  Path? path;
+  ui.PathMetric? metric;
+}
+
+class RainFx {
+  static List<Map<String, dynamic>> els = const [];
+  static final List<List<_ROp>> _ops = [];
+  static Future<void> load(Future<String> Function(String) read) async {
+    try {
+      els = (jsonDecode(await read('assets/rain.json')) as List).cast<Map<String, dynamic>>();
+      _ops.clear();
+      for (final e in els) {
+        final l = <_ROp>[];
+        for (final o in (e['ops'] as List).cast<Map<String, dynamic>>()) {
+          final r = _ROp(o);
+          if (o['t'] == 'p') {
+            final p = Path();
+            for (final s in (o['d'] as List)) {
+              final v = (s as List);
+              final c = v[0] as String;
+              double n(int i) => (v[i] as num).toDouble();
+              if (c == 'M') {
+                p.moveTo(n(1), n(2));
+              } else if (c == 'L') {
+                p.lineTo(n(1), n(2));
+              } else if (c == 'C') {
+                p.cubicTo(n(1), n(2), n(3), n(4), n(5), n(6));
+              } else {
+                p.close();
+              }
+            }
+            r.path = p;
+            if (o['c'] == 'rstem') {
+              final ms = p.computeMetrics().toList();
+              if (ms.isNotEmpty) r.metric = ms.first;
+            }
+          }
+          l.add(r);
+        }
+        _ops.add(l);
+      }
+    } catch (_) {}
+  }
+
+  double acc = 0, entry = 0, sc = 0;
+  double? last;
+  final _rnd = math.Random();
+  final Map<int, double> _rngLeft = {};
+
+  void restart() {
+    entry = acc;
+    _rngLeft.clear();
+    for (var i = 0; i < els.length; i++) {
+      final r = '${els[i]['rng'] ?? ''}';
+      if (r.isNotEmpty) {
+        final a = r.split(',').map(double.parse).toList();
+        _rngLeft[i] = a[0] + _rnd.nextDouble() * (a[1] - a[0]);
+      }
+    }
+  }
+
+  static Color _c(String h, double a) => Color(int.parse('FF$h', radix: 16)).withValues(alpha: a.clamp(0.0, 1.0));
+  static double _eo(double x) {
+    x = x.clamp(0.0, 1.0);
+    final m = 1 - x;
+    return 1 - m * m * m;
+  }
+
+  static double _sway(double t, double a0, double a1) {
+    // CSS ease-in-out, 9 s, a0 → a1 → a0 (Grad)
+    final p = (t % 9) / 9;
+    final f = p < .5 ? p * 2 : (1 - p) * 2;
+    final e = f < .5 ? 2 * f * f : 1 - (-2 * f + 2) * (-2 * f + 2) / 2;
+    return (a0 + (a1 - a0) * e) * math.pi / 180;
+  }
+
+  void _drawOps(Canvas c, List<_ROp> ops, double t, bool grow) {
+    for (final r in ops) {
+      final o = r.m;
+      double a = (o['o'] as num?)?.toDouble() ?? 1;
+      c.save();
+      final g = o['g'] as List?;
+      if (g != null) {
+        c.translate((g[0] as num).toDouble(), (g[1] as num).toDouble());
+        c.rotate((g[2] as num).toDouble() * math.pi / 180);
+        c.scale((g[3] as num).toDouble());
+      }
+      if (o['t'] == 'e') {
+        for (final tr in (o['tr'] as List)) {
+          final k = tr[0] as String, v = (tr[1] as List).map((x) => (x as num).toDouble()).toList();
+          if (k == 'translate') {
+            c.translate(v[0], v.length > 1 ? v[1] : 0);
+          } else {
+            c.rotate(v[0] * math.pi / 180);
+          }
+        }
+        final rx = (o['rx'] as num).toDouble(), ry = (o['ry'] as num).toDouble();
+        c.drawOval(Rect.fromCenter(center: Offset((o['cx'] as num).toDouble(), (o['cy'] as num).toDouble()), width: rx * 2, height: ry * 2), Paint()..color = _c(o['f'] as String? ?? '000000', a));
+        c.restore();
+        continue;
+      }
+      var path = r.path!;
+      if (grow && o['c'] == 'rstem' && r.metric != null) {
+        final dl = (o['dl'] as num?)?.toDouble() ?? 0, du = (o['du'] as num?)?.toDouble() ?? 4.6;
+        final p = ((t - dl) / du).clamp(0.0, 1.0);
+        if (p <= 0) {
+          c.restore();
+          continue;
+        }
+        path = r.metric!.extractPath(0, r.metric!.length * p);
+      }
+      if (grow && o['c'] == 'rlv') {
+        final dl = (o['dl'] as num?)?.toDouble() ?? 0;
+        final p = _eo((t - dl) / 1.1);
+        if (p <= 0) {
+          c.restore();
+          continue;
+        }
+        c.rotate(-35 * (1 - p) * math.pi / 180);
+        c.scale(p);
+        a *= .4 + .6 * p;
+      }
+      if (o['f'] != null && o['c'] != 'rstem') c.drawPath(path, Paint()..color = _c(o['f'] as String, a));
+      if (o['s'] != null) {
+        c.drawPath(
+            path,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = (o['sw'] as num).toDouble()
+              ..strokeCap = o['rc'] == 1 ? StrokeCap.round : StrokeCap.butt
+              ..strokeJoin = StrokeJoin.round
+              ..color = _c(o['s'] as String, a));
+      }
+      c.restore();
+    }
+  }
+
+  void paint(Canvas c, Size size, double tt, {bool still = false, double logoRight = 180}) {
+    if (els.isEmpty) return;
+    final ms = tt * 1000;
+    var dt = last == null ? 16.0 : ms - last!;
+    if (dt < 0) dt = 16;
+    if (dt > 50) dt = 50;
+    last = ms;
+    acc += dt / 1000;
+    final t = still ? 99.0 : acc - entry;
+    final T = still ? 0.0 : acc;
+    // Scroll-Wachstum weich nachführen (wie transition .35s)
+    sc += (pflScroll.value - sc) * math.min(1, dt / 120);
+    final W = size.width, H = size.height;
+    final vw = W / 100, vh = H / 100;
+    final pinkX = math.min(logoRight + 110, W - 150);
+    for (var i = 0; i < els.length; i++) {
+      final e = els[i];
+      final vb = (e['vb'] as List).map((x) => (x as num).toDouble()).toList();
+      final kind = e['kind'] as String;
+      double w, left, top, op, ox, oy, scale = 1;
+      if (kind == 'rl') {
+        w = (e['w'] as num).toDouble();
+        if (e['id'] == 'rlPink') {
+          left = pinkX;
+        } else if (e['id'] == 'rlBehind') {
+          left = math.min(pinkX + 120, W - 70);
+        } else if (_rngLeft.containsKey(i)) {
+          left = _rngLeft[i]! * vw;
+        } else if (e['left'] != null) {
+          left = (e['left'] as num).toDouble() * vw;
+        } else {
+          left = W - (e['right'] as num).toDouble() * vw - w;
+        }
+        top = -2 * vh;
+        op = (e['op'] as num).toDouble();
+        ox = .5;
+        oy = 0;
+      } else {
+        op = kind == 'r-c' ? .5 : (kind == 'r-d' ? .52 : .62);
+        double clampW(double a, double v, double b) => math.max(a, math.min(v * vw, b));
+        double bottom;
+        switch (kind) {
+          case 'r-a':
+            w = clampW(220, 38, 520);
+            left = -7 * vw;
+            bottom = -3 * vh;
+            ox = .4;
+          case 'r-b':
+            w = clampW(240, 42, 560);
+            left = W + 9 * vw - w;
+            bottom = -4 * vh;
+            ox = .6;
+          case 'r-c':
+            w = clampW(170, 28, 380);
+            left = 24 * vw;
+            bottom = -2 * vh;
+            ox = .5;
+          default:
+            w = clampW(170, 26, 360);
+            left = W - 22 * vw - w;
+            bottom = -3 * vh;
+            ox = .5;
+        }
+        final h = w * vb[3] / vb[2];
+        top = H - bottom - h;
+        oy = 1;
+        scale = (e['b'] as num).toDouble() + sc * (e['k'] as num).toDouble();
+      }
+      final h = w * vb[3] / vb[2];
+      final k = w / vb[2];
+      c.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, op));
+      // Wachsen beim Scrollen (Ursprung unten) bzw. Wiegen (Ranken oben aufgehängt)
+      final px = left + w * ox, py = top + h * oy;
+      c.translate(px, py);
+      if (scale != 1) c.scale(scale);
+      c.rotate(kind == 'rl' ? _sway(T, -1.5, 1.5) : _sway(T, -1.2, 1.6));
+      c.translate(-px, -py);
+      c.translate(left, top);
+      c.scale(k);
+      c.translate(-vb[0], -vb[1]);
+      _drawOps(c, _ops[i], t, kind == 'rl' && !still);
+      c.restore();
+    }
+  }
+}
+
+class FireflyFx {
+  final _r = math.Random();
+  final List<List<double>> P = []; // x y r vx vy ph sp wb yel
+  double W = 0, H = 0;
+  double? last;
+
+  List<double> _mk(bool any) => [
+        _r.nextDouble() * W,
+        any ? _r.nextDouble() * H : H + 10,
+        .7 + _r.nextDouble() * 1.5,
+        (_r.nextDouble() - .5) * .18,
+        -(.06 + _r.nextDouble() * .22),
+        _r.nextDouble() * 6.28,
+        .6 + _r.nextDouble() * 1.6,
+        _r.nextDouble() * 6.28,
+        _r.nextDouble() < .4 ? 1 : 0,
+      ];
+
+  void paint(Canvas c, Size size, double tt, {bool still = false}) {
+    if ((size.width - W).abs() > .5 || (size.height - H).abs() > .5) {
+      W = size.width;
+      H = size.height;
+      final n = math.max(18, math.min(46, (W * H / 26000).round()));
+      while (P.length < n) {
+        P.add(_mk(true));
+      }
+      if (P.length > n) P.removeRange(n, P.length);
+    }
+    final ms = tt * 1000;
+    var dt = last == null ? 16.0 : ms - last!;
+    if (dt < 0 || dt > 50) dt = dt < 0 ? 16 : 50;
+    last = ms;
+    for (var i = 0; i < P.length; i++) {
+      final q = P[i];
+      if (!still) {
+        q[7] += dt * .0007;
+        q[0] += (q[3] + math.sin(q[7]) * .12) * dt * .06;
+        q[1] += q[4] * dt * .06;
+      }
+      if (q[1] < -12 || q[0] < -12 || q[0] > W + 12) {
+        P[i] = _mk(false)..[0] = _r.nextDouble() * W;
+        continue;
+      }
+      final a = still ? .45 + .5 * math.max(0, math.sin(q[5])) : .35 + .65 * math.max(0, math.sin(ms * .001 * q[6] + q[5]));
+      final col = q[8] == 1 ? const [255, 226, 90] : const [140, 255, 120];
+      final o = Offset(q[0], q[1]);
+      c.drawCircle(o, q[2] * 6, Paint()..shader = ui.Gradient.radial(o, q[2] * 6, [Color.fromRGBO(col[0], col[1], col[2], .55 * a), Color.fromRGBO(col[0], col[1], col[2], 0)]));
+      c.drawCircle(o, q[2] * .7, Paint()..color = Color.fromRGBO(255, 255, 230, .9 * a));
+    }
+  }
+}

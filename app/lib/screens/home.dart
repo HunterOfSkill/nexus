@@ -10,6 +10,7 @@ import '../catalog.dart';
 import '../app_state.dart';
 import '../knife.dart';
 import '../main.dart' show app;
+import '../nx_fx.dart' show pflScroll;
 import '../nx_ui.dart';
 import '../sensor.dart';
 import '../store.dart';
@@ -311,7 +312,16 @@ class _HomeState extends State<Home> {
             child: Stack(children: [
               SafeArea(
                 bottom: false,
-                child: CustomScrollView(slivers: [
+                child: NotificationListener<ScrollNotification>(
+                  // für die Pflanzen unten im Hintergrund: sie wachsen beim Herunterscrollen
+                  onNotification: (n) {
+                    if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
+                      final mx = n.metrics.maxScrollExtent;
+                      pflScroll.value = mx > 40 ? (n.metrics.pixels / mx).clamp(0.0, 1.0) : 0.0;
+                    }
+                    return false;
+                  },
+                  child: CustomScrollView(slivers: [
                   // Admin-Demo: goldener Hinweis oben (wie auf der Webseite)
                   if (app.adminDemo)
                     SliverToBoxAdapter(
@@ -585,6 +595,7 @@ class _HomeState extends State<Home> {
                     ),
                   ],
                 ]),
+                ),
               ),
               // Roter Mülleimer-Kreis beim Ziehen einer Kategorie oder Karte
               if (dragging)
