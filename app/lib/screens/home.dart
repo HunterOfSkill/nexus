@@ -30,6 +30,9 @@ enum Sort { newest, name, price }
 const _layNames = ['klein', 'mittel', 'groß'];
 
 class _HomeState extends State<Home> {
+  // Ankerpunkte für die Tipps-Sprechblasen (schweben über allem)
+  final _hintCats = LayerLink();
+  final _hintCards = LayerLink();
   String sel = 'alle';
   String q = '';
   bool searching = false;
@@ -498,7 +501,7 @@ class _HomeState extends State<Home> {
                                 ),
                               ),
                           ]),
-                            if (vis.isNotEmpty && look.hintHold) const Positioned(left: 14, top: -62, child: HoldHint()),
+                            if (vis.isNotEmpty && look.hintHold) Positioned(left: 0, top: 0, child: CompositedTransformTarget(link: _hintCats, child: const SizedBox(width: 1, height: 1))),
                           ]);
                         }),
                       ),
@@ -540,7 +543,7 @@ class _HomeState extends State<Home> {
                                 ],
                               ]),
                             ),
-                            if (r == 0 && look.hintHold) const Positioned(left: 14, top: -62, child: HoldHint()),
+                            if (r == 0 && look.hintHold) Positioned(left: 0, top: 0, child: CompositedTransformTarget(link: _hintCards, child: const SizedBox(width: 1, height: 1))),
                             ]),
                           ),
                           childCount: rows.length,
@@ -599,6 +602,10 @@ class _HomeState extends State<Home> {
                     ),
                   ),
                 ),
+              if (look.hintHold) ...[
+                Positioned(left: 0, top: 0, child: CompositedTransformFollower(link: _hintCats, showWhenUnlinked: false, offset: const Offset(14, -64), child: const HoldHint())),
+                Positioned(left: 0, top: 0, child: CompositedTransformFollower(link: _hintCards, showWhenUnlinked: false, offset: const Offset(14, -64), child: const HoldHint())),
+              ],
             ]),
           ),
         );
