@@ -214,12 +214,10 @@ class SettingsScreen extends StatelessWidget {
                 ),
             ]),
             const SizedBox(height: 8),
-            if (store.customCats.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              const Text('Eigene Kategorien bearbeiten', style: TextStyle(fontWeight: FontWeight.w600)),
-              const Text('Name, Farbe und Felder ändern – antippen.', style: TextStyle(color: Colors.white60, fontSize: 13)),
-            ],
-            for (final c in store.customCats)
+            const SizedBox(height: 10),
+            const Text('Kategorien bearbeiten', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(app.canCustom ? 'Name, Farbe und Felder ändern oder die Kategorie löschen – antippen.' : 'Mit Premium kannst du alle Kategorien anpassen.', style: const TextStyle(color: Colors.white60, fontSize: 13)),
+            for (final c in all)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(backgroundColor: c.color, radius: 12),

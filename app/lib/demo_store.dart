@@ -64,6 +64,9 @@ class DemoStore extends Store {
 
   @override
   Future<void> removeCat(String key) async {}
+
+  @override
+  Future<void> saveOverride(String key, Map<String, dynamic>? doc) async {}
   @override
   Future<String> uploadPhoto(Uint8List raw) async => '';
   @override

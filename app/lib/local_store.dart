@@ -60,8 +60,10 @@ class LocalStore extends Store {
     items = _items.entries.map((e) => Item.from(e.key, e.value)).toList();
     final cs = <NxCategory>[];
     final hid = <String>{};
+    final ovs = <String, Map<String, dynamic>>{};
     List<String>? vis;
     _cats.forEach((id, m) {
+      if (m['ov'] is String && Catalog.builtinKeys.contains(m['ov']) && id == 'ov_${m['ov']}') ovs[m['ov'] as String] = m;
       if (id == 'nx_vis' && m['vis'] is List) vis = (m['vis'] as List).map((e) => '$e').toList();
       if (m['hide'] is String && Catalog.builtinKeys.contains(m['hide'])) hid.add(m['hide'] as String);
       final c = Catalog.custom(id, m);
@@ -70,7 +72,18 @@ class LocalStore extends Store {
     cs.sort((a, b) => a.ts.compareTo(b.ts));
     customCats = cs;
     hidden = hid;
+    ov = ovs;
     visPref = vis;
+  }
+
+  @override
+  Future<void> saveOverride(String key, Map<String, dynamic>? doc) async {
+    if (doc == null) {
+      _cats.remove('ov_$key');
+    } else {
+      _cats['ov_$key'] = {...doc, 'ov': key, 'ts': DateTime.now().millisecondsSinceEpoch};
+    }
+    await _save();
   }
 
   Future<void> _save() async {

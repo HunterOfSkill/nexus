@@ -53,13 +53,51 @@ abstract class Store extends ChangeNotifier {
   String get kind;
 
   // ---------- Kategorien ----------
-  List<NxCategory> get allCats => [...Catalog.builtin.where((c) => !hidden.contains(c.key)), ...customCats];
+  /// Anpassungen der eingebauten Kategorien (cats/ov_<key>: on Name, os Einzahl, color, fl Feldnamen, xf zusätzliche Felder)
+  Map<String, Map<String, dynamic>> ov = {};
+
+  List<NxCategory> get builtinCats => [for (final b in Catalog.builtin) applyOv(b)];
+
+  NxCategory applyOv(NxCategory b) {
+    final o = ov[b.key];
+    if (o == null) return b;
+    // Schlüssel bewusst nicht „n“: sonst hielte die Webseite das Dokument für eine eigene Kategorie
+    final n = '${o['on'] ?? ''}'.trim(), s = '${o['os'] ?? ''}'.trim();
+    final fl = o['fl'] is Map ? (o['fl'] as Map).map((k, v) => MapEntry('$k', '$v')) : const <String, String>{};
+    final fields = <Field>[];
+    final group = <String>[];
+    Field? preis;
+    for (final f in b.fields) {
+      if (f.key == 'preis') {
+        preis = f;
+        continue;
+      }
+      final l = fl.containsKey(f.key) ? fl[f.key]! : f.label;
+      if (l.trim().isEmpty) continue; // ausgeblendet
+      fields.add(Field(f.key, l, options: f.options, type: f.type));
+      if (b.group.contains(f.key)) group.add(f.key);
+    }
+    for (final x in (o['xf'] as List? ?? [])) {
+      if (x is Map && RegExp(r'^x\d{1,3}$').hasMatch('${x['k']}') && '${x['l'] ?? ''}'.trim().isNotEmpty) {
+        fields.add(Field('${x['k']}', '${x['l']}'));
+        group.add('${x['k']}');
+      }
+    }
+    if (preis != null) fields.add(preis);
+    final c = o['color'] is String && RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(o['color'] as String) ? hexColor(o['color'] as String) : b.color;
+    return NxCategory(key: b.key, name: n.isEmpty ? b.name : n, addLabel: s.isEmpty ? b.addLabel : '$s hinzufügen', ini: (n.isEmpty ? b.ini : n[0].toUpperCase()), color: c, fields: fields, group: group, doc: o);
+  }
+
+  List<NxCategory> get allCats => [...builtinCats.where((c) => !hidden.contains(c.key)), ...customCats];
   NxCategory? cat(String key) {
-    for (final c in [...Catalog.builtin, ...customCats]) {
+    for (final c in [...builtinCats, ...customCats]) {
       if (c.key == key) return c;
     }
     return null;
   }
+
+  /// eingebaute Kategorie anpassen (null = auf Standard zurücksetzen)
+  Future<void> saveOverride(String key, Map<String, dynamic>? doc);
 
   List<NxCategory> get visCats {
     final a = allCats;

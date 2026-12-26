@@ -54,6 +54,7 @@ class CloudStore extends Store {
     _catsSub = col('cats').snapshots().listen((s) {
       final cs = <NxCategory>[];
       final hid = <String>{};
+      final ovs = <String, Map<String, dynamic>>{};
       List<String>? vis;
       Map<String, dynamic>? prem;
       for (final d in s.docs) {
@@ -61,12 +62,14 @@ class CloudStore extends Store {
         if (d.id == 'nx_vis' && m['vis'] is List) vis = (m['vis'] as List).map((e) => '$e').toList();
         if (d.id == 'nx_prem') prem = m;
         if (m['hide'] is String && Catalog.builtinKeys.contains(m['hide'])) hid.add(m['hide'] as String);
+        if (m['ov'] is String && Catalog.builtinKeys.contains(m['ov']) && d.id == 'ov_${m['ov']}') ovs[m['ov'] as String] = m;
         final c = Catalog.custom(d.id, m);
         if (c != null) cs.add(c);
       }
       cs.sort((a, b) => a.ts.compareTo(b.ts));
       customCats = cs;
       hidden = hid;
+      ov = ovs;
       visPref = vis;
       premDoc = prem;
       notifyListeners();
@@ -94,6 +97,16 @@ class CloudStore extends Store {
     final ref = id == null ? col('cats').doc() : col('cats').doc(id);
     final old = id == null ? null : cat(id);
     await ref.set(Store.customCatDoc(name: name, singular: singular, color: color, fieldLabels: fieldLabels, ts: old?.ts ?? DateTime.now().millisecondsSinceEpoch));
+  }
+
+  @override
+  Future<void> saveOverride(String key, Map<String, dynamic>? doc) async {
+    final ref = col('cats').doc('ov_$key');
+    if (doc == null) {
+      await ref.delete();
+    } else {
+      await ref.set({...doc, 'ov': key, 'ts': DateTime.now().millisecondsSinceEpoch});
+    }
   }
 
   Future<void> savePremium({required bool active, required int until, required String product}) async {
