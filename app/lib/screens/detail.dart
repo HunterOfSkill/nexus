@@ -5,6 +5,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 import '../catalog.dart';
 import '../main.dart' show app, gold;
 import 'paywall.dart';
+import '../demo_store.dart';
 import '../store.dart';
 import 'edit.dart';
 import '../nx_ui.dart' show NxBackground;
@@ -79,18 +80,18 @@ class _DetailScreenState extends State<DetailScreen> {
                 tooltip: 'Bearbeiten',
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () {
-                  if (app.canEdit) {
+                  if (widget.store is! DemoStore) {
                     Navigator.push(context, MaterialPageRoute(builder: (_) => EditScreen(store: widget.store, cat: c!, item: it)));
                   } else {
-                    showPaywall(context, reason: 'demo');
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das ist ein Beispiel. Lege deinen eigenen Eintrag an – ohne Abo gehen bis zu 12.')));
                   }
                 },
               ),
               IconButton(tooltip: 'Löschen', icon: const Icon(Icons.delete_outline), onPressed: () {
-                if (app.canEdit) {
+                if (widget.store is! DemoStore) {
                   _delete(it);
                 } else {
-                  showPaywall(context, reason: 'demo');
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das ist ein Beispiel. Lege deinen eigenen Eintrag an – ohne Abo gehen bis zu 12.')));
                 }
               }),
             ],

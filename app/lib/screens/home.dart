@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../catalog.dart';
-import '../demo_store.dart';
+import '../app_state.dart';
 import '../knife.dart';
 import '../main.dart' show app;
 import '../nx_ui.dart';
@@ -50,18 +50,18 @@ class _HomeState extends State<Home> {
     super.dispose();
   }
 
-  /// Neuer Artikel: erst mit Abo – im Demo-Modus öffnet sich das Abo-Fenster
+  /// Neuer Artikel: ohne Abo bis zu 12 eigene (egal in welcher Kategorie), danach öffnet sich das Abo-Fenster
   Future<void> addItem(NxCategory c) async {
-    if (!app.canEdit) {
-      showPaywall(context, reason: 'demo');
+    if (!app.canAdd) {
+      showPaywall(context, reason: 'limit');
       return;
     }
     await Navigator.push(context, MaterialPageRoute(builder: (_) => EditScreen(store: store, cat: c)));
   }
 
   void newCategory() {
-    if (!app.canEdit) {
-      showPaywall(context, reason: 'demo');
+    if (!app.canCustom) {
+      showPaywall(context, reason: 'cats');
       return;
     }
     Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryEdit(store: store)));
@@ -136,8 +136,8 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> askDelete(NxCategory c, int n) async {
-    if (!app.canEdit) {
-      showPaywall(context, reason: 'demo');
+    if (!app.canCustom) {
+      showPaywall(context, reason: 'cats');
       return;
     }
     final ok = await showDialog<bool>(
@@ -163,16 +163,19 @@ class _HomeState extends State<Home> {
       listenable: Listenable.merge([app, look]),
       builder: (context, _) {
         final store = app.store;
-        final demo = store is DemoStore;
+        final free = !app.premiumNow;
+        // eigene Einträge + (ohne Abo) die erfundenen Beispiele
+        final exIds = app.examplesVisible ? app.examples.items.map((e) => e.id).toSet() : <String>{};
+        final allItems = [...store.items, if (app.examplesVisible) ...app.examples.items];
         final vis = store.visCats;
         final visKeys = vis.map((c) => c.key).toSet();
         if (sel != 'alle' && !visKeys.contains(sel)) sel = 'alle';
         final counts = <String, int>{};
-        for (final i in store.items) {
+        for (final i in allItems) {
           counts[i.cat] = (counts[i.cat] ?? 0) + 1;
         }
         final qq = katNorm(q);
-        final shown = store.items.where((i) {
+        final shown = allItems.where((i) {
           if (!visKeys.contains(i.cat)) return false;
           if (sel != 'alle' && i.cat != sel) return false;
           if (qq.isEmpty) return true;
@@ -191,7 +194,8 @@ class _HomeState extends State<Home> {
         final int cols = math.max(1, math.min(6, base + (lay == 0 ? 1 : (lay == 2 ? -1 : 0))));
         final barCols = w > 900 ? 4 : w > 560 ? 3 : 2;
         final selCat = sel == 'alle' ? null : store.cat(sel);
-        final premiumLine = app.premium && !demo;
+        final premiumLine = app.premiumNow;
+        final left = AppState.freeLimit - app.ownCount;
         final rows = <List<Item>>[];
         for (var i = 0; i < shown.length; i += cols) {
           rows.add(shown.sublist(i, math.min(i + cols, shown.length)));
@@ -289,7 +293,7 @@ class _HomeState extends State<Home> {
                     ),
                   ),
                   // Hinweis für Leute ohne Abo (nicht im Admin-Demo, das hat oben den goldenen Hinweis)
-                  if (demo && !app.adminDemo)
+                  if (free)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(hp, 14, hp, 0),
@@ -300,8 +304,13 @@ class _HomeState extends State<Home> {
                           borderColor: const Color(0xFFE8B04A),
                           padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
                           child: Row(children: [
-                            const Expanded(
-                              child: Text('Beispiel-Sammlung zum Ausprobieren. Deine eigene Sammlung legst du mit Premium an.', style: TextStyle(color: nxFg, fontSize: 14)),
+                            Expanded(
+                              child: Text(
+                                left > 0
+                                    ? 'Ohne Abo kannst du bis zu ${AppState.freeLimit} eigene Einträge anlegen – noch $left frei. Die Beispiele zeigen, was möglich ist.'
+                                    : 'Du hast ${AppState.freeLimit} eigene Einträge angelegt. Mit Premium werden es unbegrenzt viele.',
+                                style: const TextStyle(color: nxFg, fontSize: 14),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             FilledButton(onPressed: () => showPaywall(context), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE8B04A), foregroundColor: Colors.black), child: const Text('★ Premium')),
@@ -471,7 +480,7 @@ class _HomeState extends State<Home> {
                               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                                 for (var k = 0; k < cols; k++) ...[
                                   if (k > 0) const SizedBox(width: 14),
-                                  Expanded(child: k < rows[r].length ? ItemCard(store: store, item: rows[r][k], small: cols >= 4 && w < 900) : const SizedBox.shrink()),
+                                  Expanded(child: k < rows[r].length ? ItemCard(store: exIds.contains(rows[r][k].id) ? app.examples : store, item: rows[r][k], small: cols >= 4 && w < 900) : const SizedBox.shrink()),
                                 ],
                               ]),
                             ),

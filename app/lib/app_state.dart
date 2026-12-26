@@ -18,7 +18,14 @@ import 'store.dart';
 ///    Konten von vor dem Store-Start sind dauerhaft Premium, sonst braucht auch das Konto ein Abo.
 class AppState extends ChangeNotifier {
   Store _store = DemoStore();
-  final DemoStore _demo = DemoStore();
+
+  /// Erfundene Beispiele (werden ohne Abo zusätzlich angezeigt, nur ansehen)
+  final DemoStore examples = DemoStore();
+  LocalStore? _demoLocal;
+
+  /// Ohne Abo: so viele eigene Einträge sind frei
+  static const freeLimit = 12;
+  bool showExamples = true;
   User? user;
 
   /// Besitzer (Admin): Konto, das die Besucherzahlen lesen darf – wie auf der Webseite
@@ -29,8 +36,30 @@ class AppState extends ChangeNotifier {
   bool demoPref = false;
   bool get adminDemo => owner && demoPref;
 
-  /// Was gerade angezeigt wird (im Admin-Demo die Beispiel-Sammlung)
-  Store get store => adminDemo ? _demo : _store;
+  /// Was gerade angezeigt wird (im Admin-Demo eine eigene, leere Test-Sammlung – wie frisch heruntergeladen)
+  Store get store => adminDemo ? (_demoLocal ??= (LocalStore(folder: 'nexus_demo')..addListener(notifyListeners))) : _store;
+
+  /// Premium, wie es die Oberfläche sieht (im Admin-Demo: wie ohne Abo)
+  bool get premiumNow => !adminDemo && premium;
+
+  /// Eigene Einträge in der angezeigten Sammlung
+  int get ownCount => store.items.length;
+
+  /// Darf ein neuer Eintrag angelegt werden? Ohne Abo bis zu 12, egal in welcher Kategorie
+  bool get canAdd => premiumNow || ownCount < freeLimit;
+
+  /// Eigene Kategorien anlegen / Kategorien löschen: nur mit Premium
+  bool get canCustom => premiumNow;
+
+  /// Beispiele zeigen (nur ohne Abo)
+  bool get examplesVisible => showExamples && !premiumNow;
+
+  Future<void> setShowExamples(bool v) async {
+    showExamples = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('show_examples', v);
+  }
 
   /// Die echte Sammlung (auch während des Admin-Demos)
   Store get realStore => _store;
@@ -49,15 +78,16 @@ class AppState extends ChangeNotifier {
   }
 
   /// Darf etwas angelegt / geändert werden?
-  bool get canEdit => premium && store is! DemoStore;
+  bool get canEdit => store is! DemoStore;
 
   Future<void> init() async {
     final p = await SharedPreferences.getInstance();
     aboUntil = p.getInt('abo_until') ?? 0;
     aboProduct = p.getString('abo_product') ?? '';
     demoPref = p.getBool('own_demo') ?? false;
+    showExamples = p.getBool('show_examples') ?? true;
     _store.addListener(notifyListeners);
-    _demo.addListener(notifyListeners);
+    examples.addListener(notifyListeners);
     if (cloudAvailable) {
       _auth = FirebaseAuth.instance.authStateChanges().listen((u) {
         user = u;
@@ -75,10 +105,9 @@ class AppState extends ChangeNotifier {
     final u = user;
     if (u != null) {
       next = (old is CloudStore && old.user.uid == u.uid) ? old : CloudStore(u);
-    } else if (aboActive) {
-      next = old is LocalStore ? old : LocalStore();
     } else {
-      next = old is DemoStore ? old : DemoStore();
+      // ohne Konto: eigene Sammlung auf dem Gerät (ohne Abo bis zu 12 Einträge, mit Abo unbegrenzt)
+      next = old is LocalStore ? old : LocalStore();
     }
     if (!identical(next, old)) {
       old.removeListener(notifyListeners);

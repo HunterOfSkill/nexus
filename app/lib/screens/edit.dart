@@ -90,8 +90,8 @@ class _EditScreenState extends State<EditScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bitte einen Namen eingeben.')));
       return;
     }
-    if (!app.canEdit) {
-      showPaywall(context, reason: 'demo');
+    if (widget.item == null && !app.canAdd) {
+      showPaywall(context, reason: 'limit');
       return;
     }
     setState(() => busy = true);

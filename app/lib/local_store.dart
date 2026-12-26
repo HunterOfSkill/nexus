@@ -12,10 +12,12 @@ import 'store.dart';
 /// Ohne Konto: alles bleibt nur auf diesem Gerät (Ordner der App). Keine Synchronisierung mit anderen Geräten.
 /// nexus.json = {items:{id:{…}}, cats:{id:{…}}}, Bilder als Dateien photos/<id>.jpg und thumbs/<id>.jpg
 class LocalStore extends Store {
-  LocalStore() {
+  LocalStore({this.folder = 'nexus'}) {
     _load();
   }
+  final String folder;
   late Directory _dir;
+  bool _mem = false; // Web-Vorschau: nur im Speicher (kein Dateisystem)
   Map<String, Map<String, dynamic>> _items = {};
   Map<String, Map<String, dynamic>> _cats = {};
 
@@ -29,10 +31,18 @@ class LocalStore extends Store {
   }
 
   Future<void> _load() async {
-    final base = await getApplicationDocumentsDirectory();
-    _dir = Directory('${base.path}/nexus');
-    await Directory('${_dir.path}/photos').create(recursive: true);
-    await Directory('${_dir.path}/thumbs').create(recursive: true);
+    try {
+      final base = await getApplicationDocumentsDirectory();
+      _dir = Directory('${base.path}/$folder');
+      await Directory('${_dir.path}/photos').create(recursive: true);
+      await Directory('${_dir.path}/thumbs').create(recursive: true);
+    } catch (_) {
+      _mem = true;
+      _apply();
+      loaded = true;
+      notifyListeners();
+      return;
+    }
     final f = File('${_dir.path}/nexus.json');
     if (await f.exists()) {
       try {
@@ -66,6 +76,7 @@ class LocalStore extends Store {
   Future<void> _save() async {
     _apply();
     notifyListeners();
+    if (_mem) return;
     final f = File('${_dir.path}/nexus.json');
     final tmp = File('${_dir.path}/nexus.json.tmp');
     await tmp.writeAsString(jsonEncode({'items': _items, 'cats': _cats, 'v': 1}));
@@ -119,6 +130,7 @@ class LocalStore extends Store {
   }
 
   Future<Uint8List?> _file(String sub, String id) async {
+    if (_mem) return sub == 'photos' ? photos[id] : thumbs[id];
     final f = File('${_dir.path}/$sub/$id.jpg');
     return await f.exists() ? await f.readAsBytes() : null;
   }
@@ -132,8 +144,10 @@ class LocalStore extends Store {
   Future<String> uploadPhoto(Uint8List raw) async {
     final packed = await packPhoto(raw);
     final id = newId();
-    await File('${_dir.path}/photos/$id.jpg').writeAsBytes(packed[0]);
-    await File('${_dir.path}/thumbs/$id.jpg').writeAsBytes(packed[1]);
+    if (!_mem) {
+      await File('${_dir.path}/photos/$id.jpg').writeAsBytes(packed[0]);
+      await File('${_dir.path}/thumbs/$id.jpg').writeAsBytes(packed[1]);
+    }
     photos[id] = packed[0];
     thumbs[id] = packed[1];
     return id;
@@ -141,7 +155,7 @@ class LocalStore extends Store {
 
   @override
   Future<void> deletePhoto(String id) async {
-    for (final sub in ['photos', 'thumbs']) {
+    for (final sub in _mem ? const <String>[] : const ['photos', 'thumbs']) {
       try {
         final f = File('${_dir.path}/$sub/$id.jpg');
         if (await f.exists()) await f.delete();

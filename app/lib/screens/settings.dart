@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import '../cloud_store.dart';
 import '../demo_store.dart';
 import '../main.dart' show app, gold, iap;
@@ -26,8 +27,8 @@ class SettingsScreen extends StatelessWidget {
         }
         final cloud = store is CloudStore ? store : null;
         String st;
-        if (store is DemoStore) {
-          st = 'Demo-Modus · erfundene Beispiele';
+        if (!app.premiumNow) {
+          st = 'Ohne Abo · ${app.ownCount} von ${AppState.freeLimit} eigenen Einträgen';
         } else if (cloud != null && cloud.early) {
           st = 'Premium · dauerhaft frei (Konto von vor dem Store-Start)';
         } else if (app.premium) {
@@ -148,8 +149,16 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 18),
             _head('⭐ PREMIUM'),
             Text(st, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-            if (!app.canEdit) ...[
-              const SizedBox(height: 10),
+            if (!app.premiumNow) ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Beispiele anzeigen'),
+                subtitle: const Text('Erfundene Beispiel-Einträge zwischen deinen eigenen.'),
+                value: app.showExamples,
+                activeTrackColor: gold,
+                onChanged: app.setShowExamples,
+              ),
+              const SizedBox(height: 4),
               FilledButton(
                 onPressed: () => showPaywall(context),
                 style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 14)),
@@ -187,10 +196,10 @@ class SettingsScreen extends StatelessWidget {
                 title: Text(c.name),
                 trailing: const Icon(Icons.edit_outlined),
                 onTap: () {
-                  if (app.canEdit) {
+                  if (app.canCustom) {
                     Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryEdit(store: store, edit: c)));
                   } else {
-                    showPaywall(context, reason: 'demo');
+                    showPaywall(context, reason: 'cats');
                   }
                 },
               ),

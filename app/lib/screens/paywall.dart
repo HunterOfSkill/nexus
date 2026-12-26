@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app_state.dart';
 import '../iap.dart';
 import '../main.dart' show app, gold, iap;
 
@@ -23,7 +24,7 @@ class Paywall extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([iap, app]),
       builder: (context, _) {
-        if (app.canEdit) {
+        if (app.premiumNow) {
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -44,10 +45,18 @@ class Paywall extends StatelessWidget {
               const Text('⭐', style: TextStyle(fontSize: 44)),
               const SizedBox(height: 6),
               const Text('Für mehr jetzt Premium-Funktionen einschalten', textAlign: TextAlign.center, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, height: 1.25)),
-              if (reason == 'demo')
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: Text('Im Demo-Modus kannst du alles ansehen und ausprobieren. Eigene Einträge und Kategorien legst du mit Premium an.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+              if (reason.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    reason == 'limit'
+                        ? 'Ohne Abo sind ${AppState.freeLimit} eigene Einträge frei – die hast du angelegt. Mit Premium werden es unbegrenzt viele.'
+                        : reason == 'cats'
+                            ? 'Eigene Kategorien anlegen, ändern und löschen gibt es mit Premium.'
+                            : 'Ohne Abo kannst du bis zu ${AppState.freeLimit} eigene Einträge anlegen. Mit Premium unbegrenzt viele, dazu eigene Kategorien.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
                 ),
               const SizedBox(height: 14),
               for (final t in const [
