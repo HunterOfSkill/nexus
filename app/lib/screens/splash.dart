@@ -1,7 +1,8 @@
-import 'dart:math' as math;
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../nx_garden.dart';
 import '../nx_fx.dart';
 import '../nx_ui.dart';
 import 'home.dart';
@@ -59,15 +60,16 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
   String? pick; // gerade gewählte Jahreszeit (Garten)
   bool _pre = false;
 
-  static const _gTimes = [0.5, 1.2, 2.0, 3.0, 4.0, 5.0, 6.5];
 
   @override
   void initState() {
     super.initState();
-    _c.addStatusListener((s) {
-      if (s == AnimationStatus.completed && pick == null && !widget.preview) widget.onDone();
+    // läuft weiter, bis getippt wird (Vögel, Licht und Pflanzen bewegen sich weiter); nach der Zeit automatisch weiter
+    _sw.start();
+    _c.repeat();
+    _auto = Timer(Duration(milliseconds: (total * 1000).round()), () {
+      if (mounted && pick == null && !widget.preview) widget.onDone();
     });
-    _c.forward();
   }
 
   @override
@@ -75,24 +77,18 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
     super.didChangeDependencies();
     if (_pre) return;
     _pre = true;
-    final pad = MediaQuery.sizeOf(context).width >= 600;
-    final d = pad ? 'pad' : 'phone';
-    if (widget.style == 'garden') {
-      for (var i = 0; i < _gTimes.length; i++) {
-        precacheImage(AssetImage('assets/splash/${d}_garden_${look.seasonNow}_$i.jpg'), context);
-      }
-    } else if (widget.style == 'leaf') {
-      precacheImage(AssetImage('assets/splash/${d}_leaf.jpg'), context);
-    }
   }
 
   @override
   void dispose() {
+    _auto?.cancel();
     _c.dispose();
     super.dispose();
   }
 
-  double get sec => _c.value * total;
+  final Stopwatch _sw = Stopwatch();
+  Timer? _auto;
+  double get sec => _sw.elapsedMicroseconds / 1e6;
 
   String get season {
     final p = pick ?? look.season;
@@ -103,10 +99,6 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
     if (widget.style != 'garden') return;
     final cur = seasons.indexOf(pick ?? look.season);
     setState(() => pick = seasons[(cur + d + seasons.length) % seasons.length]);
-    final pad = MediaQuery.sizeOf(context).width >= 600;
-    for (var i = 0; i < _gTimes.length; i++) {
-      precacheImage(AssetImage('assets/splash/${pad ? 'pad' : 'phone'}_garden_${season}_$i.jpg'), context);
-    }
   }
 
   void _tap() {
@@ -184,32 +176,42 @@ class _NxSplashState extends State<NxSplash> with SingleTickerProviderStateMixin
   Widget _leaf(String d) {
     final t = sec;
     return Stack(fit: StackFit.expand, children: [
-      const ColoredBox(color: Color(0xFF07130D)),
-      Opacity(
-        opacity: _in(0, .7),
-        child: Transform.scale(scale: 1.02 + .02 * math.sin(t * 1.4), child: Image.asset('assets/splash/${d}_leaf.jpg', fit: BoxFit.cover)),
-      ),
+      const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.08), radius: .9, colors: [Color(0xFF1C4A37), Color(0xFF10301F), Color(0xFF071612), Color(0xFF020605)], stops: [0, .34, .66, 1]))),
+      CustomPaint(painter: LeafPlantPainter(t)),
+      const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(radius: .9, colors: [Color(0x00000000), Color(0x00000000), Color(0x8C000000), Color(0xE0000000)], stops: [0, .36, .76, 1]))),
       Align(alignment: const Alignment(0, -.12), child: _texts(at: .2, sub: const Color(0xFF9FD8B4), welcome: const Color(0xFF9FD8B4), sprout: true)),
     ]);
   }
 
-  /* ---------- Pflanzen: Licht geht an, Pflanzen wachsen (Jahreszeit wählbar) ---------- */
+  /* ---------- Pflanzen: Licht geht an, Pflanzen wachsen (1:1 wie in der Web-App gezeichnet) ---------- */
+  GardenScene? _scene, _prevScene;
+  double _switchT = -9;
+  Size? _sceneSize;
+
+  GardenScene _sceneFor(Size sz) {
+    final s = season;
+    if (_scene == null || _scene!.season != s || _sceneSize != sz) {
+      if (_scene != null && _scene!.season != s && _sceneSize == sz) {
+        _prevScene = _scene;
+        _switchT = sec;
+      }
+      _scene = GardenScene(s)..init(sz.width, sz.height, sz.height * .18 + 12 + 214);
+      _sceneSize = sz;
+    }
+    return _scene!;
+  }
+
   Widget _garden(String d) {
     final t = sec;
-    var i = 0;
-    while (i < _gTimes.length - 1 && t >= _gTimes[i + 1]) {
-      i++;
-    }
-    final next = math.min(i + 1, _gTimes.length - 1);
-    final frac = next == i ? 0.0 : ((t - _gTimes[i]) / (_gTimes[next] - _gTimes[i])).clamp(0.0, 1.0);
-    final s = season;
+    final sz = MediaQuery.sizeOf(context);
+    final sc = _sceneFor(sz);
+    final pa = _prevScene != null && t - _switchT < .5 ? 1 - (t - _switchT) / .5 : 0.0;
     final shown = seasonNames[pick ?? look.season] ?? '';
     final label = (pick ?? look.season) == 'auto' ? '$shown · ${seasonNames[NxLook.autoSeason()]}' : shown;
     return Stack(fit: StackFit.expand, children: [
-      const ColoredBox(color: Colors.black),
-      Image.asset('assets/splash/${d}_garden_${s}_$i.jpg', fit: BoxFit.cover, gaplessPlayback: true),
-      if (frac > 0) Opacity(opacity: frac, child: Image.asset('assets/splash/${d}_garden_${s}_$next.jpg', fit: BoxFit.cover, gaplessPlayback: true)),
-      Align(alignment: const Alignment(0, -.42), child: _texts(at: 3.4, sub: Colors.white70, welcome: Colors.white70)),
+      const ColoredBox(color: Color(0xFF020705)),
+      CustomPaint(painter: GardenPainter(scene: sc, t: t, prev: pa > 0 ? _prevScene : null, prevA: pa)),
+      Positioned(left: 0, right: 0, top: sz.height * .18 + 12, child: _texts(at: 3.0, sub: const Color(0xCCE8F4DE), welcome: const Color(0xFFC4EAD0))),
       Positioned(
         left: 0,
         right: 0,
