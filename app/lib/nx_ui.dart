@@ -908,3 +908,62 @@ String priceText(Item it) {
   if (p == null) return '';
   return '${p.toStringAsFixed(2).replaceAll('.', ',')} €';
 }
+
+/// Nach unten wischen (am oberen Ende der Liste) schließt die Seite – die Seite rutscht dabei mit nach unten
+class PullToClose extends StatefulWidget {
+  const PullToClose({super.key, required this.child, this.limit = 110});
+  final Widget child;
+  final double limit;
+  @override
+  State<PullToClose> createState() => _PullToCloseState();
+}
+
+class _PullToCloseState extends State<PullToClose> {
+  double pull = 0;
+  bool closing = false;
+
+  void _close() {
+    if (closing) return;
+    closing = true;
+    Navigator.of(context).maybePop();
+  }
+
+  bool _on(ScrollNotification n) {
+    if (n.depth != 0 || closing) return false;
+    if (n.metrics.axis != Axis.vertical) return false;
+    var p = pull;
+    if (n is ScrollUpdateNotification) {
+      if (n.metrics.pixels < 0) {
+        p = -n.metrics.pixels; // iPhone: Liste federt oben nach
+      } else if (n.dragDetails != null && pull > 0 && n.metrics.pixels <= 0) {
+        p = math.max(0, pull - (n.scrollDelta ?? 0));
+      } else if (n.metrics.pixels > 0) {
+        p = 0;
+      }
+      if (n.dragDetails != null && p > widget.limit) _close();
+    } else if (n is OverscrollNotification) {
+      if (n.overscroll < 0 && n.dragDetails != null) p = pull - n.overscroll; // Browser/Android: Überwischen oben
+      if (p > widget.limit) _close();
+    } else if (n is ScrollEndNotification) {
+      if (p > widget.limit) {
+        _close();
+      } else {
+        p = 0;
+      }
+    }
+    if (p != pull) setState(() => pull = p);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = math.min(pull, 260.0);
+    return NotificationListener<ScrollNotification>(
+      onNotification: _on,
+      child: Transform.translate(
+        offset: Offset(0, shown * .6),
+        child: Opacity(opacity: (1 - shown / 500).clamp(.5, 1.0), child: widget.child),
+      ),
+    );
+  }
+}

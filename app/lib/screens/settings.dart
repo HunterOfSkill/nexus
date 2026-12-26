@@ -39,7 +39,8 @@ class SettingsScreen extends StatelessWidget {
         } else {
           st = 'Kein aktives Abo – nur ansehen';
         }
-        return Scaffold(
+        return PullToClose(
+          child: Scaffold(
           backgroundColor: Colors.transparent,
           extendBodyBehindAppBar: true,
           appBar: AppBar(backgroundColor: Colors.transparent, title: const Text('Einstellungen')),
@@ -47,7 +48,7 @@ class SettingsScreen extends StatelessWidget {
             cat: 'alle',
             scrim: .35,
             child: SafeArea(
-              child: ListView(padding: const EdgeInsets.all(18), children: [
+              child: ListView(physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()), padding: const EdgeInsets.all(18), children: [
             if (app.owner) ...[
               _head('★ ADMIN'),
               _panel([
@@ -265,7 +266,7 @@ class SettingsScreen extends StatelessWidget {
           ]),
             ),
           ),
-        );
+        ));
       },
     );
   }
