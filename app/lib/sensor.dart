@@ -47,8 +47,7 @@ class Sensors extends ChangeNotifier {
   SensorFeed? feed;
   bool enabled = false; // nur Besitzer, mit Konto, nicht in der Demo
 
-  bool test = false; // TEMP
-  bool get on => (enabled || test) && feed != null;
+  bool get on => enabled && feed != null;
 
   void setFeed(SensorFeed? f) {
     feed = f;
@@ -68,7 +67,7 @@ class Sensors extends ChangeNotifier {
 
   int get count => feed?.s.length ?? 0;
 
-  Map<String, dynamic>? raw(Item it) => test && it.cat == 'pflanzen' ? feed?.s['a${it.name.length % 3}'] : (it.cat == 'pflanzen' && (it.data['sensor'] ?? '').isNotEmpty ? feed?.s[it.data['sensor']] : null);
+  Map<String, dynamic>? raw(Item it) => it.cat == 'pflanzen' && (it.data['sensor'] ?? '').isNotEmpty ? feed?.s[it.data['sensor']] : null;
 
   Map<String, dynamic>? of(Item it) {
     if (!on) return null;
@@ -78,7 +77,7 @@ class Sensors extends ChangeNotifier {
     return m == null ? null : s;
   }
 
-  bool has(Item it) => it.cat == 'pflanzen' && (test || (it.data['sensor'] ?? '').isNotEmpty);
+  bool has(Item it) => it.cat == 'pflanzen' && (it.data['sensor'] ?? '').isNotEmpty;
 
   static int minDef(String? w) => w == 'viel' ? 35 : (w == 'wenig' ? 20 : 25);
   int minOf(Item it) {
@@ -110,7 +109,7 @@ class Sensors extends ChangeNotifier {
   static String tmpTxt(double t) => '${t.toStringAsFixed(t == t.roundToDouble() ? 0 : 1).replaceAll('.', ',')} °C';
   static String stTxt(String lv) => lv == 'dry' ? 'Gießen!' : (lv == 'mid' ? 'Bald gießen' : 'Feucht genug');
 
-  String name(Item it) => '${(test ? feed?.s['a${it.name.length % 3}'] : feed?.s[it.data['sensor']])?['n'] ?? ''}';
+  String name(Item it) => '${feed?.s[it.data['sensor']]?['n'] ?? ''}';
   int no(Item it) {
     final mm = RegExp(r'\d+').firstMatch(name(it));
     return mm == null ? 1000000 : int.parse(mm.group(0)!);
@@ -118,7 +117,7 @@ class Sensors extends ChangeNotifier {
 
   /// Verlauf: [Zeitfenster, Feuchte], sortiert
   List<List<double>> hist(Item it) {
-    final h = feed?.h[test ? 'a${it.name.length % 3}' : it.data['sensor']];
+    final h = feed?.h[it.data['sensor']];
     final out = <List<double>>[];
     if (h == null) return out;
     final now = (DateTime.now().millisecondsSinceEpoch / slot).floor();
