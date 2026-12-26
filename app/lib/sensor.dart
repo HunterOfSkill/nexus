@@ -448,8 +448,9 @@ class _Axis extends StatelessWidget {
 
 /// kleiner Verlauf in der Sensoren-Liste
 class SensorSpark extends StatelessWidget {
-  const SensorSpark({super.key, required this.item});
+  const SensorSpark({super.key, required this.item, this.height = 52});
   final Item item;
+  final double height;
   @override
   Widget build(BuildContext context) {
     final pts = sensors.hist(item);
@@ -458,21 +459,21 @@ class SensorSpark extends StatelessWidget {
       return Row(children: [
         Expanded(
           child: Container(
-            height: 52,
+            height: height,
             alignment: Alignment.center,
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white.withValues(alpha: .28))),
             child: const Text('Verlauf wird gesammelt …', textAlign: TextAlign.center, style: TextStyle(color: snMu, fontSize: 11)),
           ),
         ),
-        const _Axis(height: 52, big: false),
+        _Axis(height: height, big: false),
       ]);
     }
     final lv = s != null ? sensors.lvl(item, Sensors.m(s)) : 'ok';
     final old = s == null || Sensors.age(s) > Sensors.old;
     return Row(children: [
-      Expanded(child: SizedBox(height: 52, child: CustomPaint(painter: _ChartPainter(pts: pts, mn: sensors.minOf(item), lv: lv, old: old, big: false)))),
+      Expanded(child: SizedBox(height: height, child: CustomPaint(painter: _ChartPainter(pts: pts, mn: sensors.minOf(item), lv: lv, old: old, big: false)))),
       const SizedBox(width: 2),
-      const _Axis(height: 52, big: false),
+      _Axis(height: height, big: false),
     ]);
   }
 }
@@ -755,67 +756,69 @@ class _SensorListState extends State<SensorList> {
           if (ps.isEmpty)
             const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Keine Pflanze mit Sensor gefunden.')))
           else
-            for (final it in ps) Padding(padding: const EdgeInsets.only(bottom: 10), child: _row(it)),
+            for (final it in ps) Padding(padding: const EdgeInsets.only(bottom: 8), child: _row(it)),
         ]);
       },
     );
   }
 
+  /// kompakte Zeile: wenig Höhe, damit viele Pflanzen auf einen Blick passen
   Widget _row(Item it) {
     final s = sensors.of(it);
-    final sub = <Widget>[];
+    final sub = <InlineSpan>[];
     Widget v;
-    TextStyle st([Color? c, FontWeight? fw]) => TextStyle(color: c ?? snMu, fontSize: 12.5, fontWeight: fw);
+    TextStyle st([Color? c, FontWeight? fw]) => TextStyle(color: c ?? snMu, fontSize: 12, fontWeight: fw);
+    void add(String t, TextStyle style) {
+      if (sub.isNotEmpty) sub.add(TextSpan(text: '  ·  ', style: st()));
+      sub.add(TextSpan(text: t, style: style));
+    }
+
     final nm = sensors.name(it);
-    if (nm.isNotEmpty) sub.add(Text(nm, style: st(const Color(0xFFEEF3F0), FontWeight.w700)));
+    if (nm.isNotEmpty) add(nm, st(const Color(0xFFEEF3F0), FontWeight.w700));
     if (s != null) {
       final m = Sensors.m(s), lv = sensors.lvl(it, m), old = Sensors.age(s) > Sensors.old, b = Sensors.bat(s), t = Sensors.tmp(s);
-      sub.add(Text(Sensors.stTxt(lv), style: st(lvCol(lv))));
-      if (b != null) sub.add(Text('🔋 $b %', style: st(b <= Sensors.low ? snDry : null)));
-      if (t != null && !old) sub.add(Text('🌡 ${Sensors.tmpTxt(t)}', style: st()));
+      add(Sensors.stTxt(lv), st(lvCol(lv)));
+      if (b != null) add('🔋 $b %', st(b <= Sensors.low ? snDry : null));
+      if (t != null && !old) add('🌡 ${Sensors.tmpTxt(t)}', st());
       if (!old) {
         final pg = sensors.prog(it);
         final pt = Sensors.progTxt(pg, short: true);
-        if (pt.isNotEmpty) sub.add(Text('⏳ $pt', style: st(dueCol(Sensors.dueCls(pg)), Sensors.dueCls(pg) == 'due1' ? FontWeight.w600 : null)));
+        if (pt.isNotEmpty) add('⏳ $pt', st(dueCol(Sensors.dueCls(pg)), Sensors.dueCls(pg) == 'due1' ? FontWeight.w600 : null));
       }
-      if (old) sub.add(Text('keine neuen Werte', style: st()));
-      v = Opacity(opacity: old ? .55 : 1, child: Text('$m %', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: lvCol(lv))));
+      if (old) add('keine neuen Werte', st());
+      v = Opacity(opacity: old ? .55 : 1, child: Text('$m %', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: lvCol(lv))));
     } else {
-      sub.add(Text('Sensor sendet gerade nichts', style: st()));
-      v = const Text('–', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: snMu));
+      add('Sensor sendet gerade nichts', st());
+      v = const Text('–', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: snMu));
     }
     return GestureDetector(
       onTap: () => widget.onOpen(it),
       child: Container(
+        height: 76,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF101A15).withValues(alpha: .62), const Color(0xFF101A15).withValues(alpha: .4)]),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withValues(alpha: .3)),
         ),
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // Bild füllt den linken Rand der Zeile ganz aus
-            SizedBox(width: 92, child: widget.thumb(it)),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 5,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(it.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, height: 1.2)),
-                const SizedBox(height: 3),
-                Wrap(spacing: 8, runSpacing: 1, children: sub),
-              ]),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(flex: 4, child: Center(child: SensorSpark(item: it))),
-            const SizedBox(width: 8),
-            Center(child: v),
-            const SizedBox(width: 12),
-          ]),
-        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // Bild füllt den linken Rand der Zeile ganz aus
+          SizedBox(width: 76, child: widget.thumb(it)),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 6,
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(it.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, height: 1.2)),
+              const SizedBox(height: 2),
+              Text.rich(TextSpan(children: sub), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.3)),
+            ]),
+          ),
+          const SizedBox(width: 6),
+          Expanded(flex: 4, child: Center(child: SensorSpark(item: it, height: 40))),
+          const SizedBox(width: 6),
+          SizedBox(width: 50, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: v))),
+          const SizedBox(width: 8),
+        ]),
       ),
     );
   }

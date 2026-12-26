@@ -388,8 +388,16 @@ class _HomeState extends State<Home> {
                         ]),
                         const SizedBox(height: 2),
                         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, children: [
-                          Text("The Collector's App", style: TextStyle(color: premiumLine ? nxGold : nxFg, fontSize: 19, fontWeight: premiumLine ? FontWeight.w700 : FontWeight.w400, shadows: const [Shadow(color: Color(0xE6000000), blurRadius: 4, offset: Offset(0, 1)), Shadow(color: Color(0xA6000000), blurRadius: 12)])),
-                          if (premiumLine) const Text('★ PREMIUM', style: TextStyle(color: nxGold, fontWeight: FontWeight.w800, letterSpacing: 2.6, fontSize: 15)),
+                          // nie breiter als der Schriftzug „NEXUS“ darüber
+                          SizedBox(
+                            width: (w >= 600 ? 60.0 : 46.0) * 2.5,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text("The Collector's App", style: TextStyle(color: premiumLine ? nxGold : nxFg, fontSize: 19, fontWeight: premiumLine ? FontWeight.w700 : FontWeight.w400, shadows: const [Shadow(color: Color(0xE6000000), blurRadius: 4, offset: Offset(0, 1)), Shadow(color: Color(0xA6000000), blurRadius: 12)])),
+                            ),
+                          ),
+                          if (premiumLine) Text('★ PREMIUM', style: TextStyle(color: nxGold, fontWeight: FontWeight.w800, letterSpacing: 2.2, fontSize: w >= 600 ? 13 : 11)),
                         ]),
                       ]),
                     ),

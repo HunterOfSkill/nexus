@@ -62,7 +62,7 @@ class AppState extends ChangeNotifier {
   bool get canAdd => premiumNow || ownCount < freeLimit;
 
   /// Eigene Kategorien anlegen / Kategorien löschen: nur mit Premium
-  bool get canCustom => premiumNow || Uri.base.queryParameters['cattest'] == '1'; // TEMP
+  bool get canCustom => premiumNow;
 
   /// Beispiele zeigen (nur ohne Abo)
   bool get examplesVisible => showExamples && !premiumNow;
