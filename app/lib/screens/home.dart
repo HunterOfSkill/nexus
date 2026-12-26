@@ -498,7 +498,7 @@ class _HomeState extends State<Home> {
                                 ),
                               ),
                           ]),
-                            if (vis.isNotEmpty) const Positioned(left: 14, top: -62, child: HoldHint()),
+                            if (vis.isNotEmpty && look.hintHold) const Positioned(left: 14, top: -62, child: HoldHint()),
                           ]);
                         }),
                       ),
@@ -540,7 +540,7 @@ class _HomeState extends State<Home> {
                                 ],
                               ]),
                             ),
-                            if (r == 0) const Positioned(left: 14, top: -62, child: HoldHint()),
+                            if (r == 0 && look.hintHold) const Positioned(left: 14, top: -62, child: HoldHint()),
                             ]),
                           ),
                           childCount: rows.length,
