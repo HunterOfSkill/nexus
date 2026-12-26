@@ -186,9 +186,10 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
         animation: _c,
         builder: (context, child) {
           final t = look.still ? 0.0 : _c.value * 2 * math.pi;
-          final s = 1.06 + .04 * math.sin(t);
+          // deutlicher sichtbar: stärker zoomen und weiter wandern
+          final s = 1.12 + .06 * math.sin(t * 2);
           return Transform.translate(
-            offset: Offset(math.sin(t * 2) * 10, math.cos(t) * 14),
+            offset: Offset(math.sin(t * 3) * 24 + math.sin(t * 7) * 6, math.cos(t * 2) * 30),
             child: Transform.scale(scale: s, child: child),
           );
         },

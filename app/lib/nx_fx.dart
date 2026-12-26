@@ -230,11 +230,12 @@ class AlleNet {
   double _r(double a, double b) => a + _rnd.nextDouble() * (b - a);
 
   void _spawn() {
-    final n = math.max(22, math.min(46, (W * H / 20000).round()));
+    // mehr Lichtpunkte, die sich schneller bewegen, verbinden und wieder trennen
+    final n = math.max(46, math.min(95, (W * H / 6500).round()));
     p.clear();
     for (var i = 0; i < n; i++) {
       final cu = _rnd.nextDouble() < .18;
-      p.add(_Pt(_r(0, W), _r(0, H), _r(-.05, .05), _r(-.05, .05), _r(14, 64), _r(0, 6.28), (_rnd.nextDouble() < .5 ? -1 : 1) * _r(.25, .75), _r(.6, 1),
+      p.add(_Pt(_r(0, W), _r(0, H), _r(-.17, .17), _r(-.17, .17), _r(20, 80), _r(0, 6.28), (_rnd.nextDouble() < .5 ? -1 : 1) * _r(.4, 1.1), _r(.6, 1),
           cu ? _r(2.2, 3.2) : _r(1, 2), cu, _r(0, 6.28), _r(.5, 1.2)));
     }
     final m = math.max(7, math.min(11, (W * H / 60000).round()));
@@ -291,7 +292,7 @@ class AlleNet {
       }
     }
     // Linien zwischen nahen Punkten
-    final l = math.min(130.0, math.max(90.0, W * .28)), l2 = l * l;
+    final l = math.min(150.0, math.max(105.0, W * .3)), l2 = l * l;
     final xy = [for (final q in p) Offset(q.cx + math.cos(q.a) * q.R, q.cy + math.sin(q.a) * q.R * q.e)];
     final lp = Paint()..strokeWidth = .8;
     for (var i = 0; i < p.length; i++) {
@@ -300,7 +301,7 @@ class AlleNet {
         final d2 = d.dx * d.dx + d.dy * d.dy;
         if (d2 < l2) {
           final k = 1 - d2 / l2;
-          lp.color = (p[i].c || p[j].c) ? Color.fromRGBO(255, 170, 100, k * .22) : Color.fromRGBO(130, 175, 255, k * .2);
+          lp.color = (p[i].c || p[j].c) ? Color.fromRGBO(255, 170, 100, k * .38) : Color.fromRGBO(130, 175, 255, k * .34);
           cx.drawLine(xy[i], xy[j], lp);
         }
       }
