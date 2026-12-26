@@ -176,9 +176,33 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
           child: Image.asset(path, key: ValueKey(path), fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
         ),
       ),
+      if (k == 'filme') IgnorePointer(child: _FilmReels(anim: _c, still: look.still)),
       if (!look.still) IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, k), size: Size.infinite))),
       if (widget.scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: widget.scrim)),
       widget.child,
+    ]);
+  }
+}
+
+/// Drei große Filmrollen drehen sich langsam (wie #reels auf der Webseite)
+class _FilmReels extends StatelessWidget {
+  const _FilmReels({required this.anim, required this.still});
+  final Animation<double> anim;
+  final bool still;
+  @override
+  Widget build(BuildContext context) {
+    final sz = MediaQuery.sizeOf(context);
+    final w = sz.width, h = sz.height;
+    Widget reel(double size, double sec, double dir) => AnimatedBuilder(
+          animation: anim,
+          builder: (context, child) => Transform.rotate(angle: still ? 0 : dir * (anim.value * 60 / sec) * 2 * math.pi, child: child),
+          child: Opacity(opacity: .3, child: Image.asset('assets/bg/reel.png', width: size, height: size)),
+        );
+    final r1 = math.min(w * .6, 380.0), r2 = math.min(w * .4, 250.0), r3 = math.min(w * .34, 210.0);
+    return Stack(clipBehavior: Clip.hardEdge, children: [
+      Positioned(right: -w * .14, top: h * .12, child: reel(r1, 60, 1)),
+      Positioned(left: -w * .12, top: h * .48, child: reel(r2, 60, -1)),
+      Positioned(right: w * .08, bottom: -h * .06, child: reel(r3, 60, 1)),
     ]);
   }
 }
@@ -190,6 +214,7 @@ class _Fx extends CustomPainter {
   final String cat;
   static final Map<String, TextPainter> _glyphs = {};
   static final AlleNet _alle = AlleNet();
+  static final FilmFx _film = FilmFx();
 
   TextPainter _glyph(String ch, double size, Color col) {
     final key = '$ch$size${col.toARGB32()}';
@@ -272,33 +297,8 @@ class _Fx extends CustomPainter {
         }
       case 'filme':
         {
-          // Lichtkegel der Projektoren schwenken, Popcorn schwebt
-          for (final side in [0, 1]) {
-            final ox = side == 0 ? w * .12 : w * .88;
-            final ang = -math.pi / 2 + (side == 0 ? .35 : -.35) + math.sin(sec * .25 + side * 2) * .22;
-            final len = h * .9, spread = .16;
-            final path = Path()
-              ..moveTo(ox, h)
-              ..lineTo(ox + math.cos(ang - spread) * len, h + math.sin(ang - spread) * len)
-              ..lineTo(ox + math.cos(ang + spread) * len, h + math.sin(ang + spread) * len)
-              ..close();
-            canvas.drawPath(path, Paint()
-              ..shader = ui.Gradient.linear(Offset(ox, h), Offset(ox + math.cos(ang) * len, h + math.sin(ang) * len), [const Color(0x40FFF6D8), const Color(0x00FFF6D8)]));
-          }
-          for (var i = 0; i < 16; i++) {
-            final x0 = rnd.nextDouble(), sp = .02 + rnd.nextDouble() * .03, ph = rnd.nextDouble(), sz = 4.0 + rnd.nextDouble() * 5;
-            final y = h * (_f(sec * sp + ph) * 1.2 - .1);
-            final x = w * x0 + math.sin(sec * .6 + ph * 7) * 20;
-            final pp = Paint()..color = const Color(0xFFFFF4D6).withValues(alpha: .85);
-            canvas.save();
-            canvas.translate(x, y);
-            canvas.rotate(sec * .8 + ph * 6);
-            canvas.drawCircle(Offset(-sz * .5, 0), sz * .7, pp);
-            canvas.drawCircle(Offset(sz * .5, -sz * .2), sz * .6, pp);
-            canvas.drawCircle(Offset(0, sz * .5), sz * .55, pp);
-            canvas.drawCircle(Offset(sz * .1, sz * .1), sz * .25, Paint()..color = const Color(0xFFE8B04A).withValues(alpha: .7));
-            canvas.restore();
-          }
+          // wie auf der Webseite: Filmstreifen, Filmband, Kinostrahler und schwebendes Popcorn
+          _film.paint(canvas, size, sec);
         }
       case 'filament':
         {

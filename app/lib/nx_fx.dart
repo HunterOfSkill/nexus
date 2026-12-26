@@ -348,3 +348,152 @@ class AlleNet {
     c.restore();
   }
 }
+
+/* ---------- Filme (#reels, #kino und Popcorn auf der Webseite) ---------- */
+
+class _Pop {
+  double x, y, s, vx, vy, r, vr, wb;
+  final List<List<double>> bl;
+  final List<double> sp;
+  _Pop(this.x, this.y, this.s, this.vx, this.vy, this.r, this.vr, this.bl, this.wb, this.sp);
+}
+
+class FilmFx {
+  final _rnd = math.Random();
+  final pops = <_Pop>[];
+  double W = 0, H = 0;
+  double? last;
+  double acc = 0;
+
+  _Pop _mk(bool any) {
+    final bl = <List<double>>[];
+    final n = 4 + _rnd.nextInt(3);
+    for (var i = 0; i < n; i++) {
+      final a = i / n * 6.283 + _rnd.nextDouble() * .6;
+      bl.add([math.cos(a) * .42, math.sin(a) * .42, .42 + _rnd.nextDouble() * .2]);
+    }
+    bl.add([0, 0, .5]);
+    final sp = .08 + _rnd.nextDouble() * .16, an = _rnd.nextDouble() * 6.283;
+    return _Pop(_rnd.nextDouble() * W, any ? _rnd.nextDouble() * H : H + 30, 7 + _rnd.nextDouble() * 9, math.cos(an) * sp * .6, -(.05 + _rnd.nextDouble() * .14),
+        _rnd.nextDouble() * 6.28, (_rnd.nextDouble() - .5) * .004, bl, _rnd.nextDouble() * 6.28, [_rnd.nextDouble() * .6 - .3, _rnd.nextDouble() * .6 - .3]);
+  }
+
+  void paint(Canvas c, Size size, double t) {
+    W = size.width;
+    H = size.height;
+    final ms = t * 1000;
+    var dt = last == null ? 16.0 : ms - last!;
+    if (dt < 0) dt = 16;
+    if (dt > 50) dt = 50;
+    last = ms;
+    acc += dt / 1000; // fortlaufende Zeit (ohne Sprung, wenn die Animation von vorn beginnt)
+    t = acc;
+    final vw = W / 100, vh = H / 100, vmax = math.max(W, H) / 100;
+
+    // Filmstreifen an den Rändern laufen (10 frei · 14 hell · 10 frei, 34 px in 6 s)
+    final off = (t / 6 % 1) * 34;
+    final fp = Paint()..color = const Color.fromRGBO(255, 255, 255, .22);
+    for (final side in [0, 1]) {
+      final x = side == 0 ? 10.0 : W - 24;
+      final o = side == 0 ? off : -off;
+      for (var y = -34.0 + (o % 34); y < H; y += 34) {
+        c.drawRect(Rect.fromLTWH(x, y + 10, 14, 14), fp);
+      }
+    }
+
+    // schräges Filmband, läuft langsam (104 px in 40 s)
+    c.save();
+    c.translate(W / 2, H * .62 + 42);
+    c.rotate(-14 * math.pi / 180);
+    final bw = W * 1.4, x0 = -bw / 2;
+    final layer = Paint()..color = const Color.fromRGBO(255, 255, 255, .32);
+    c.saveLayer(Rect.fromLTWH(x0, -42, bw, 84), layer);
+    c.drawRect(Rect.fromLTWH(x0, -42, bw, 84), Paint()..color = const Color(0xFF05030A));
+    final shift = (t / 40 % 1) * 104;
+    final perf = Paint()..color = const Color.fromRGBO(255, 255, 255, .5);
+    for (var x = x0 - (shift % 26); x < x0 + bw; x += 26) {
+      c.drawRect(Rect.fromLTWH(x + 8, -42 + 7, 10, 10), perf);
+      c.drawRect(Rect.fromLTWH(x + 8, -42 + 67, 10, 10), perf);
+    }
+    final frame = Paint()..color = const Color.fromRGBO(141, 127, 208, .5);
+    for (var x = x0 - shift; x < x0 + bw; x += 104) {
+      c.drawRect(Rect.fromLTWH(x, -42 + 22, 96, 40), frame);
+    }
+    c.restore();
+    c.restore();
+
+    // zwei Kinostrahler unten links/rechts schwenken
+    double osc(double period) => .5 - .5 * math.cos(t / period * math.pi); // hin und her (alternate)
+    final beams = [
+      [4 * vw, (14 + 20 * osc(11)) * math.pi / 180],
+      [W - 4 * vw, (-12 - 24 * osc(13)) * math.pi / 180],
+    ];
+    final len = 130 * vh;
+    for (final b in beams) {
+      final ox = b[0], oy = H + 4 * vh, ang = b[1];
+      c.save();
+      c.translate(ox, oy);
+      c.rotate(ang);
+      for (final w in [
+        [12.0, .16],
+        [6.0, .3]
+      ]) {
+        final half = w[0] * math.pi / 180;
+        final path = Path()
+          ..moveTo(0, 0)
+          ..lineTo(-math.tan(half) * len, -len)
+          ..lineTo(math.tan(half) * len, -len)
+          ..close();
+        c.drawPath(path, Paint()
+          ..blendMode = BlendMode.screen
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
+          ..shader = ui.Gradient.linear(Offset.zero, Offset(0, -len), [Color.fromRGBO(255, 240, 205, w[1]), Color.fromRGBO(255, 240, 205, w[1]), const Color.fromRGBO(255, 240, 205, 0)], const [0, .35, 1]));
+      }
+      c.restore();
+    }
+    for (final x in [4 * vw, W - 4 * vw]) {
+      final r = Rect.fromCenter(center: Offset(x, H + 1), width: 46, height: 30);
+      c.drawOval(r.inflate(12), Paint()
+        ..color = const Color.fromRGBO(255, 225, 160, .35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11));
+      c.drawOval(r, Paint()
+        ..shader = ui.Gradient.radial(Offset(x, H + 1 - 6), 26, const [Color(0xFFFFF8E0), Color(0xFFFFD98A), Color(0xFF3A2C1A), Color(0xFF141018)], const [0, .26, .48, .72]));
+    }
+    // vmax nur für die Breite der Strahler auf großen Bildschirmen
+    if (vmax < 0) return;
+
+    // Popcorn schwebt langsam durch die Luft
+    final n = math.max(9, math.min(20, (W * H / 45000).round()));
+    while (pops.length < n) {
+      pops.add(_mk(true));
+    }
+    if (pops.length > n) pops.removeRange(n, pops.length);
+    for (var i = 0; i < pops.length; i++) {
+      final q = pops[i];
+      q.wb += dt * .0006;
+      q.x += (q.vx + math.sin(q.wb) * .08) * dt * .06;
+      q.y += q.vy * dt * .06;
+      q.r += q.vr * dt;
+      if (q.y < -30 || q.x < -40 || q.x > W + 40) {
+        pops[i] = _mk(false);
+        continue;
+      }
+      c.save();
+      c.translate(q.x, q.y);
+      c.rotate(q.r);
+      c.scale(q.s, q.s);
+      final sh = Paint()
+        ..color = const Color.fromRGBO(255, 230, 170, .28)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 / q.s);
+      for (final b in q.bl) {
+        c.drawCircle(Offset(b[0], b[1]), b[2], sh);
+      }
+      for (final b in q.bl) {
+        c.drawCircle(Offset(b[0], b[1]), b[2], Paint()
+          ..shader = ui.Gradient.radial(Offset(b[0] - b[2] * .3, b[1] - b[2] * .35), b[2] * 1.2, const [Color(0xCCFFFDF3), Color(0xCCFBEFC9), Color(0xCCE2C98A)], const [0, .65, 1]));
+      }
+      c.drawCircle(Offset(q.sp[0], q.sp[1]), .17, Paint()..color = const Color.fromRGBO(232, 170, 52, .7));
+      c.restore();
+    }
+  }
+}
