@@ -8,6 +8,9 @@ Versionsnummern nach dem Muster **Groß.Funktion.Korrektur** (Semantic Versionin
 
 Gezählt wird ab dem Start auf GitHub am 23.11.2026 (1.0.0). Die Nummer steht in der App neben dem Titel, sichtbar nur für das Besitzer-Konto.
 
+## 2.21.0 – 26.12.2026 · Neue Funktion
+- Kategorie in der Hauptansicht lange gedrückt halten (ca. ½ Sekunde): Sie hängt am Finger und unten erscheint ein roter Mülleimer-Kreis. Hineinziehen und loslassen → Sicherheitsfrage → Kategorie samt Einträgen löschen. Woanders loslassen bricht ab; kurzes Tippen öffnet die Kategorie wie bisher.
+
 ## 2.20.0 – 26.12.2026 · Neue Funktion
 - Demo-Modus: Jedes Beispiel hat jetzt zwei eigene gezeichnete Bilder (Jagdmesser, Taschenmesser, Flipper, Monstera, Zwergbanane, Olivenbaum, zwei Filmplakate, Sneaker, Wanderstiefel, Filamentrollen in Schwarz und Gold, Kombizange, Wasserpumpenzange, Kürbissuppe) – auch in der echten App.
 - Mit Premium ist „The Collector's App“ goldgelb, „★ Premium“ steht direkt dahinter.
