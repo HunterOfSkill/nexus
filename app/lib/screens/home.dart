@@ -227,64 +227,62 @@ class _HomeState extends State<Home> {
                         ),
                       ),
                     ),
-                  // Oben rechts: Einstellungen und Transparenz
+                  // Kopfzeile wie auf der Webseite: Zahnrad oben rechts, darunter Logo links und Transparenz rechts auf einer Linie
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(hp, 10, hp, 0),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Spacer(),
-                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Glass(
-                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
-                            padding: const EdgeInsets.all(12),
-                            child: const Icon(Icons.settings_outlined, color: nxFg, size: 24),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: 210,
-                            child: Glass(
-                              radius: 18,
-                              alpha: .5,
-                              tint: const Color(0xFF6E7880),
-                              padding: const EdgeInsets.fromLTRB(14, 8, 12, 6),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                const Text('Transparenz', style: TextStyle(color: nxFg, fontSize: 12)),
-                                Row(children: [
-                                  Expanded(
-                                    child: SliderTheme(
-                                      data: SliderTheme.of(context).copyWith(trackHeight: 6, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8), overlayShape: SliderComponentShape.noOverlay, activeTrackColor: const Color(0xFF2E8B6A), inactiveTrackColor: Colors.white, thumbColor: const Color(0xFF2E8B6A)),
-                                      child: Slider(value: look.glass, onChanged: look.setGlass),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text('${(look.glass * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                                ]),
-                              ]),
-                            ),
-                          ),
-                        ]),
-                      ]),
-                    ),
-                  ),
-                  // Logo + „The Collector's App“ (mit Premium in Gold)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(hp, 14, hp, 0),
+                      padding: const EdgeInsets.fromLTRB(hp, 6, hp, 0),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [
-                          GestureDetector(onTap: logoTap, behavior: HitTestBehavior.opaque, child: NxLogo(cat: sel, height: w >= 600 ? 76.0 : 62.0)),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Glass(
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                            padding: const EdgeInsets.all(10),
+                            child: const Icon(Icons.settings_outlined, color: nxFg, size: 22),
+                          ),
+                        ),
+                        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                          GestureDetector(onTap: logoTap, behavior: HitTestBehavior.opaque, child: NxLogo(cat: sel, height: w >= 600 ? 76.0 : 58.0)),
                           if (!app.adminDemo && (app.owner || app.user == null)) ...[
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white24)),
-                              child: const Text('V2.3.1', style: TextStyle(color: nxFg, fontSize: 14)),
+                              child: const Text('V2.3.2', style: TextStyle(color: nxFg, fontSize: 13)),
                             ),
                           ],
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 210),
+                                child: Glass(
+                                  radius: 18,
+                                  alpha: .5,
+                                  tint: const Color(0xFF6E7880),
+                                  padding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                                    const Text('Transparenz', style: TextStyle(color: nxFg, fontSize: 11)),
+                                    const SizedBox(height: 4),
+                                    Row(children: [
+                                      Expanded(
+                                        child: SliderTheme(
+                                          data: SliderTheme.of(context).copyWith(trackHeight: 5, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7), overlayShape: SliderComponentShape.noOverlay, activeTrackColor: const Color(0xFF2E8B6A), inactiveTrackColor: Colors.white, thumbColor: const Color(0xFF2E8B6A)),
+                                          child: Slider(value: look.glass, onChanged: look.setGlass),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text('${(look.glass * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                                    ]),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ),
                         ]),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 2),
                         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, children: [
-                          Text("The Collector's App", style: TextStyle(color: premiumLine ? nxGold : nxFg, fontSize: 20, fontWeight: premiumLine ? FontWeight.w700 : FontWeight.w400)),
+                          Text("The Collector's App", style: TextStyle(color: premiumLine ? nxGold : nxFg, fontSize: 19, fontWeight: premiumLine ? FontWeight.w700 : FontWeight.w400)),
                           if (premiumLine) const Text('★ PREMIUM', style: TextStyle(color: nxGold, fontWeight: FontWeight.w800, letterSpacing: 2.6, fontSize: 15)),
                         ]),
                       ]),

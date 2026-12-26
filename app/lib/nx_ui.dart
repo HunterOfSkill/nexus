@@ -563,9 +563,11 @@ class NxLogo extends StatelessWidget {
     final k = bgKeys.contains(cat) ? cat : 'alle';
     // Das Bild hat rundum Platz, damit das Leuchten weich ausläuft – der Schriftzug selbst sitzt bündig links
     final h = height * 1.77;
-    final pad = h * 30 / 110;
+    // Rand im Bild: links 16, rechts 30 (bei 110 Höhe)
+    final pad = h * 16 / 110;
+    final padR = h * 30 / 110;
     return SizedBox(
-      width: h * 1.58 - pad * 2,
+      width: h * 1.58 - pad - padR,
       height: height + 8,
       child: OverflowBox(
         alignment: Alignment.centerLeft,

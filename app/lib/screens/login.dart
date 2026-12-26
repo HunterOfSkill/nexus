@@ -157,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Text('Mit einem Konto wird deine Sammlung auf allen Geräten synchronisiert. Eigene Einträge brauchen ein Premium-Abo.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
                   ),
                 const SizedBox(height: 18),
-                const Text('Nexus App · V2.3.1', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+                const Text('Nexus App · V2.3.2', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
               ]),
               ),
             ),
