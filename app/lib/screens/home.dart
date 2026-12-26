@@ -273,12 +273,12 @@ class _HomeState extends State<Home> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           GestureDetector(onTap: logoTap, behavior: HitTestBehavior.opaque, child: NxLogo(cat: sel, height: w >= 600 ? 76.0 : 62.0)),
-                          if (app.owner && !app.adminDemo) ...[
+                          if (!app.adminDemo && (app.owner || app.user == null)) ...[
                             const SizedBox(width: 10),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white24)),
-                              child: const Text('App 2.2.0', style: TextStyle(color: nxFg, fontSize: 14)),
+                              child: const Text('V2.2.1', style: TextStyle(color: nxFg, fontSize: 14)),
                             ),
                           ],
                         ]),

@@ -14,6 +14,15 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _mail = TextEditingController();
   final _pw = TextEditingController();
+  final _pwFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _mail.dispose();
+    _pw.dispose();
+    _pwFocus.dispose();
+    super.dispose();
+  }
   bool _reg = false, _busy = false;
   String? _err, _info;
 
@@ -86,12 +95,16 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(),
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(24, 8, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
+              child: AutofillGroup(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const SizedBox(height: 20),
                 Text('NEXUS', textAlign: TextAlign.center, style: TextStyle(fontSize: 46, fontWeight: FontWeight.w800, letterSpacing: 6, color: gold)),
@@ -106,11 +119,25 @@ class _LoginScreenState extends State<LoginScreen> {
                   }),
                 ),
                 const SizedBox(height: 20),
-                TextField(controller: _mail, keyboardType: TextInputType.emailAddress, autocorrect: false, autofillHints: const [AutofillHints.email], decoration: const InputDecoration(labelText: 'E-Mail')),
+                TextField(
+                  controller: _mail,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.username, AutofillHints.email],
+                  decoration: const InputDecoration(labelText: 'E-Mail'),
+                  onSubmitted: (_) => _pwFocus.requestFocus(),
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _pw,
+                  focusNode: _pwFocus,
                   obscureText: true,
+                  textInputAction: TextInputAction.go,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  onTap: () => _pwFocus.requestFocus(),
                   autofillHints: [_reg ? AutofillHints.newPassword : AutofillHints.password],
                   decoration: const InputDecoration(labelText: 'Passwort'),
                   onSubmitted: (_) => _go(),
@@ -129,7 +156,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: EdgeInsets.only(top: 12),
                     child: Text('Mit einem Konto wird deine Sammlung auf allen Geräten synchronisiert. Eigene Einträge brauchen ein Premium-Abo.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
                   ),
+                const SizedBox(height: 18),
+                const Text('Nexus App · V2.2.1', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
               ]),
+              ),
             ),
           ),
         ),
