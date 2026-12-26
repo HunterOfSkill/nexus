@@ -39,7 +39,7 @@ class AppState extends ChangeNotifier {
   bool ready = false;
   StreamSubscription<User?>? _auth;
 
-  bool get cloudAvailable => NexusFirebase.configured;
+  bool get cloudAvailable => NexusFirebase.ready;
   bool get aboActive => aboUntil > DateTime.now().millisecondsSinceEpoch;
 
   bool get premium {

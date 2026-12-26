@@ -15,7 +15,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (NexusFirebase.configured) {
     try {
-      await Firebase.initializeApp(options: NexusFirebase.current);
+      await Firebase.initializeApp(options: NexusFirebase.current).timeout(const Duration(seconds: 8));
+      NexusFirebase.ready = true;
     } catch (_) {}
   }
   await look.load();

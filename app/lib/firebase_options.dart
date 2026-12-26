@@ -14,6 +14,9 @@ class NexusFirebase {
   static const iosAppId = '1:214744434502:ios:e8b4cec77cea1ab3b6c747';
 
   /// Erst wenn die echten Werte eingetragen sind, gibt es die (freiwillige) Anmeldung mit Nexus-Konto
+  /// true, sobald Firebase wirklich gestartet ist (ohne Internet in der Web-Vorschau evtl. nicht)
+  static bool ready = false;
+
   static bool get configured => !iosApiKey.startsWith('IOS_') && !iosAppId.startsWith('IOS_');
 
   /// Für die Web-Vorschau (hunterofskill.github.io/nexus/preview/) – dieselbe Web-App wie die Webseite
