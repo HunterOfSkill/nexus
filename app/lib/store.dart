@@ -41,7 +41,7 @@ class Item {
 /// DemoStore (erfundene Beispiele, nur ansehen), LocalStore (nur auf dem Gerät), CloudStore (Nexus-Konto, synchronisiert).
 abstract class Store extends ChangeNotifier {
   List<Item> items = [];
-  List<Category> customCats = [];
+  List<NxCategory> customCats = [];
   Set<String> hidden = {};
   List<String>? visPref;
   bool loaded = false;
@@ -53,17 +53,17 @@ abstract class Store extends ChangeNotifier {
   String get kind;
 
   // ---------- Kategorien ----------
-  List<Category> get allCats => [...Catalog.builtin.where((c) => !hidden.contains(c.key)), ...customCats];
-  Category? cat(String key) {
+  List<NxCategory> get allCats => [...Catalog.builtin.where((c) => !hidden.contains(c.key)), ...customCats];
+  NxCategory? cat(String key) {
     for (final c in [...Catalog.builtin, ...customCats]) {
       if (c.key == key) return c;
     }
     return null;
   }
 
-  List<Category> get visCats {
+  List<NxCategory> get visCats {
     final a = allCats;
-    final v = visPref == null ? <Category>[] : a.where((c) => visPref!.contains(c.key)).toList();
+    final v = visPref == null ? <NxCategory>[] : a.where((c) => visPref!.contains(c.key)).toList();
     return v.isNotEmpty ? v : a;
   }
 

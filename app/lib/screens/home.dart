@@ -28,7 +28,7 @@ class _HomeState extends State<Home> {
   Store get store => app.store;
 
   /// Neuer Artikel: erst mit Abo (oder Konto von vor dem Store-Start) – im Demo-Modus öffnet sich das Abo-Fenster
-  Future<void> addItem(Category c) async {
+  Future<void> addItem(NxCategory c) async {
     if (!app.canEdit) {
       showPaywall(context, reason: 'demo');
       return;
@@ -246,8 +246,8 @@ class _HomeState extends State<Home> {
 }
 
 /// Vorschaubild aus der Sammlung (lädt nach und wiederholt bei Fehlern)
-class Thumb extends StatelessWidget {
-  const Thumb({super.key, required this.store, required this.id, this.full = false, this.fit = BoxFit.cover});
+class ItemThumb extends StatelessWidget {
+  const ItemThumb({super.key, required this.store, required this.id, this.full = false, this.fit = BoxFit.cover});
   final Store store;
   final String id;
   final bool full;
@@ -310,7 +310,7 @@ class ItemCard extends StatelessWidget {
             flex: 5,
             child: Stack(fit: StackFit.expand, children: [
               if (item.images.isNotEmpty)
-                Thumb(store: store, id: item.images.first)
+                ItemThumb(store: store, id: item.images.first)
               else if (item.cat == 'filament')
                 Container(color: color.withValues(alpha: .12), child: Center(child: Icon(Icons.album, size: 64, color: hexColor(item.data['farbhex'], color))))
               else

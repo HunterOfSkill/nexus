@@ -5,14 +5,14 @@ import '../catalog.dart';
 import '../knife.dart';
 import '../main.dart' show app, gold;
 import '../store.dart';
-import 'home.dart' show Thumb, badge42a;
+import 'home.dart' show ItemThumb, badge42a;
 import 'paywall.dart';
 
 /// Eintrag anlegen oder bearbeiten – Felder kommen aus der Kategorie (wie auf der Webseite)
 class EditScreen extends StatefulWidget {
   const EditScreen({super.key, required this.store, required this.cat, this.item});
   final Store store;
-  final Category cat;
+  final NxCategory cat;
   final Item? item;
   @override
   State<EditScreen> createState() => _EditScreenState();
@@ -27,7 +27,7 @@ class _EditScreenState extends State<EditScreen> {
   bool busy = false;
   int uploading = 0;
 
-  Category get c => widget.cat;
+  NxCategory get c => widget.cat;
 
   @override
   void initState() {
@@ -185,7 +185,7 @@ class _EditScreenState extends State<EditScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Stack(children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 104, height: 104, child: Thumb(store: widget.store, id: images[i]))),
+                    ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 104, height: 104, child: ItemThumb(store: widget.store, id: images[i]))),
                     if (i == 0)
                       Positioned(
                         left: 6,

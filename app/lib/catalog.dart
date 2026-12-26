@@ -29,7 +29,7 @@ class Option {
 }
 
 /// Eine Kategorie (eingebaut oder selbst angelegt).
-class Category {
+class NxCategory {
   final String key;
   final String name;
   final String addLabel;
@@ -40,7 +40,7 @@ class Category {
   final bool custom;
   final int ts;
   final Map<String, dynamic>? doc;
-  const Category({
+  const NxCategory({
     required this.key,
     required this.name,
     required this.addLabel,
@@ -95,7 +95,7 @@ const filamentColors = <List<String>>[
 ];
 
 class Catalog {
-  static final List<Category> builtin = [];
+  static final List<NxCategory> builtin = [];
   static List<String> get builtinKeys => builtin.map((c) => c.key).toList();
 
   /// Liest die Kategorien und Felder (gleiche Liste wie die Webseite, assets/cats.json).
@@ -108,7 +108,7 @@ class Catalog {
     for (final e in cats.entries) {
       final c = e.value as Map<String, dynamic>;
       final fl = (fields[e.key] as List? ?? []).map((f) => _field(f as List)).toList();
-      builtin.add(Category(
+      builtin.add(NxCategory(
         key: e.key,
         name: (c['n'] as List)[0] as String,
         addLabel: (c['add'] as List)[0] as String,
@@ -133,7 +133,7 @@ class Catalog {
   }
 
   /// Eigene Kategorien aus der Sammlung „cats“ (Dokumente mit Name n)
-  static Category? custom(String id, Map<String, dynamic> d) {
+  static NxCategory? custom(String id, Map<String, dynamic> d) {
     if (!RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(id) || builtinKeys.contains(id) || d['n'] == null) return null;
     final nm = '${d['n']}'.length > 40 ? '${d['n']}'.substring(0, 40) : '${d['n']}';
     final sg = '${d['s'] ?? ''}'.isEmpty ? nm : '${d['s']}';
@@ -146,7 +146,7 @@ class Catalog {
       }
     }
     fl.add(const Field('preis', 'Preis (€)', type: 'number'));
-    return Category(
+    return NxCategory(
       key: id,
       name: nm,
       addLabel: '$sg hinzufügen',

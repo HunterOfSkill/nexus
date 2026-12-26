@@ -46,7 +46,7 @@ class CloudStore extends Store {
       notifyListeners();
     }, onError: (_) {});
     _catsSub = col('cats').snapshots().listen((s) {
-      final cs = <Category>[];
+      final cs = <NxCategory>[];
       final hid = <String>{};
       List<String>? vis;
       Map<String, dynamic>? prem;

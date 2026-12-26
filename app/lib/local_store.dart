@@ -48,7 +48,7 @@ class LocalStore extends Store {
 
   void _apply() {
     items = _items.entries.map((e) => Item.from(e.key, e.value)).toList();
-    final cs = <Category>[];
+    final cs = <NxCategory>[];
     final hid = <String>{};
     List<String>? vis;
     _cats.forEach((id, m) {

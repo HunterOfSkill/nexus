@@ -7,7 +7,7 @@ import '../main.dart' show app, gold;
 import 'paywall.dart';
 import '../store.dart';
 import 'edit.dart';
-import 'home.dart' show Thumb, badge42a, p42aOf;
+import 'home.dart' show ItemThumb, badge42a, p42aOf;
 
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key, required this.store, required this.id});
@@ -100,7 +100,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     onPageChanged: (p) => setState(() => page = p),
                     itemBuilder: (_, i) => GestureDetector(
                       onTap: () => _zoom(it, i),
-                      child: Container(color: Colors.black26, child: Thumb(store: widget.store, id: it.images[i], full: true, fit: BoxFit.contain)),
+                      child: Container(color: Colors.black26, child: ItemThumb(store: widget.store, id: it.images[i], full: true, fit: BoxFit.contain)),
                     ),
                   ),
                   if (it.images.length > 1)
@@ -197,7 +197,7 @@ class _ZoomViewState extends State<ZoomView> {
               onPageChanged: (i) => setState(() => cur = i),
               scaleStateChangedCallback: (s) => setState(() => zoomed = s != PhotoViewScaleState.initial),
               builder: (ctx, i) => PhotoViewGalleryPageOptions.customChild(
-                child: Thumb(store: widget.store, id: widget.ids[i], full: true, fit: BoxFit.contain),
+                child: ItemThumb(store: widget.store, id: widget.ids[i], full: true, fit: BoxFit.contain),
                 minScale: PhotoViewComputedScale.contained,
                 maxScale: PhotoViewComputedScale.contained * 6,
                 initialScale: PhotoViewComputedScale.contained,

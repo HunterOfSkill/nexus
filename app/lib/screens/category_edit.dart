@@ -7,7 +7,7 @@ import '../store.dart';
 class CategoryEdit extends StatefulWidget {
   const CategoryEdit({super.key, required this.store, this.edit});
   final Store store;
-  final Category? edit;
+  final NxCategory? edit;
   @override
   State<CategoryEdit> createState() => _CategoryEditState();
 }
