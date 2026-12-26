@@ -26,15 +26,19 @@ const bgKeys = ['alle', 'messer', 'pflanzen', 'filme', 'schuhe', 'filament', 'we
 Color baseOf(NxCategory? c) => catBase[c?.key] ?? c?.color ?? const Color(0xFFB8893A);
 Color lighter(Color c, double t) => Color.lerp(c, Colors.white, t)!;
 
-/// Einstellungen fürs Aussehen: Transparenz der Glasflächen und „Bewegung anhalten“
+/// Einstellungen fürs Aussehen: Transparenz, „Bewegung anhalten“, Startbildschirm und Jahreszeit
 class NxLook extends ChangeNotifier {
-  double glass = .55;
+  double glass = .55; // Transparenz-Regler (wie auf der Webseite: 100 % = ganz durchsichtig)
   bool still = false;
+  String splash = 'nexus'; // nexus | leaf | garden
+  String season = 'auto'; // auto | spring | summer | autumn | winter
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
-    glass = p.getDouble('look_glass') ?? .55;
+    glass = p.getDouble('look_glass2') ?? .55;
     still = p.getBool('look_still') ?? false;
+    splash = p.getString('look_splash') ?? 'nexus';
+    season = p.getString('look_season') ?? 'auto';
     notifyListeners();
   }
 
@@ -42,7 +46,7 @@ class NxLook extends ChangeNotifier {
     glass = v.clamp(0.0, 1.0);
     notifyListeners();
     final p = await SharedPreferences.getInstance();
-    await p.setDouble('look_glass', glass);
+    await p.setDouble('look_glass2', glass);
   }
 
   Future<void> setStill(bool v) async {
@@ -52,111 +56,345 @@ class NxLook extends ChangeNotifier {
     await p.setBool('look_still', v);
   }
 
+  Future<void> setSplash(String v) async {
+    splash = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('look_splash', v);
+  }
+
+  Future<void> setSeason(String v) async {
+    season = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('look_season', v);
+  }
+
+  /// Jahreszeit nach Monat (Winter ab Dezember)
+  static String autoSeason() {
+    final m = DateTime.now().month;
+    if (m == 12 || m <= 2) return 'winter';
+    if (m <= 5) return 'spring';
+    if (m <= 8) return 'summer';
+    return 'autumn';
+  }
+
+  String get seasonNow => season == 'auto' ? autoSeason() : season;
+
+  /// Deckkraft der Flächen wie auf der Webseite: --gl = 1 − Transparenz
+  double get gl => 1 - glass;
+
   /// Deckkraft einer Glasfläche (bei 55 % genau wie auf der Webseite)
-  double a(double atDefault) => (atDefault * (0.25 + glass * 1.36)).clamp(0.04, 0.95);
+  double a(double atDefault) => (atDefault * gl / .45).clamp(0.0, 0.96);
+
+  /// Unschärfe hinter den Flächen (wie --bl auf der Webseite)
+  double get blur => math.min(16.0, gl * 35) / 2;
 }
 
 final look = NxLook();
 
-/// Hintergrund der Kategorie (fertiges Bild wie auf der Webseite) mit leichter Bewegung
-class NxBackground extends StatelessWidget {
+/// Hintergrund der Kategorie (fertiges Bild wie auf der Webseite), langsam schwebend, mit bewegten Effekten
+class NxBackground extends StatefulWidget {
   const NxBackground({super.key, required this.cat, required this.child, this.scrim = 0});
   final String cat;
   final Widget child;
   final double scrim;
+  @override
+  State<NxBackground> createState() => _NxBackgroundState();
+}
+
+class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 60));
 
   @override
-  Widget build(BuildContext context) {
-    final w = MediaQuery.sizeOf(context).width;
-    final pad = w >= 600;
-    final k = bgKeys.contains(cat) ? cat : 'alle';
-    final path = 'assets/bg/${pad ? 'pad' : 'phone'}_$k.jpg';
-    return Stack(fit: StackFit.expand, children: [
-      const ColoredBox(color: Color(0xFF0B0F14)),
-      AnimatedSwitcher(
-        duration: const Duration(milliseconds: 450),
-        layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, if (cur != null) cur]),
-        child: Image.asset(path, key: ValueKey(path), fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
-      ),
-      ListenableBuilder(
-        listenable: look,
-        builder: (context, _) => look.still ? const SizedBox.shrink() : IgnorePointer(child: RepaintBoundary(child: NxParticles(cat: k))),
-      ),
-      if (scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: scrim)),
-      child,
-    ]);
+  void initState() {
+    super.initState();
+    _wasStill = look.still;
+    look.addListener(_sync);
+    _sync();
   }
-}
 
-/// Schwebende Lichtpunkte (Glühwürmchen, Funken, Staub …) in der Farbe der Kategorie
-class NxParticles extends StatefulWidget {
-  const NxParticles({super.key, required this.cat});
-  final String cat;
-  @override
-  State<NxParticles> createState() => _NxParticlesState();
-}
+  bool _wasStill = false;
 
-class _NxParticlesState extends State<NxParticles> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
+  void _sync() {
+    if (look.still) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+    if (_wasStill != look.still) {
+      _wasStill = look.still;
+      if (mounted) setState(() {});
+    }
+  }
 
   @override
   void dispose() {
+    look.removeListener(_sync);
     _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: _Dots(_c, widget.cat), size: Size.infinite);
+    final w = MediaQuery.sizeOf(context).width;
+    final pad = w >= 600;
+    final k = bgKeys.contains(widget.cat) ? widget.cat : 'alle';
+    final path = 'assets/bg/${pad ? 'pad' : 'phone'}_$k.jpg';
+    return Stack(fit: StackFit.expand, children: [
+      const ColoredBox(color: Color(0xFF0B0F14)),
+      // Bild schwebt langsam (leichtes Zoomen und Wandern) – bei „Bewegung anhalten“ steht es still
+      AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) {
+          final t = look.still ? 0.0 : _c.value * 2 * math.pi;
+          final s = 1.06 + .04 * math.sin(t);
+          return Transform.translate(
+            offset: Offset(math.sin(t * 2) * 10, math.cos(t) * 14),
+            child: Transform.scale(scale: s, child: child),
+          );
+        },
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 450),
+          layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, if (cur != null) cur]),
+          child: Image.asset(path, key: ValueKey(path), fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
+        ),
+      ),
+      if (!look.still) IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, k), size: Size.infinite))),
+      if (widget.scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: widget.scrim)),
+      widget.child,
+    ]);
   }
 }
 
-class _Dots extends CustomPainter {
-  _Dots(this.a, this.cat) : super(repaint: a);
+/// Bewegte Effekte je Kategorie (angelehnt an die Webseite)
+class _Fx extends CustomPainter {
+  _Fx(this.a, this.cat) : super(repaint: a);
   final Animation<double> a;
   final String cat;
-  static const _col = <String, Color>{
-    'alle': Color(0xFFFFD27A),
-    'messer': Color(0xFFFF8A2C),
-    'pflanzen': Color(0xFFD8FF7A),
-    'filme': Color(0xFFFFF1C4),
-    'schuhe': Color(0xFFFFFFFF),
-    'filament': Color(0xFF7DFFA8),
-    'werkzeug': Color(0xFFBFE3FF),
-    'rezepte': Color(0xFFFFD9A0),
-  };
+  static final Map<String, TextPainter> _glyphs = {};
+
+  TextPainter _glyph(String ch, double size, Color col) {
+    final key = '$ch$size${col.toARGB32()}';
+    return _glyphs.putIfAbsent(key, () {
+      final tp = TextPainter(text: TextSpan(text: ch, style: TextStyle(fontSize: size, color: col, fontWeight: FontWeight.w700)), textDirection: TextDirection.ltr);
+      tp.layout();
+      return tp;
+    });
+  }
+
+  double _f(double x) => x - x.floorToDouble();
+
+  void _glow(Canvas c, Offset o, double r, Color col, double al) {
+    final p = Paint()
+      ..color = col.withValues(alpha: .22 * al)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+    c.drawCircle(o, r * 3.2, p);
+    c.drawCircle(o, r, Paint()..color = col.withValues(alpha: .9 * al));
+  }
+
+  void _gear(Canvas c, Offset o, double r, int teeth, double rot, Paint p) {
+    final path = Path();
+    final n = teeth * 2;
+    for (var i = 0; i <= n * 2; i++) {
+      final ang = rot + i * math.pi / n;
+      final rr = (i ~/ 2).isEven ? r : r * 1.14;
+      final pt = Offset(o.dx + math.cos(ang) * rr, o.dy + math.sin(ang) * rr);
+      if (i == 0) {
+        path.moveTo(pt.dx, pt.dy);
+      } else {
+        path.lineTo(pt.dx, pt.dy);
+      }
+    }
+    c.drawPath(path, p);
+    c.drawCircle(o, r * .35, p);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final col = _col[cat] ?? const Color(0xFFFFD27A);
+    final w = size.width, h = size.height;
+    final t = a.value; // 0..1 in 60 s
+    final sec = t * 60;
     final rnd = math.Random(cat.hashCode);
-    final t = a.value;
-    final up = cat == 'messer'; // Funken steigen auf, sonst sanftes Schweben
-    final p = Paint();
-    for (var i = 0; i < 26; i++) {
-      final x0 = rnd.nextDouble(), y0 = rnd.nextDouble(), sp = .4 + rnd.nextDouble() * .9, ph = rnd.nextDouble() * 6.283;
-      final r = 1.2 + rnd.nextDouble() * 2.2;
-      double x, y;
-      if (up) {
-        y = (y0 - t * sp * 3) % 1.0;
-        x = x0 + math.sin(t * 20 * sp + ph) * .02;
-      } else {
-        y = (y0 + math.sin(t * 6.283 * sp * 2 + ph) * .05) % 1.0;
-        x = (x0 + math.cos(t * 6.283 * sp + ph) * .04) % 1.0;
-      }
-      final glow = .35 + .65 * (.5 + .5 * math.sin(t * 6.283 * 6 * sp + ph));
-      final o = Offset(x * size.width, y * size.height);
-      p.color = col.withValues(alpha: .18 * glow);
-      p.maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-      canvas.drawCircle(o, r * 3, p);
-      p.maskFilter = null;
-      p.color = col.withValues(alpha: .85 * glow);
-      canvas.drawCircle(o, r, p);
+    switch (cat) {
+      case 'alle':
+        {
+          // schwebende „N“ und funkelnde Sterne
+          for (var i = 0; i < 30; i++) {
+            final x = rnd.nextDouble() * w, y = rnd.nextDouble() * h, ph = rnd.nextDouble() * 6.3, sp = .5 + rnd.nextDouble();
+            final al = .3 + .7 * (.5 + .5 * math.sin(sec * sp * 2 + ph));
+            _glow(canvas, Offset(x, y), .9 + rnd.nextDouble() * 1.3, const Color(0xFFBFD4FF), al);
+          }
+          for (var i = 0; i < 12; i++) {
+            final x0 = rnd.nextDouble(), sp = .015 + rnd.nextDouble() * .03, ph = rnd.nextDouble();
+            final sz = 18.0 + rnd.nextInt(5) * 10;
+            final y = h * (1.1 - _f(sec * sp + ph) * 1.25);
+            final x = w * x0 + math.sin(sec * .4 + ph * 6) * 26;
+            final tp = _glyph('N', sz, const Color(0xFFD9A066).withValues(alpha: .35));
+            canvas.save();
+            canvas.translate(x, y);
+            canvas.rotate(math.sin(sec * .3 + ph * 6) * .6);
+            tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+            canvas.restore();
+          }
+        }
+      case 'messer':
+        {
+          // Funken steigen aus der Glut, dazu glimmende Glut unten
+          final glow = Paint()
+            ..shader = ui.Gradient.radial(Offset(w * .5, h * 1.05), h * .45, [const Color(0x66FF6A1A), const Color(0x00FF6A1A)]);
+          canvas.drawRect(Offset.zero & size, glow);
+          for (var i = 0; i < 46; i++) {
+            final x0 = rnd.nextDouble(), sp = .12 + rnd.nextDouble() * .25, ph = rnd.nextDouble(), dx = (rnd.nextDouble() - .5) * 120;
+            final life = _f(sec * sp + ph);
+            final y = h * (1.02 - life * 1.1);
+            final x = w * x0 + dx * life + math.sin(sec * 3 + ph * 9) * 6;
+            final al = (1 - life) * (life < .08 ? life / .08 : 1);
+            final col = Color.lerp(const Color(0xFFFFF1C4), const Color(0xFFFF6A1A), life)!;
+            canvas.drawLine(Offset(x, y), Offset(x - dx * .02, y + 10 + 14 * (1 - life)), Paint()
+              ..color = col.withValues(alpha: .8 * al)
+              ..strokeWidth = 1.6
+              ..strokeCap = StrokeCap.round);
+            _glow(canvas, Offset(x, y), 1.6, col, al);
+          }
+        }
+      case 'pflanzen':
+        {
+          // Glühwürmchen wandern und blinken
+          for (var i = 0; i < 40; i++) {
+            final x0 = rnd.nextDouble(), y0 = rnd.nextDouble(), sp = .05 + rnd.nextDouble() * .08, ph = rnd.nextDouble() * 6.3;
+            final x = w * _f(x0 + math.sin(sec * sp + ph) * .08 + math.sin(sec * sp * 2.3) * .03);
+            final y = h * _f(y0 + math.cos(sec * sp * 1.3 + ph) * .06 - sec * .002);
+            final blink = math.max(0.0, math.sin(sec * (.8 + sp * 6) + ph));
+            _glow(canvas, Offset(x, y), 1.8 + rnd.nextDouble() * 1.4, const Color(0xFFD8FF7A), .15 + .85 * blink * blink);
+          }
+        }
+      case 'filme':
+        {
+          // Lichtkegel der Projektoren schwenken, Popcorn schwebt
+          for (final side in [0, 1]) {
+            final ox = side == 0 ? w * .12 : w * .88;
+            final ang = -math.pi / 2 + (side == 0 ? .35 : -.35) + math.sin(sec * .25 + side * 2) * .22;
+            final len = h * .9, spread = .16;
+            final path = Path()
+              ..moveTo(ox, h)
+              ..lineTo(ox + math.cos(ang - spread) * len, h + math.sin(ang - spread) * len)
+              ..lineTo(ox + math.cos(ang + spread) * len, h + math.sin(ang + spread) * len)
+              ..close();
+            canvas.drawPath(path, Paint()
+              ..shader = ui.Gradient.linear(Offset(ox, h), Offset(ox + math.cos(ang) * len, h + math.sin(ang) * len), [const Color(0x40FFF6D8), const Color(0x00FFF6D8)]));
+          }
+          for (var i = 0; i < 16; i++) {
+            final x0 = rnd.nextDouble(), sp = .02 + rnd.nextDouble() * .03, ph = rnd.nextDouble(), sz = 4.0 + rnd.nextDouble() * 5;
+            final y = h * (_f(sec * sp + ph) * 1.2 - .1);
+            final x = w * x0 + math.sin(sec * .6 + ph * 7) * 20;
+            final pp = Paint()..color = const Color(0xFFFFF4D6).withValues(alpha: .85);
+            canvas.save();
+            canvas.translate(x, y);
+            canvas.rotate(sec * .8 + ph * 6);
+            canvas.drawCircle(Offset(-sz * .5, 0), sz * .7, pp);
+            canvas.drawCircle(Offset(sz * .5, -sz * .2), sz * .6, pp);
+            canvas.drawCircle(Offset(0, sz * .5), sz * .55, pp);
+            canvas.drawCircle(Offset(sz * .1, sz * .1), sz * .25, Paint()..color = const Color(0xFFE8B04A).withValues(alpha: .7));
+            canvas.restore();
+          }
+        }
+      case 'filament':
+        {
+          // Spulen drehen sich, bunte Filament-Punkte schweben
+          const cols = [Color(0xFF3DDC76), Color(0xFFFFC43D), Color(0xFFFF6B5F), Color(0xFF5FB4FF), Color(0xFFEC4899), Color(0xFFFFFFFF)];
+          for (var i = 0; i < 4; i++) {
+            final o = Offset(w * (.15 + rnd.nextDouble() * .7), h * (.1 + rnd.nextDouble() * .8));
+            final r = 26.0 + rnd.nextDouble() * 30;
+            final pp = Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3
+              ..color = cols[i].withValues(alpha: .22);
+            for (var k = 0; k < 6; k++) {
+              final st = sec * (i.isEven ? .6 : -.5) + k * math.pi / 3;
+              canvas.drawArc(Rect.fromCircle(center: o, radius: r), st, .55, false, pp);
+            }
+          }
+          for (var i = 0; i < 34; i++) {
+            final x0 = rnd.nextDouble(), sp = .01 + rnd.nextDouble() * .02, ph = rnd.nextDouble();
+            final y = h * (1.05 - _f(sec * sp + ph) * 1.1);
+            final x = w * x0 + math.sin(sec * .5 + ph * 8) * 18;
+            _glow(canvas, Offset(x, y), 1.6 + rnd.nextDouble() * 1.5, cols[i % cols.length], .7);
+          }
+        }
+      case 'werkzeug':
+        {
+          // Bauplan: Zahnräder drehen sich, eine Abtastlinie wandert nach unten
+          final gp = Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6
+            ..color = const Color(0x55CFE8FF);
+          final g1 = Offset(w * .78, h * .3), g2 = Offset(w * .78 + 64, h * .3 + 52), g3 = Offset(w * .2, h * .72);
+          _gear(canvas, g1, 40, 10, sec * .5, gp);
+          _gear(canvas, g2, 26, 7, -sec * .5 * 40 / 26 + .2, gp);
+          _gear(canvas, g3, 34, 9, -sec * .35, gp);
+          final ly = h * _f(sec / 14);
+          canvas.drawRect(Rect.fromLTWH(0, ly - 40, w, 40), Paint()
+            ..shader = ui.Gradient.linear(Offset(0, ly - 40), Offset(0, ly), [const Color(0x00BFE3FF), const Color(0x26BFE3FF)]));
+          canvas.drawLine(Offset(0, ly), Offset(w, ly), Paint()
+            ..color = const Color(0x66BFE3FF)
+            ..strokeWidth = 1);
+          for (var i = 0; i < 14; i++) {
+            final x = rnd.nextDouble() * w, y = rnd.nextDouble() * h, ph = rnd.nextDouble() * 6.3;
+            final al = .3 + .5 * (.5 + .5 * math.sin(sec + ph));
+            final cp = Paint()
+              ..color = const Color(0xFFBFE3FF).withValues(alpha: al * .6)
+              ..strokeWidth = 1;
+            canvas.drawLine(Offset(x - 5, y), Offset(x + 5, y), cp);
+            canvas.drawLine(Offset(x, y - 5), Offset(x, y + 5), cp);
+          }
+        }
+      case 'rezepte':
+        {
+          // Dampf steigt auf, Gewürzkörnchen schweben
+          for (var i = 0; i < 7; i++) {
+            final x0 = w * (.1 + rnd.nextDouble() * .8), sp = .05 + rnd.nextDouble() * .04, ph = rnd.nextDouble();
+            final life = _f(sec * sp + ph);
+            final base = h * (1.0 - life * .7);
+            final path = Path();
+            for (var k = 0; k <= 20; k++) {
+              final yy = base - k * 9.0;
+              final xx = x0 + math.sin(k * .5 + sec * 1.4 + ph * 6) * (6 + k * .9);
+              if (k == 0) {
+                path.moveTo(xx, yy);
+              } else {
+                path.lineTo(xx, yy);
+              }
+            }
+            canvas.drawPath(path, Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 7
+              ..strokeCap = StrokeCap.round
+              ..color = Colors.white.withValues(alpha: .10 * math.sin(life * math.pi))
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+          }
+          for (var i = 0; i < 24; i++) {
+            final x0 = rnd.nextDouble(), sp = .01 + rnd.nextDouble() * .02, ph = rnd.nextDouble();
+            final y = h * (_f(sec * sp + ph) * 1.1 - .05);
+            final x = w * x0 + math.sin(sec * .7 + ph * 9) * 14;
+            _glow(canvas, Offset(x, y), 1.4 + rnd.nextDouble(), const Color(0xFFFFD9A0), .55);
+          }
+        }
+      default:
+        {
+          // Schuhe und eigene Kategorien: weiche Lichtpunkte ziehen schräg vorbei
+          for (var i = 0; i < 30; i++) {
+            final x0 = rnd.nextDouble(), y0 = rnd.nextDouble(), sp = .01 + rnd.nextDouble() * .02;
+            final x = w * _f(x0 + sec * sp);
+            final y = h * _f(y0 + sec * sp * .4 + math.sin(sec * .5 + i) * .01);
+            _glow(canvas, Offset(x, y), 1.4 + rnd.nextDouble() * 2, Colors.white, .5);
+          }
+        }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _Dots old) => old.cat != cat;
+  bool shouldRepaint(covariant _Fx old) => old.cat != cat;
 }
 
 /// Glasfläche (verschwommener Hintergrund, heller Rand) wie die Knöpfe auf der Webseite
@@ -178,7 +416,7 @@ class Glass extends StatelessWidget {
       builder: (context, _) => ClipRRect(
         borderRadius: br,
         child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ui.ImageFilter.blur(sigmaX: look.blur + 2, sigmaY: look.blur + 2),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -250,7 +488,7 @@ class CatBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ui.ImageFilter.blur(sigmaX: look.blur, sigmaY: look.blur),
         child: Container(
           height: 58,
           decoration: catDeco(b),
@@ -296,7 +534,7 @@ class AddBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ui.ImageFilter.blur(sigmaX: look.blur, sigmaY: look.blur),
         child: Material(
           color: Colors.transparent,
           child: InkWell(

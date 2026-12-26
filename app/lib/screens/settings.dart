@@ -7,6 +7,7 @@ import '../nx_ui.dart';
 import 'category_edit.dart';
 import 'login.dart';
 import 'paywall.dart';
+import 'splash.dart' show NxSplash;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -69,6 +70,49 @@ class SettingsScreen extends StatelessWidget {
                 activeTrackColor: gold,
                 onChanged: look.setStill,
               ),
+              const SizedBox(height: 6),
+              const Text('Startbildschirm', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final e in const [['nexus', 'Nexus-Netz (animiert)'], ['leaf', 'Blätter (klassisch)'], ['garden', 'Pflanzen (Licht & Wachstum)']])
+                  ChoiceChip(
+                    label: Text(e[1]),
+                    selected: look.splash == e[0],
+                    showCheckmark: false,
+                    selectedColor: gold.withValues(alpha: .35),
+                    onSelected: (_) => look.setSplash(e[0]),
+                  ),
+              ]),
+              if (look.splash == 'garden') ...[
+                const SizedBox(height: 10),
+                const Text('Jahreszeit im Garten', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final e in const [['auto', 'Automatisch'], ['spring', 'Frühling'], ['summer', 'Sommer'], ['autumn', 'Herbst'], ['winter', 'Winter']])
+                    ChoiceChip(
+                      label: Text(e[1]),
+                      selected: look.season == e[0],
+                      showCheckmark: false,
+                      selectedColor: gold.withValues(alpha: .35),
+                      onSelected: (_) => look.setSeason(e[0]),
+                    ),
+                ]),
+              ],
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.play_circle_outline),
+                  label: const Text('Startbildschirm ansehen'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      fullscreenDialog: true,
+                      builder: (ctx) => Material(type: MaterialType.transparency, child: NxSplash(style: look.splash, onDone: () => Navigator.pop(ctx))),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
               Row(children: [
                 const Text('Transparenz'),
                 Expanded(child: Slider(value: look.glass, onChanged: look.setGlass)),
@@ -153,7 +197,7 @@ class SettingsScreen extends StatelessWidget {
               ],
             ],
             const SizedBox(height: 30),
-            const Center(child: Text('Nexus · App-Version 2.1.0', style: TextStyle(color: Colors.white54, fontSize: 12))),
+            const Center(child: Text('Nexus · App-Version 2.2.0', style: TextStyle(color: Colors.white54, fontSize: 12))),
           ]),
             ),
           ),

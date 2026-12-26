@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -277,7 +278,7 @@ class _HomeState extends State<Home> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white24)),
-                              child: const Text('App 2.1.0', style: TextStyle(color: nxFg, fontSize: 14)),
+                              child: const Text('App 2.2.0', style: TextStyle(color: nxFg, fontSize: 14)),
                             ),
                           ],
                         ]),
@@ -617,7 +618,11 @@ class ItemCard extends StatelessWidget {
       );
     }
 
-    return Container(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+      filter: ui.ImageFilter.blur(sigmaX: look.blur, sigmaY: look.blur),
+      child: Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
         border: Border.all(color: border),
@@ -700,6 +705,6 @@ class ItemCard extends StatelessWidget {
           ),
         ),
       ),
-    );
+    )));
   }
 }

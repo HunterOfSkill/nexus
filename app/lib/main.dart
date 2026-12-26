@@ -6,7 +6,7 @@ import 'catalog.dart';
 import 'firebase_options.dart';
 import 'iap.dart';
 import 'nx_ui.dart' show look;
-import 'screens/home.dart';
+import 'screens/splash.dart';
 
 final iap = Iap();
 final app = AppState();
@@ -48,7 +48,7 @@ class NexusApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         ),
       ),
-      home: const Home(),
+      home: const NxStart(),
     );
   }
 }
