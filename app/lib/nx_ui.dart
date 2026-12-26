@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:nx_icon/nx_icon.dart';
@@ -54,7 +55,8 @@ class NxLook extends ChangeNotifier {
 
   /// App-Symbol wechseln (iOS fragt nicht nach, zeigt aber einen kurzen Hinweis)
   Future<bool> setIcon(String v) async {
-    final ok = await NxIcon.set(v == 'n' ? 'NexusN' : (v == 'name' ? 'NexusName' : null));
+    // im Browser (Vorschau) gibt es kein Home-Bildschirm-Symbol: nur die Auswahl merken
+    final ok = kIsWeb ? true : await NxIcon.set(v == 'n' ? 'NexusN' : (v == 'name' ? 'NexusName' : null));
     if (ok) {
       icon = v;
       notifyListeners();

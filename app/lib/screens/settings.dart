@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -87,7 +88,9 @@ class SettingsScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () async {
                       final ok = await look.setIcon(e[0]);
-                      if (!ok && context.mounted) {
+                      if (kIsWeb && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('In der Vorschau im Browser gibt es kein App-Symbol – der Wechsel funktioniert nur in der iPhone-App (TestFlight). Hier wird nur die Auswahl gezeigt.')));
+                      } else if (!ok && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das App-Symbol konnte nicht gewechselt werden.')));
                       }
                     },
