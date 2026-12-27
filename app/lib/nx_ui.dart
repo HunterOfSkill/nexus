@@ -181,19 +181,9 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
     final path = 'assets/bg/${pad ? 'pad' : 'phone'}_$k.jpg';
     return Stack(fit: StackFit.expand, children: [
       const ColoredBox(color: Color(0xFF0B0F14)),
-      // Bild schwebt langsam (leichtes Zoomen und Wandern) – bei „Bewegung anhalten“ steht es still
-      AnimatedBuilder(
-        animation: _c,
-        builder: (context, child) {
-          // dreimal pro Minute ein Umlauf, deutlich sichtbar zoomen und wandern
-          final t = look.still ? 0.0 : _c.value * 2 * math.pi * 3;
-          final s = 1.15 + .07 * math.sin(t * 2);
-          return Transform.translate(
-            offset: Offset(math.sin(t) * 34 + math.sin(t * 3) * 8, math.cos(t * 2) * 38),
-            child: Transform.scale(scale: s, child: child),
-          );
-        },
-        child: AnimatedSwitcher(
+      // Hintergrundbild steht still (wie auf der Webseite) – bewegt werden nur die Effekte darüber
+      Builder(
+        builder: (context) => AnimatedSwitcher(
           duration: const Duration(milliseconds: 450),
           layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, if (cur != null) cur]),
           child: Image.asset(path, key: ValueKey(path), fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
