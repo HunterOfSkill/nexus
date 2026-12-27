@@ -260,9 +260,10 @@ String _date(num t) {
 
 // ───────────────────────── Werte auf der Karte ─────────────────────────
 class SensorPills extends StatelessWidget {
-  const SensorPills({super.key, required this.item, this.small = false});
+  const SensorPills({super.key, required this.item, this.small = false, this.dense = false});
   final Item item;
   final bool small;
+  final bool dense; // kompakt auf den Karten: kleine Kapseln, alle Werte
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -273,12 +274,13 @@ class SensorPills extends StatelessWidget {
         final m = Sensors.m(s), lv = sensors.lvl(item, m), old = Sensors.age(s) > Sensors.old, b = Sensors.bat(s), t = Sensors.tmp(s);
         final pg = old ? null : sensors.prog(item);
         final pt = Sensors.progTxt(pg, short: true);
+        final sm = small || dense;
         Widget pill(String txt, {Color? fg, Color? bg, Color? br}) => Opacity(
               opacity: old ? .55 : 1,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: small ? 7 : 9, vertical: 2),
+                padding: EdgeInsets.symmetric(horizontal: sm ? 6 : 9, vertical: dense ? 1 : 2),
                 decoration: BoxDecoration(color: bg ?? Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(999), border: Border.all(color: br ?? Colors.white.withValues(alpha: .26))),
-                child: Text(txt, style: TextStyle(color: fg ?? const Color(0xFFE9F5EE), fontSize: small ? 12 : 13, fontWeight: FontWeight.w700)),
+                child: Text(txt, style: TextStyle(color: fg ?? const Color(0xFFE9F5EE), fontSize: sm ? 11.5 : 13, fontWeight: FontWeight.w700)),
               ),
             );
         final mc = lv == 'dry'
@@ -288,12 +290,12 @@ class SensorPills extends StatelessWidget {
                 : [const Color(0xFFE9F5EE), const Color(0x2E4CD07D), const Color(0x804CD07D)];
         final dc = dueCol(Sensors.dueCls(pg));
         return Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Wrap(spacing: small ? 5 : 7, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          padding: EdgeInsets.only(top: dense ? 6 : 8),
+          child: Wrap(spacing: sm ? 4 : 7, runSpacing: dense ? 4 : 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             pill('🌱 $m %', fg: mc[0], bg: mc[1], br: mc[2]),
             if (b != null) b <= Sensors.low ? pill('🔋 $b %', fg: const Color(0xFFFFB3A6), bg: const Color(0x2EFF503C), br: const Color(0x99FF5A46)) : pill('🔋 $b %'),
-            if (t != null && !old && !small) pill('🌡 ${Sensors.tmpTxt(t)}'),
-            if (pt.isNotEmpty && !small) pill('⏳ $pt', fg: dc, bg: dc?.withValues(alpha: .17), br: dc?.withValues(alpha: .8)),
+            if (t != null && !old && (!small || dense)) pill('🌡 ${Sensors.tmpTxt(t)}'),
+            if (pt.isNotEmpty && (!small || dense)) pill('⏳ $pt', fg: dc, bg: dc?.withValues(alpha: .17), br: dc?.withValues(alpha: .8)),
             if (old) Text('keine neuen Werte', style: TextStyle(color: Colors.white.withValues(alpha: .6), fontSize: 12)),
           ]),
         );

@@ -834,41 +834,41 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
   bool has(String k) => (d[k] ?? '').isNotEmpty;
   switch (it.cat) {
     case 'filme': {
-      if (has('teil')) ch('#', 'Teil ${d['teil']}', hi: true);
+      if (has('teil')) ch('🎞️', 'Teil ${d['teil']}', hi: true);
       if (has('jahr')) ch('📅', d['jahr']!);
-      ch('⏱', _dur(d['laenge']));
-      if (has('fsk')) ch('', 'FSK ${d['fsk']}');
+      ch('⏱️', _dur(d['laenge']));
+      if (has('fsk')) ch('🔞', 'FSK ${d['fsk']}');
       if (has('genre')) ch('🎭', _opt(c, it, 'genre'));
       if (has('format')) ch(d['format'] == 'digital' ? '☁' : '💿', _opt(c, it, 'format') + (d['format'] == 'digital' && has('anbieter') ? ' · ${d['anbieter']}' : ''));
-      if (d['gesehen'] == 'ja') ch('✓', 'Gesehen', ok: true);
+      if (d['gesehen'] == 'ja') ch('✅', 'Gesehen', ok: true);
     }
     case 'pflanzen': {
       final g = (d['gattung'] ?? '').replaceAll(RegExp(r'\s*\(.*\)\s*$'), '').trim();
       if (g.isNotEmpty) ch('🌿', g, hi: true);
-      if (has('familie')) ch('', d['familie']!);
-      if (has('standort')) ch('☀', _opt(c, it, 'standort').replaceAll(', kein direktes Sonnenlicht', ' · indirekt'));
+      if (has('familie')) ch('🧬', d['familie']!);
+      if (has('standort')) ch('☀️', _opt(c, it, 'standort').replaceAll(', kein direktes Sonnenlicht', ' · indirekt'));
       if (has('wasser')) ch('💧', _opt(c, it, 'wasser'));
-      if (d['winterhart'] == 'ja') ch('❄', 'Winterhart', ok: true);
+      if (d['winterhart'] == 'ja') ch('❄️', 'Winterhart', ok: true);
     }
     case 'rezepte': {
-      if (has('gang')) ch('🍽', _opt(c, it, 'gang'), hi: true);
-      ch('⏱', _dur(d['zeit']));
+      if (has('gang')) ch('🍽️', _opt(c, it, 'gang'), hi: true);
+      ch('⏱️', _dur(d['zeit']));
       if (has('portionen')) ch('👥', '${d['portionen']} Port.');
       if (has('schwierigkeit')) ch('📊', _opt(c, it, 'schwierigkeit'));
       if (has('kueche')) ch('🌍', d['kueche']!);
     }
     case 'werkzeug': {
-      if (has('edition')) ch('★', '${d['edition']}${has('edjahr') ? ' ${d['edjahr']}' : ''}', ok: true);
+      if (has('edition')) ch('⭐', '${d['edition']}${has('edjahr') ? ' ${d['edjahr']}' : ''}', ok: true);
       if (has('typ')) ch('🔧', _opt(c, it, 'typ'), hi: true);
       if (has('groesse')) ch('📏', '${d['groesse']} mm');
-      if (has('hersteller')) ch('🏷', d['hersteller']!);
-      if (has('artnr')) ch('#', d['artnr']!);
+      if (has('hersteller')) ch('🏷️', d['hersteller']!);
+      if (has('artnr')) ch('🔢', d['artnr']!);
     }
     case 'messer': {
-      if (has('hersteller')) ch('🏷', d['hersteller']!, hi: true);
+      if (has('hersteller')) ch('🏷️', d['hersteller']!, hi: true);
       if (p42a != null && p42a.isNotEmpty) {
         final ok = p42a == 'ja';
-        ch(ok ? '✓' : '✗', ok ? '§ 42a-konform' : (p42a == 'verbot' ? 'Verbotener Gegenstand' : '§ 42a: Führverbot'), ok: ok, bad: !ok);
+        ch(ok ? '✅' : '⛔', ok ? '§ 42a-konform' : (p42a == 'verbot' ? 'Verbotener Gegenstand' : '§ 42a: Führverbot'), ok: ok, bad: !ok);
       }
       var ty = has('typ') ? _opt(c, it, 'typ') : '';
       final ba = d['bauart'] == 'full' ? 'Full Tang' : (d['bauart'] == 'steck' ? 'Steckangel' : '');
@@ -877,38 +877,52 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
       } else if (ty.isNotEmpty && ba.isNotEmpty) {
         ty = '$ty · $ba';
       }
-      if (ty.isNotEmpty) ci.kv.add(['', ty]);
-      if (has('laenge')) ci.kv.add(['Klinge', '${d['laenge']} mm']);
-      if (has('stahl')) ci.kv.add(['Stahl', d['stahl']!]);
-      if (has('gewicht')) ci.kv.add(['Gewicht', '${d['gewicht']} g']);
+      if (ty.isNotEmpty) ci.kv.add(['', '🔪 $ty']);
+      if (has('laenge')) ci.kv.add(['📏 Klinge', '${d['laenge']} mm']);
+      if (has('stahl')) ci.kv.add(['⚙️ Stahl', d['stahl']!]);
+      if (has('gewicht')) ci.kv.add(['⚖️ Gewicht', '${d['gewicht']} g']);
     }
     case 'schuhe': {
       if (has('groesse')) ch('📐', 'EU ${d['groesse']}', hi: true);
       if (has('typ')) ch('👟', _opt(c, it, 'typ') + (has('hoehe') ? ' · ${_opt(c, it, 'hoehe')}' : ''));
       if (has('farbe')) ch('🎨', d['farbe']!);
       if (has('material')) ch('🧵', d['material']!);
-      if (d['limitiert'] == 'ja') ch('★', 'Limitiert', ok: true);
+      if (d['limitiert'] == 'ja') ch('⭐', 'Limitiert', ok: true);
     }
     case 'filament': {
-      final o = <String>[];
-      if (has('farbe')) o.add(d['farbe']!);
-      if (has('material')) o.add(_opt(c, it, 'material'));
-      if (has('gewicht')) o.add('${d['gewicht']} g');
+      if (has('material')) ch('🧪', _opt(c, it, 'material'), hi: true);
+      if (has('farbe')) ch('🎨', d['farbe']!);
+      if (has('gewicht')) ch('⚖️', '${d['gewicht']} g');
       final st = int.tryParse(d['stueck'] ?? '') ?? 0;
-      if (st > 0) o.add('$st×');
-      ci.summary = o.join(' · ');
+      if (st > 0) ch('📦', '$st Stück');
     }
     default: {
-      final o = <String>[];
+      // eigene Kategorien: passendes Emoji je nach Feldname
+      var n = 0;
       for (final k in (c?.group ?? const <String>[])) {
         final v = _opt(c, it, k);
-        if (v.isNotEmpty) o.add(v);
-        if (o.length >= 3) break;
+        if (v.isEmpty) continue;
+        final f = c?.fields.where((x) => x.key == k).firstOrNull;
+        ch(_fieldEmoji(f?.label ?? k), v, hi: n == 0);
+        if (++n >= 4) break;
       }
-      ci.summary = o.join(' · ');
     }
   }
   return ci;
+}
+
+String _fieldEmoji(String label) {
+  final l = label.toLowerCase();
+  const m = [
+    ['art|typ|sorte|gattung', '🏷️'], ['herkunft|land|region|ort', '🌍'], ['größe|groesse|länge|laenge|höhe|breite|maß', '📏'],
+    ['gewicht', '⚖️'], ['farbe', '🎨'], ['material|stoff', '🧵'], ['jahr|datum|alter', '📅'], ['marke|hersteller', '🏭'],
+    ['zustand', '✨'], ['anzahl|stück|menge', '📦'], ['notiz|info|beschreibung', '📝'], ['zeit|dauer', '⏱️'],
+    ['geschlecht', '⚥'], ['futter|nahrung', '🍽️'], ['ring|nummer|nr', '🔢'], ['preis|wert', '💶'],
+  ];
+  for (final e in m) {
+    if (RegExp(e[0]).hasMatch(l)) return e[1];
+  }
+  return '🔹';
 }
 
 String priceText(Item it) {

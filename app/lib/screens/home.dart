@@ -740,6 +740,17 @@ class ItemCard extends StatelessWidget {
       );
     }
 
+    Widget detailRow(NxChip x) {
+      final col = x.ok ? const Color(0xFF7FE0A0) : x.bad ? const Color(0xFFFF7A6E) : text.withValues(alpha: .88);
+      return Padding(
+        padding: EdgeInsets.only(bottom: 4 * fs),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: 24 * fs, child: Text(x.icon, style: TextStyle(fontSize: 13 * fs, height: 1.35))),
+          Expanded(child: Text(x.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: col, fontSize: 14 * fs, height: 1.35, fontWeight: (x.ok || x.bad) ? FontWeight.w600 : FontWeight.w400))),
+        ]),
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
@@ -789,11 +800,16 @@ class ItemCard extends StatelessWidget {
                     Text(item.name, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: text, fontSize: 19 * fs, fontWeight: FontWeight.w500, height: 1.2)),
                     const SizedBox(height: 4),
                     Text(c?.name ?? item.cat, style: TextStyle(color: paper ? const Color(0xFF9A6A3A) : accent.withValues(alpha: .85), fontSize: 15 * fs)),
-                    if (info.chips.isNotEmpty) ...[
+                    // ordentlich: Hauptmerkmal als Kapsel, der Rest als saubere Zeilen mit Emoji
+                    if (info.chips.any((x) => x.hi)) ...[
                       SizedBox(height: 10 * fs),
-                      Wrap(spacing: 6, runSpacing: 6, children: [for (final x in info.chips) chip(x)]),
+                      Wrap(spacing: 6, runSpacing: 6, children: [for (final x in info.chips.where((x) => x.hi)) chip(x)]),
                     ],
-                    if (item.cat == 'pflanzen') SensorPills(item: item, small: small),
+                    if (info.chips.any((x) => !x.hi)) ...[
+                      SizedBox(height: 8 * fs),
+                      for (final x in info.chips.where((x) => !x.hi)) detailRow(x),
+                    ],
+                    if (item.cat == 'pflanzen') SensorPills(item: item, small: small, dense: true),
                     if (info.summary.isNotEmpty) ...[
                       SizedBox(height: 10 * fs),
                       Text(info.summary, style: TextStyle(color: mute, fontSize: 14 * fs)),
