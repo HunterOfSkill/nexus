@@ -70,6 +70,9 @@ const builtinColors = <String, Color>{
   'werkzeug': Color(0xFF6FB6FF),
   'rezepte': Color(0xFFE3A35C),
   'sammelkarten': Color(0xFFE6C34A),
+  'games': Color(0xFF9B7BFF),
+  'buecher': Color(0xFF4FC3B0),
+  'figuren': Color(0xFFE86FB0),
 };
 
 const palette = ['#e0a64f', '#e0645c', '#d05fa8', '#a597e6', '#6fb4e8', '#4fb3a0', '#8cc152', '#b8896a'];

@@ -19,7 +19,7 @@ class DemoStore extends Store {
   @override
   bool get readOnly => true;
 
-  static const _emoji = {'messer': '🔪', 'pflanzen': '🌿', 'filme': '🎬', 'schuhe': '👟', 'filament': '🧵', 'werkzeug': '🔧', 'rezepte': '🍲', 'sammelkarten': '🃏'};
+  static const _emoji = {'messer': '🔪', 'pflanzen': '🌿', 'filme': '🎬', 'schuhe': '👟', 'filament': '🧵', 'werkzeug': '🔧', 'rezepte': '🍲', 'sammelkarten': '🃏', 'games': '🎮', 'buecher': '📚', 'figuren': '🗿'};
 
   static List<Item> _demo() {
     var n = 0;
@@ -47,6 +47,9 @@ class DemoStore extends Store {
       it('rezepte', 'Kürbissuppe', {'gang': 'suppe', 'kueche': 'Deutsch', 'zeit': '40 Min.', 'portionen': '4', 'schwierigkeit': 'leicht', 'zutaten': '1 Hokkaido-Kürbis\n2 Kartoffeln\n1 Zwiebel\n800 ml Brühe\n200 ml Kokosmilch', 'schritte': 'Alles würfeln, anbraten, mit Brühe 20 Min. kochen, pürieren, Kokosmilch dazu.'}),
       it('sammelkarten', 'Flammendrache (Holo)', {'spiel': 'pokemon', 'set': 'Funkenfeuer', 'nummer': '006/102', 'jahr': '2021', 'sprache': 'de', 'seltenheit': 'holo', 'variante': 'holo', 'grading': 'psa', 'note': '9', 'cert': '12345678', 'preis': '120.00'}, note: 'Beispiel: eine erfundene, gegradete Karte.', pics: 0),
       it('sammelkarten', 'Waldläuferin', {'spiel': 'magic', 'set': 'Grünwald', 'nummer': '187', 'jahr': '2019', 'sprache': 'en', 'seltenheit': 'rare', 'variante': 'reverse', 'zustand': 'nm', 'grading': 'none', 'anzahl': '2', 'preis': '8.50'}, pics: 0),
+      it('games', 'Sternenjäger Odyssee', {'plattform': 'switch', 'genre': 'adventure', 'format': 'disc', 'vollst': 'cib', 'zustand': 'wieneu', 'region': 'pal', 'publisher': 'Nordlicht Games', 'jahr': '2022', 'usk': '12', 'gespielt': 'durch', 'preis': '39.99'}, note: 'Beispiel: ein erfundenes Spiel.', pics: 0),
+      it('buecher', 'Die Chroniken von Ankerhafen – Band 1', {'art': 'comic', 'autor': 'Lena Morgen', 'reihe': 'Chroniken von Ankerhafen', 'band': '1', 'verlag': 'Leuchtturm Verlag', 'einband': 'hc', 'sprache': 'de', 'jahr': '2020', 'besonders': 'erst', 'zustand': 'gut', 'gelesen': 'ja', 'preis': '18.00'}, pics: 0),
+      it('figuren', 'Kapitän Wolke', {'typ': 'funko', 'serie': 'Himmelspiraten', 'hersteller': 'Popfigur Co.', 'nummer': '512', 'groesse': '10', 'verpackung': 'ovp', 'besonders': 'exclusive', 'zustand': 'neu', 'jahr': '2023', 'preis': '24.99'}, pics: 0),
     ];
   }
 

@@ -909,6 +909,42 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
       final wv = double.tryParse((d['wert'] ?? '').replaceAll(',', '.'));
       if (wv != null && wv > 0) ch('📈', 'Wert ca. ${wv.toStringAsFixed(2).replaceAll('.', ',')} €');
     }
+    case 'games': {
+      if (has('plattform')) ch('🎮', _opt(c, it, 'plattform'), hi: true);
+      if (has('genre')) ch('🎭', _opt(c, it, 'genre'));
+      if (has('format')) ch(d['format'] == 'digital' ? '☁️' : '💿', _opt(c, it, 'format') + (has('vollst') ? ' · ${_opt(c, it, 'vollst')}' : ''));
+      if (!has('format') && has('vollst')) ch('📦', _opt(c, it, 'vollst'));
+      if (has('zustand')) ch('🔍', _opt(c, it, 'zustand'));
+      final r = [if (has('region')) _opt(c, it, 'region').split(' ').first, if (has('jahr')) d['jahr']!, if (has('usk')) 'USK ${d['usk']}'];
+      if (r.isNotEmpty) ch('🌍', r.join(' · '));
+      if (has('publisher')) ch('🏢', d['publisher']!);
+      if (d['gespielt'] == 'durch' || d['gespielt'] == 'platin') ch('🏆', _opt(c, it, 'gespielt'), ok: true);
+      if (d['gespielt'] == 'laeuft') ch('▶️', 'Spiele gerade');
+    }
+    case 'buecher': {
+      if (has('art')) ch(d['art'] == 'manga' || d['art'] == 'comic' || d['art'] == 'graphic' ? '💥' : (d['art'] == 'hoer' ? '🎧' : '📖'), _opt(c, it, 'art'), hi: true);
+      if (has('autor')) ch('✍️', d['autor']!);
+      if (has('reihe')) ch('📚', d['reihe']! + (has('band') ? ' · Band ${d['band']}' : ''));
+      if (!has('reihe') && has('band')) ch('🔢', 'Band ${d['band']}');
+      if (has('verlag')) ch('🏢', d['verlag']! + (has('jahr') ? ' · ${d['jahr']}' : ''));
+      if (!has('verlag') && has('jahr')) ch('📅', d['jahr']!);
+      if (has('einband')) ch('📘', _opt(c, it, 'einband'));
+      if (has('besonders')) ch('⭐', _opt(c, it, 'besonders'), ok: true);
+      if (has('zustand')) ch('🔍', _opt(c, it, 'zustand'));
+      if (d['gelesen'] == 'ja') ch('✅', 'Gelesen', ok: true);
+      if (d['gelesen'] == 'laeuft') ch('🔖', 'Lese gerade');
+    }
+    case 'figuren': {
+      if (has('typ')) ch('🗿', _opt(c, it, 'typ') + (has('nummer') ? ' #${d['nummer']}' : ''), hi: true);
+      if (has('serie')) ch('🎬', d['serie']!);
+      if (has('hersteller')) ch('🏭', d['hersteller']!);
+      final g = [if (has('groesse')) '${d['groesse']} cm', if (has('massstab')) d['massstab']!];
+      if (g.isNotEmpty) ch('📏', g.join(' · '));
+      if (has('verpackung')) ch('📦', _opt(c, it, 'verpackung'));
+      if (has('besonders')) ch('⭐', _opt(c, it, 'besonders'), ok: true);
+      if (has('zustand')) ch('🔍', _opt(c, it, 'zustand'));
+      if (has('jahr')) ch('📅', d['jahr']!);
+    }
     case 'schuhe': {
       if (has('groesse')) ch('📐', 'EU ${d['groesse']}', hi: true);
       if (has('typ')) ch('👟', _opt(c, it, 'typ') + (has('hoehe') ? ' · ${_opt(c, it, 'hoehe')}' : ''));

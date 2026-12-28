@@ -100,7 +100,7 @@ abstract class Store extends ChangeNotifier {
   Future<void> saveOverride(String key, Map<String, dynamic>? doc);
 
   /// später dazugekommene feste Kategorien: erscheinen automatisch, bis man sie in den Einstellungen bewusst ausschaltet („~key“ in der Liste)
-  static const newBuiltins = ['sammelkarten'];
+  static const newBuiltins = ['sammelkarten', 'games', 'buecher', 'figuren'];
 
   bool _visible(String k) => visPref!.contains(k) || (newBuiltins.contains(k) && !visPref!.contains('~$k'));
 
