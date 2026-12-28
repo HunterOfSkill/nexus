@@ -882,6 +882,20 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
       if (has('stahl')) ci.kv.add(['⚙️ Stahl', d['stahl']!]);
       if (has('gewicht')) ci.kv.add(['⚖️ Gewicht', '${d['gewicht']} g']);
     }
+    case 'sammelkarten': {
+      if (has('spiel')) ch('🃏', _opt(c, it, 'spiel'), hi: true);
+      final gr = d['grading'] ?? '';
+      if (gr.isNotEmpty && gr != 'none') ch('🏅', '${_opt(c, it, 'grading')}${has('note') ? ' ${d['note']}' : ''}', hi: true);
+      if (has('set')) ch('📚', d['set']! + (has('nummer') ? ' · #${d['nummer']}' : ''));
+      if (!has('set') && has('nummer')) ch('🔢', '#${d['nummer']}');
+      if (has('seltenheit')) ch('💎', _opt(c, it, 'seltenheit'));
+      if (has('variante') && d['variante'] != 'normal') ch('✨', _opt(c, it, 'variante'));
+      if ((gr.isEmpty || gr == 'none') && has('zustand')) ch('🔍', _opt(c, it, 'zustand'));
+      if (has('sprache')) ch('🌐', _opt(c, it, 'sprache') + (has('jahr') ? ' · ${d['jahr']}' : ''));
+      if (!has('sprache') && has('jahr')) ch('📅', d['jahr']!);
+      final n = int.tryParse(d['anzahl'] ?? '') ?? 0;
+      if (n > 1) ch('📦', '$n Stück');
+    }
     case 'schuhe': {
       if (has('groesse')) ch('📐', 'EU ${d['groesse']}', hi: true);
       if (has('typ')) ch('👟', _opt(c, it, 'typ') + (has('hoehe') ? ' · ${_opt(c, it, 'hoehe')}' : ''));

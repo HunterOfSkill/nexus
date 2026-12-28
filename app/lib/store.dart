@@ -99,11 +99,19 @@ abstract class Store extends ChangeNotifier {
   /// eingebaute Kategorie anpassen (null = auf Standard zurücksetzen)
   Future<void> saveOverride(String key, Map<String, dynamic>? doc);
 
+  /// später dazugekommene feste Kategorien: erscheinen automatisch, bis man sie in den Einstellungen bewusst ausschaltet („~key“ in der Liste)
+  static const newBuiltins = ['sammelkarten'];
+
+  bool _visible(String k) => visPref!.contains(k) || (newBuiltins.contains(k) && !visPref!.contains('~$k'));
+
   List<NxCategory> get visCats {
     final a = allCats;
-    final v = visPref == null ? <NxCategory>[] : a.where((c) => visPref!.contains(c.key)).toList();
+    final v = visPref == null ? <NxCategory>[] : a.where((c) => _visible(c.key)).toList();
     return v.isNotEmpty ? v : a;
   }
+
+  /// Liste für setVis inkl. Merker für bewusst ausgeschaltete neue Kategorien
+  static List<String> visList(List<String> keys) => [...keys, for (final k in newBuiltins) if (!keys.contains(k)) '~$k'];
 
   Future<void> setVis(List<String> keys);
   Future<void> saveCustomCat({String? id, required String name, required String singular, required Color color, required List<String> fieldLabels});

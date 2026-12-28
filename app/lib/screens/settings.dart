@@ -6,6 +6,7 @@ import '../cloud_store.dart';
 import '../demo_store.dart';
 import '../main.dart' show app, gold, iap;
 import '../nx_ui.dart';
+import '../store.dart' show Store;
 import 'category_edit.dart';
 import 'login.dart';
 import 'paywall.dart';
@@ -209,7 +210,7 @@ class SettingsScreen extends StatelessWidget {
                     } else if (v.length > 1) {
                       v.remove(c.key);
                     }
-                    store.setVis(all.where((x) => v.contains(x.key)).map((x) => x.key).toList());
+                    store.setVis(Store.visList(all.where((x) => v.contains(x.key)).map((x) => x.key).toList()));
                   },
                 ),
             ]),
