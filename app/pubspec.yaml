@@ -18,6 +18,7 @@ dependencies:
   photo_view: any
   shared_preferences: any
   url_launcher: any
+  http: any
   path_provider: any
   nx_icon:
     path: packages/nx_icon

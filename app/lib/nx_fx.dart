@@ -1382,3 +1382,95 @@ class FireflyFx {
     }
   }
 }
+
+// ───────────────────────── Sammelkarten: Holo-Glitzer ─────────────────────────
+// Schwebende Karten (Rückseite mit Goldrand), über die ein Regenbogen-Holoschimmer wandert, dazu funkelnde Sterne.
+class HoloFx {
+  // x, y (Anteil), Größe (Breite in px bei Telefon), Drehung, Phase, Tempo
+  static const _cards = [
+    [.12, .16, 70.0, -.32, 0.0, .9],
+    [.86, .26, 62.0, .28, 1.7, 1.1],
+    [.24, .52, 56.0, .18, 3.1, .8],
+    [.78, .62, 74.0, -.22, 4.4, 1.0],
+    [.5, .86, 66.0, .1, 2.2, .7],
+    [.08, .82, 52.0, .36, 5.3, 1.2],
+    [.62, .08, 50.0, -.14, .9, .95],
+  ];
+  final _r = math.Random(5);
+  late final List<List<double>> _st = [for (var i = 0; i < 46; i++) [_r.nextDouble(), _r.nextDouble(), .6 + _r.nextDouble() * 1.8, _r.nextDouble() * 6.28, .6 + _r.nextDouble() * 1.6]];
+  double acc = 0;
+  double? last;
+
+  static const _rainbow = [
+    Color(0x00FFFFFF), Color(0x66FF5EC4), Color(0x66FFD25E), Color(0x6670FFB0), Color(0x665EC8FF), Color(0x66B38BFF), Color(0x00FFFFFF),
+  ];
+
+  void paint(Canvas c, Size size, double tt, {bool still = false}) {
+    final ms = tt * 1000;
+    var dt = last == null ? 16.0 : ms - last!;
+    if (dt < 0 || dt > 50) dt = dt < 0 ? 16 : 50;
+    last = ms;
+    if (!still) acc += dt / 1000;
+    final T = acc, W = size.width, H = size.height;
+    final k = W >= 600 ? 1.5 : 1.0;
+    for (final q in _cards) {
+      final w = q[2] * k, h = w * 88 / 63;
+      final cx = W * q[0] + math.sin(T * .23 * q[5] + q[4]) * 14 * k;
+      final cy = H * q[1] + math.cos(T * .19 * q[5] + q[4]) * 18 * k;
+      final rot = q[3] + math.sin(T * .3 * q[5] + q[4]) * .08;
+      final flip = math.cos(T * .35 * q[5] + q[4]); // leichtes Kippen (3D-Eindruck)
+      c.save();
+      c.translate(cx, cy);
+      c.rotate(rot);
+      c.scale(.82 + .18 * flip.abs(), 1);
+      final r = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: w, height: h), Radius.circular(w * .07));
+      c.drawRRect(r.shift(const Offset(3, 6)), Paint()
+        ..color = const Color(0x66000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+      c.drawRRect(r, Paint()..shader = ui.Gradient.linear(Offset(-w / 2, -h / 2), Offset(w / 2, h / 2), const [Color(0xFF2A1B4E), Color(0xFF15183A), Color(0xFF241238)]));
+      // innere Raute und Kreis wie eine Kartenrückseite
+      final gold = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * .035
+        ..color = const Color(0xCCE6C34A);
+      c.drawRRect(r.deflate(w * .06), gold);
+      c.drawCircle(Offset.zero, w * .2, gold..strokeWidth = w * .025);
+      c.drawPath(
+          Path()
+            ..moveTo(0, -h * .32)
+            ..lineTo(w * .3, 0)
+            ..lineTo(0, h * .32)
+            ..lineTo(-w * .3, 0)
+            ..close(),
+          gold..color = const Color(0x80E6C34A));
+      // Holoschimmer wandert diagonal über die Karte
+      final p = ((T * .18 * q[5] + q[4] / 6.28) % 1.4) - .2;
+      c.save();
+      c.clipRRect(r);
+      final sx = -w + p * w * 3;
+      c.drawRect(r.outerRect, Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = ui.Gradient.linear(Offset(sx, -h / 2), Offset(sx + w * 1.2, h / 2), _rainbow, const [0, .2, .35, .5, .65, .8, 1]));
+      c.restore();
+      c.restore();
+    }
+    // Funkeln
+    for (final s in _st) {
+      final a = math.max(0.0, math.sin(T * s[4] + s[3]));
+      if (a < .05) continue;
+      final o = Offset(s[0] * W, s[1] * H), rr = s[2] * (1 + a) * k;
+      final col = Color.fromRGBO(255, 240, 200, (.9 * a).clamp(0, 1));
+      final pt = Paint()..color = col;
+      c.drawPath(
+          Path()
+            ..moveTo(o.dx, o.dy - rr * 3)
+            ..quadraticBezierTo(o.dx, o.dy, o.dx + rr * 3, o.dy)
+            ..quadraticBezierTo(o.dx, o.dy, o.dx, o.dy + rr * 3)
+            ..quadraticBezierTo(o.dx, o.dy, o.dx - rr * 3, o.dy)
+            ..quadraticBezierTo(o.dx, o.dy, o.dx, o.dy - rr * 3)
+            ..close(),
+          pt);
+      c.drawCircle(o, rr * 2.5, Paint()..shader = ui.Gradient.radial(o, rr * 2.5, [col.withValues(alpha: .4 * a), col.withValues(alpha: 0)]));
+    }
+  }
+}

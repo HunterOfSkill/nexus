@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../cardlookup.dart';
 import '../catalog.dart';
 import '../knife.dart';
 import '../main.dart' show app, gold;
@@ -89,6 +90,32 @@ class _EditScreenState extends State<EditScreen> {
         if (mounted) setState(() => uploading--);
       }
     }
+  }
+
+  /// Sammelkarten: in TCGdex / Scryfall / YGOPRODeck suchen und die Felder ausfüllen
+  Future<void> _cardSearch() async {
+    final h = await showModalBottomSheet<CardHit>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => CardSearchSheet(game: sel['spiel'] ?? 'pokemon', query: name.text),
+    );
+    if (h == null || !mounted) return;
+    setState(() {
+      name.text = h.name;
+      sel['spiel'] = h.game;
+      void put(String k, String v) {
+        if (v.isNotEmpty && txt[k] != null) txt[k]!.text = v;
+      }
+
+      put('set', h.set);
+      put('nummer', h.number);
+      put('jahr', h.year);
+      if (h.value != null) put('wert', h.value!.toStringAsFixed(2));
+      if (h.rarity.isNotEmpty) sel['seltenheit'] = h.rarity;
+      if (h.lang.isNotEmpty) sel['sprache'] = h.lang;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Felder ausgefüllt – bitte kurz prüfen (z. B. Variante und Zustand).')));
   }
 
   Future<void> _save() async {
@@ -245,6 +272,15 @@ class _EditScreenState extends State<EditScreen> {
           const Text('Bis zu 8 Bilder. Mit ☆ legst du das Hauptbild fest.', style: TextStyle(color: Colors.white54, fontSize: 12)),
           const SizedBox(height: 16),
           TextField(controller: name, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Name'), onChanged: (_) => setState(() {})),
+          if (c.key == 'sammelkarten')
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: OutlinedButton.icon(
+                onPressed: _cardSearch,
+                icon: const Icon(Icons.manage_search_rounded),
+                label: const Text('Karte in Datenbank suchen & ausfüllen'),
+              ),
+            ),
           if (p42 != null) Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [badge42a(p42), const SizedBox(width: 8), const Expanded(child: Text('automatisch aus den Angaben', style: TextStyle(fontSize: 12, color: Colors.white54)))])),
           for (final f in fields) Padding(padding: const EdgeInsets.only(top: 12), child: _field(f)),
           const SizedBox(height: 12),

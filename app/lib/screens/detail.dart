@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
@@ -140,6 +141,7 @@ class _DetailScreenState extends State<DetailScreen> {
               ]),
             ),
             if (it.cat == 'pflanzen') SensorPanel(item: it),
+            if (it.cat == 'sammelkarten' && (it.data['cert'] ?? '').trim().isNotEmpty && (it.data['grading'] ?? 'none') != 'none') _certButton(it),
             for (final r in rows)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -163,6 +165,27 @@ class _DetailScreenState extends State<DetailScreen> {
       },
     );
   }
+}
+
+/// Sammelkarten: Zertifikat bei der Grading-Firma prüfen
+Widget _certButton(Item it) {
+  final g = it.data['grading'] ?? '';
+  final n = (it.data['cert'] ?? '').trim();
+  const names = {'psa': 'PSA', 'bgs': 'BGS', 'cgc': 'CGC', 'sgc': 'SGC', 'tag': 'TAG', 'ace': 'ACE'};
+  final firm = names[g] ?? 'Grading';
+  final url = g == 'psa'
+      ? 'https://www.psacard.com/cert/${Uri.encodeComponent(n)}'
+      : g == 'cgc'
+          ? 'https://www.cgccards.com/certlookup/${Uri.encodeComponent(n)}/'
+          : 'https://www.google.com/search?q=${Uri.encodeQueryComponent('$firm Zertifikat $n')}';
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+    child: OutlinedButton.icon(
+      onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+      icon: const Text('🏅', style: TextStyle(fontSize: 18)),
+      label: Text('Zertifikat $n bei $firm prüfen'),
+    ),
+  );
 }
 
 /// Bild-Vollansicht: zwei Finger zoomen, Doppeltipp, seitlich wischen blättert, nach unten wischen schließt

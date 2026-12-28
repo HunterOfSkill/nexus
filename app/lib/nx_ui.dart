@@ -26,7 +26,7 @@ const catBase = <String, Color>{
 };
 const nxFg = Color(0xFFF1F5F3);
 const nxGold = Color(0xFFF2C94C);
-const bgKeys = ['alle', 'messer', 'pflanzen', 'filme', 'schuhe', 'filament', 'werkzeug', 'rezepte'];
+const bgKeys = ['alle', 'messer', 'pflanzen', 'filme', 'schuhe', 'filament', 'werkzeug', 'rezepte', 'sammelkarten'];
 
 Color baseOf(NxCategory? c) => catBase[c?.key] ?? c?.color ?? const Color(0xFFB8893A);
 Color lighter(Color c, double t) => Color.lerp(c, Colors.white, t)!;
@@ -234,6 +234,7 @@ class _Fx extends CustomPainter {
   static final LacesFx _laces = LacesFx();
   static final RainFx _rain = RainFx();
   static final FireflyFx _ffly = FireflyFx();
+  static final HoloFx _holo = HoloFx();
   static String _lastCat = '';
 
   TextPainter _glyph(String ch, double size, Color col) {
@@ -306,6 +307,10 @@ class _Fx extends CustomPainter {
         {
           // wie auf der Webseite: schwebende, drehende Spulen und ein druckendes Hotend mit Lüfter
           _fil.paint(canvas, size, sec, still: still);
+        }
+      case 'sammelkarten':
+        {
+          _holo.paint(canvas, size, sec, still: still);
         }
       case 'schuhe':
         {
@@ -586,7 +591,7 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
   String _k = 'alle';
   bool _pre = false;
 
-  String get _key => bgKeys.contains(widget.cat) ? widget.cat : 'alle';
+  String get _key => LogoMeta.all.containsKey(widget.cat) ? widget.cat : 'alle';
   String _path(int i) => 'assets/logo/anim/$_k/${i.toString().padLeft(3, '0')}.webp';
 
   @override
@@ -901,6 +906,8 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
       if (!has('sprache') && has('jahr')) ch('📅', d['jahr']!);
       final n = int.tryParse(d['anzahl'] ?? '') ?? 0;
       if (n > 1) ch('📦', '$n Stück');
+      final wv = double.tryParse((d['wert'] ?? '').replaceAll(',', '.'));
+      if (wv != null && wv > 0) ch('📈', 'Wert ca. ${wv.toStringAsFixed(2).replaceAll('.', ',')} €');
     }
     case 'schuhe': {
       if (has('groesse')) ch('📐', 'EU ${d['groesse']}', hi: true);
