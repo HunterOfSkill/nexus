@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -57,7 +58,8 @@ class _EditScreenState extends State<EditScreen> {
 
   Future<void> _pick() async {
     if (images.length >= 8) return;
-    final src = await showModalBottomSheet<ImageSource>(
+    // im Browser zeigt das System schon eine eigene Auswahl (Mediathek / Foto aufnehmen / Dateien) – dann nicht zweimal fragen
+    final src = kIsWeb ? ImageSource.gallery : await showModalBottomSheet<ImageSource>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
