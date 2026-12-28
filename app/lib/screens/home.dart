@@ -363,7 +363,7 @@ class _HomeState extends State<Home> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white24)),
-                              child: const Text('V2.4.1', style: TextStyle(color: nxFg, fontSize: 13)),
+                              child: const Text('V2.4.2', style: TextStyle(color: nxFg, fontSize: 13)),
                             ),
                           ],
                           const SizedBox(width: 12),
