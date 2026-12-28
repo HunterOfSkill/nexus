@@ -9,7 +9,7 @@ import '../demo_store.dart';
 import '../sensor.dart';
 import '../store.dart';
 import 'edit.dart';
-import '../nx_ui.dart' show NxBackground;
+import '../nx_ui.dart' show NxBackground, PullToClose;
 import 'home.dart' show ItemThumb, badge42a, p42aOf;
 
 class DetailScreen extends StatefulWidget {
@@ -76,6 +76,8 @@ class _DetailScreenState extends State<DetailScreen> {
         return NxBackground(
           cat: it.cat,
           scrim: .45,
+          // nach unten wischen (oben in der Karte) schließt sie – wie bei den Einstellungen
+          child: PullToClose(
           child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
@@ -97,7 +99,7 @@ class _DetailScreenState extends State<DetailScreen> {
               }),
             ],
           ),
-          body: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
+          body: ListView(physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()), padding: const EdgeInsets.only(bottom: 40), children: [
             if (it.images.isNotEmpty)
               AspectRatio(
                 aspectRatio: 4 / 3,
@@ -157,7 +159,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 ]),
               ),
           ]),
-        ));
+        )));
       },
     );
   }
