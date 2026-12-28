@@ -494,7 +494,12 @@ class CatBar extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     // ein Wort wird nie mitten getrennt: zu lange Namen werden etwas kleiner geschrieben
-                    child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${cat.name} ($count)', maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15))),
+                    child: cat.name.length <= 9
+                        ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${cat.name} ($count)', maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15)))
+                        : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(cat.name, maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15))),
+                            Text('($count)', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15)),
+                          ]),
                   ),
                 ),
               ),
