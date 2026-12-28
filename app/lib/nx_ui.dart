@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'catalog.dart';
 import 'nx_fx.dart';
+import 'nx_theme.dart';
 import 'store.dart';
 
 /// Design wie auf der Webseite: Hintergrund je Kategorie, Glas-Knöpfe, farbige Leisten, Karten.
@@ -26,7 +27,7 @@ const catBase = <String, Color>{
 };
 const nxFg = Color(0xFFF1F5F3);
 const nxGold = Color(0xFFF2C94C);
-const bgKeys = ['alle', 'messer', 'pflanzen', 'filme', 'schuhe', 'filament', 'werkzeug', 'rezepte', 'sammelkarten'];
+const bgKeys = ['alle', 'messer', 'pflanzen', 'filme', 'schuhe', 'filament', 'werkzeug', 'rezepte', 'sammelkarten', 'games', 'buecher', 'figuren'];
 
 Color baseOf(NxCategory? c) => catBase[c?.key] ?? c?.color ?? const Color(0xFFB8893A);
 Color lighter(Color c, double t) => Color.lerp(c, Colors.white, t)!;
@@ -190,7 +191,10 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
         ),
       ),
       if (k == 'filme') IgnorePointer(child: _FilmReels(anim: _c, still: look.still)),
-      if (!look.still || k == 'schuhe' || k == 'filament' || k == 'pflanzen') IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, k, still: look.still), size: Size.infinite))),
+      // eigene Kategorien: Grundbild „Alle“, in ihrer Farbe eingefärbt
+      if (!bgKeys.contains(widget.cat) && nxCatColor?.call(widget.cat) != null)
+        IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [nxCatColor!(widget.cat)!.withValues(alpha: .30), nxCatColor!(widget.cat)!.withValues(alpha: .12), Colors.black.withValues(alpha: .25)])))),
+      if (!look.still || k == 'schuhe' || k == 'filament' || k == 'pflanzen') IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Fx(_c, bgKeys.contains(widget.cat) ? k : widget.cat, still: look.still), size: Size.infinite))),
       if (widget.scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: widget.scrim)),
       widget.child,
     ]);
@@ -235,6 +239,7 @@ class _Fx extends CustomPainter {
   static final RainFx _rain = RainFx();
   static final FireflyFx _ffly = FireflyFx();
   static final HoloFx _holo = HoloFx();
+  static final FloatFx _float = FloatFx();
   static String _lastCat = '';
 
   TextPainter _glyph(String ch, double size, Color col) {
@@ -376,9 +381,18 @@ class _Fx extends CustomPainter {
             _glow(canvas, Offset(x, y), 1.4 + rnd.nextDouble(), const Color(0xFFFFD9A0), .55);
           }
         }
+      case 'games':
+      case 'buecher':
+      case 'figuren':
+        _float.paint(canvas, size, sec, cat, still: still);
       default:
+        if (!bgKeys.contains(cat)) {
+          // eigene Kategorien: zum Namen passende Gegenstände schweben (wie auf der Webseite)
+          _float.paint(canvas, size, sec, cat, still: still);
+          break;
+        }
         {
-          // Schuhe und eigene Kategorien: weiche Lichtpunkte ziehen schräg vorbei
+          // weiche Lichtpunkte ziehen schräg vorbei
           for (var i = 0; i < 30; i++) {
             final x0 = rnd.nextDouble(), y0 = rnd.nextDouble(), sp = .01 + rnd.nextDouble() * .02;
             final x = w * _f(x0 + sec * sp);
@@ -659,6 +673,17 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    // Kategorien ohne gezeichnete Logo-Animation: NEXUS passend zur Kategorie gestaltet
+    if (widget.cat != 'alle' && !LogoMeta.all.containsKey(widget.cat)) {
+      final themed = ThemedLogo(key: ValueKey('tl${widget.cat}'), cat: widget.cat, height: widget.height, still: look.still);
+      if (DateTime.now().month != 12) return themed;
+      final hh = widget.height;
+      final hw = hh * .78;
+      return Stack(clipBehavior: Clip.none, children: [
+        themed,
+        Positioned(left: hh * .3 - hw * .5, top: 4 + hh * .1 - hw * .78, child: IgnorePointer(child: Transform.rotate(angle: -.24, alignment: Alignment.bottomCenter, child: CustomPaint(size: Size(hw, hw * .82), painter: _SantaHat())))),
+      ]);
+    }
     final m = LogoMeta.all[_k];
     if (m == null) return SizedBox(height: widget.height);
     final i = math.min(m.frames - 1, (_c.value * m.frames).floor());

@@ -1,0 +1,232 @@
+// Kategorie-Themen für Kategorien ohne eigene gezeichnete Animation:
+// schwebende, zum Thema passende Gegenstände im Hintergrund und ein passend gestalteter NEXUS-Schriftzug.
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+/// Von der App gesetzt: Name und Farbe einer Kategorie (auch eigener Kategorien)
+String Function(String key)? nxCatName;
+Color? Function(String key)? nxCatColor;
+
+const nxThemeEmoji = <String, List<String>>{
+  'games': ['🎮', '🕹️', '👾', '💿', '🏆', '🎲', '⭐'],
+  'buecher': ['📚', '📖', '📕', '✒️', '🔖', '📜', '💭'],
+  'figuren': ['🦸', '🤖', '🧸', '🐉', '👽', '🗿', '⭐'],
+};
+
+const nxEmoMap = <List<Object>>[
+  [r'tasche|rucksack|bag\b|koffer', ["👜", "🎒", "🧳"]],
+  [r'brille|glasses|sonnenbrill', ["👓", "🕶️"]],
+  [r'hut\b|hüte|mütze|kappe|\bcaps?\b|hats?\b', ["🧢", "🎩", "👒"]],
+  [r'parfum|duft|perfume', ["🧴", "🌸", "💐"]],
+  [r'kerze|candle', ["🕯️", "✨"]],
+  [r'schlüssel|key\b|keys\b', ["🗝️", "🔑"]],
+  [r'stift|füller|kugelschreiber|pen\b|pens\b', ["🖊️", "✒️", "🖋️"]],
+  [r'werkzeug|tool|hammer|schraub|bohr', ["🔧", "🔨", "🪛", "🔩"]],
+  [r'angel|fishing', ["🎣", "🐟"]],
+  [r'camping|zelt|tent', ["⛺", "🔥", "🌲"]],
+  [r'wander|berg|hiking|mountain', ["⛰️", "🥾", "🌲"]],
+  [r'pilz|mushroom', ["🍄", "🌲"]],
+  [r'käse|cheese', ["🧀", "🥖"]],
+  [r'bonbon|candy|süßigkeit|gummibär', ["🍬", "🍭", "🍫"]],
+  [r'pizza|burger|pasta|nudel', ["🍕", "🍔", "🍝"]],
+  [r'eis\b|ice cream|eiscreme', ["🍦", "🍨"]],
+  [r'brot|bread|bäcker', ["🥖", "🥐", "🍞"]],
+  [r'obst|frucht|fruit|apfel|apple', ["🍎", "🍊", "🍇", "🍓"]],
+  [r'teddy|puppe|plüsch|stofftier|doll', ["🧸", "🎀", "⭐"]],
+  [r'ritter|mittelalter|knight|schwert|sword|schild', ["🛡️", "⚔️", "🏰"]],
+  [r'pirat|pirate', ["🏴‍☠️", "⚓", "💰"]],
+  [r'dino', ["🦖", "🦕", "🌿"]],
+  [r'flugzeug|flieger|plane|aviation|luftfahrt', ["✈️", "☁️", "🛩️"]],
+  [r'schiff|boot|ship|boat|segel', ["⛵", "🚢", "⚓"]],
+  [r'zug\b|eisenbahn|train|lok', ["🚂", "🚃", "🛤️"]],
+  [r'rakete|rocket', ["🚀", "⭐"]],
+  [r'globus|reise|travel|urlaub|souvenir|länder', ["🌍", "✈️", "🧳", "🗺️"]],
+  [r'magnet', ["🧲", "⭐"]],
+  [r'sticker|aufkleber', ["⭐", "🌈", "💫"]],
+  [r'pin\b|pins\b|anstecker|button', ["📍", "⭐", "📌"]],
+  [r'medaille|pokal|trophäe|trophy|orden\b|auszeichnung', ["🏆", "🥇", "🎖️"]],
+  [r'schnee|winter|snow', ["❄️", "⛄", "☃️"]],
+  [r'feuer|fire|feuerzeug|lighter', ["🔥", "✨"]],
+  [r'muschel|strand|beach|shell', ["🐚", "🌊", "🏖️"]],
+  [r'sonne|sun\b|solar', ["☀️", "🌤️"]],
+  [r'regenschirm|umbrella', ["☂️", "🌧️"]],
+  [r'ostern|easter|\bei\b|eier', ["🥚", "🐣", "🐰"]],
+  [r'weihnacht|christmas|xmas', ["🎄", "⭐", "🎁"]],
+  [r'halloween|kürbis|pumpkin', ["🎃", "👻", "🦇"]],
+  [r'herz|liebe|love|heart', ["❤️", "💕", "💖"]],
+  [r'kleid|mode|fashion|shirt|kleidung|jacke|hose|clothes', ["👕", "👗", "🧥"]],
+  [r'socke|sock', ["🧦", "🧶"]],
+  [r'wolle|strick|knit|häkel|nähen|stoff', ["🧶", "🧵", "🪡"]],
+  [r'blume|flower|blüte|garten|garden', ["🌸", "🌼", "🌷", "🌻"]],
+  [r'baum|tree|wald|forest', ["🌲", "🌳", "🍂"]],
+  [r'vogel|bird', ["🐦", "🪶"]],
+  [r'biene|bee|honig|honey', ["🐝", "🍯"]],
+  [r'zahn|dental', ["🦷", "✨"]],
+  [r'medizin|arzt|health|gesundheit', ["💊", "🩺", "❤️"]],
+  [r'kamera|camera|foto|photo', ["📷", "🎞️", "📸"]],
+  [r'radio|funk', ["📻", "📡"]],
+  [r'telefon|phone', ["📞", "📱"]],
+  [r'lampe|licht|lamp|light', ["💡", "✨"]],
+  [r'waffe|weapon|pistole', ["🎯", "🛡️"]],
+  [r'tarot|magie|magic|zauber|hexe|witch', ["🔮", "✨", "🌙"]],
+  [r'spiegel|mirror', ["🪞", "✨"]],
+  [r'vase|keramik|ceramic|töpfer|pottery', ["🏺", "🌿"]],
+  [r'kunst|painting|gemälde', ["🎨", "🖼️"]],
+  [r'film|kino|movie', ["🎬", "🍿"]],
+  [r'anime|japan|asia|asien', ["🎌", "🍣", "🏮"]],
+  [r'hund|dog', ["🐶", "🦴"]],
+  [r'katze|cat\b', ["🐱", "🐟"]],
+  [r'pferd|horse', ["🐴", "🍎"]],
+];
+
+List<String> nxEmojiFor(String key) {
+  final t = nxThemeEmoji[key];
+  if (t != null) return t;
+  final n = (nxCatName?.call(key) ?? key).toLowerCase();
+  for (final e in nxEmoMap) {
+    if (RegExp(e[0] as String).hasMatch(n)) return [...(e[1] as List).cast<String>(), '✨'];
+  }
+  return const ['⭐', '✨', '💫'];
+}
+
+/// schwebende Gegenstände (Emoji) – steigen langsam auf, schaukeln und drehen sich leicht
+class FloatFx {
+  String _key = '';
+  List<String> _em = const [];
+  final List<List<double>> _p = []; // x y size speed sway phase rot emojiIndex
+  final _r = math.Random(9);
+  final Map<String, ui.Picture> _pics = {};
+  double acc = 0;
+  double? last;
+
+  ui.Picture _pic(String e, double s) => _pics.putIfAbsent('$e$s', () {
+        final r = ui.PictureRecorder();
+        final c = Canvas(r);
+        final tp = TextPainter(text: TextSpan(text: e, style: TextStyle(fontSize: s)), textDirection: TextDirection.ltr)..layout();
+        tp.paint(c, Offset(-tp.width / 2, -tp.height / 2));
+        return r.endRecording();
+      });
+
+  void paint(Canvas c, Size size, double tt, String key, {bool still = false}) {
+    if (key != _key) {
+      _key = key;
+      _em = nxEmojiFor(key);
+      _p.clear();
+      final n = size.width >= 600 ? 18 : 13;
+      for (var i = 0; i < n; i++) {
+        _p.add([_r.nextDouble(), _r.nextDouble(), [26.0, 34.0, 44.0, 56.0][_r.nextInt(4)] * (size.width >= 600 ? 1.3 : 1), .012 + _r.nextDouble() * .02, 10 + _r.nextDouble() * 22, _r.nextDouble() * 6.28, (_r.nextDouble() - .5) * .8, (_r.nextInt(_em.length)).toDouble()]);
+      }
+    }
+    final ms = tt * 1000;
+    var dt = last == null ? 16.0 : ms - last!;
+    if (dt < 0 || dt > 50) dt = dt < 0 ? 16 : 50;
+    last = ms;
+    if (!still) acc += dt / 1000;
+    final T = acc, W = size.width, H = size.height;
+    final col = nxCatColor?.call(key) ?? const Color(0xFFE6C34A);
+    for (final q in _p) {
+      var y = (q[1] - T * q[3]) % 1.15;
+      if (y < 0) y += 1.15;
+      final py = (y - .075) * H;
+      final px = q[0] * W + math.sin(T * .5 + q[5]) * q[4];
+      final s = q[2];
+      // weicher Schein in Kategoriefarbe hinter dem Gegenstand
+      c.drawCircle(Offset(px, py), s * .9, Paint()..shader = ui.Gradient.radial(Offset(px, py), s * .9, [col.withValues(alpha: .22), col.withValues(alpha: 0)]));
+      c.save();
+      c.translate(px, py);
+      c.rotate(q[6] + math.sin(T * .7 + q[5]) * .25);
+      c.saveLayer(Rect.fromCircle(center: Offset.zero, radius: s), Paint()..color = const Color(0x8C000000));
+      c.drawPicture(_pic(_em[q[7].toInt() % _em.length], s));
+      c.restore();
+      c.restore();
+    }
+  }
+}
+
+/// NEXUS-Schriftzug passend zur Kategorie (für Kategorien ohne eigene Logo-Animation)
+class ThemedLogo extends StatefulWidget {
+  const ThemedLogo({super.key, required this.cat, required this.height, this.still = false});
+  final String cat;
+  final double height;
+  final bool still;
+  @override
+  State<ThemedLogo> createState() => _ThemedLogoState();
+}
+
+class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) _style() {
+    switch (widget.cat) {
+      case 'sammelkarten':
+        return (cols: const [Color(0xFFFF6FD8), Color(0xFFFFE066), Color(0xFF7CFFB2), Color(0xFF6FD3FF), Color(0xFFB48CFF), Color(0xFFFF6FD8)], glow: const [Shadow(color: Color(0x99FFFFFF), blurRadius: 14)], w: FontWeight.w900, ls: 3, family: null);
+      case 'games':
+        return (cols: const [Color(0xFF39F3FF), Color(0xFFB04DFF), Color(0xFFFF3DCB), Color(0xFF39F3FF)], glow: const [Shadow(color: Color(0xCC39F3FF), blurRadius: 16), Shadow(color: Color(0x99FF3DCB), blurRadius: 28)], w: FontWeight.w900, ls: 5, family: 'monospace');
+      case 'buecher':
+        return (cols: const [Color(0xFF8A6420), Color(0xFFF7DD8A), Color(0xFFB8862B), Color(0xFFFFF1C2), Color(0xFF8A6420)], glow: const [Shadow(color: Color(0x88000000), blurRadius: 4, offset: Offset(0, 2)), Shadow(color: Color(0x66E8C060), blurRadius: 14)], w: FontWeight.w800, ls: 4, family: 'serif');
+      case 'figuren':
+        return (cols: const [Color(0xFFFF5FA8), Color(0xFFFFC2E0), Color(0xFFFF8A3D), Color(0xFFFF5FA8)], glow: const [Shadow(color: Color(0x99FF5FA8), blurRadius: 16)], w: FontWeight.w900, ls: 3, family: null);
+      default:
+        final c = nxCatColor?.call(widget.cat) ?? const Color(0xFFE6C34A);
+        final hi = Color.lerp(c, Colors.white, .55)!, lo = Color.lerp(c, Colors.black, .25)!;
+        return (cols: [lo, hi, c, hi, lo], glow: [Shadow(color: c.withValues(alpha: .6), blurRadius: 16)], w: FontWeight.w900, ls: 3, family: null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = _style();
+    final fs = widget.height * .82;
+    final base = TextStyle(fontSize: fs, fontWeight: st.w, letterSpacing: st.ls, height: 1, fontFamily: st.family);
+    return SizedBox(
+      height: widget.height + 8,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            final p = _c.value;
+            return Stack(children: [
+              // Leuchten
+              Text('NEXUS', style: base.copyWith(color: Colors.transparent, shadows: st.glow)),
+              // Farbverlauf wandert über die Buchstaben
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (r) => LinearGradient(
+                  begin: Alignment(-1 + p * 2 - 1, -.4),
+                  end: Alignment(1 + p * 2 - 1, .4),
+                  colors: st.cols,
+                  tileMode: TileMode.mirror,
+                ).createShader(r),
+                child: Text('NEXUS', style: base.copyWith(color: Colors.white)),
+              ),
+              // Glanzlicht
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (r) {
+                  final x = -.3 + ((p * 1.6) % 1.6);
+                  return LinearGradient(colors: const [Color(0x00FFFFFF), Color(0x88FFFFFF), Color(0x00FFFFFF)], stops: [(x - .08).clamp(0, 1), x.clamp(0, 1), (x + .08).clamp(0, 1)]).createShader(r);
+                },
+                child: Text('NEXUS', style: base.copyWith(color: Colors.white)),
+              ),
+            ]);
+          },
+        ),
+      ),
+    );
+  }
+}

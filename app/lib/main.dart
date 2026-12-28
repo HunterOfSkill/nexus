@@ -7,6 +7,7 @@ import 'catalog.dart';
 import 'firebase_options.dart';
 import 'iap.dart';
 import 'nx_fx.dart' show LacesFx, RainFx;
+import 'nx_theme.dart' show nxCatName, nxCatColor;
 import 'nx_ui.dart' show look, LogoMeta;
 import 'screens/splash.dart';
 
@@ -28,6 +29,9 @@ Future<void> main() async {
   await Catalog.load();
   await app.init();
   iap.app = app;
+  // Name und Farbe der Kategorien für Hintergründe und NEXUS-Schriftzug (auch eigene Kategorien)
+  nxCatName = (k) => app.store.cat(k)?.name ?? k;
+  nxCatColor = (k) => app.store.cat(k)?.color;
   iap.init();
   runApp(const NexusApp());
 }
