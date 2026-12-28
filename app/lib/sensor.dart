@@ -767,32 +767,35 @@ class _SensorListState extends State<SensorList> {
   /// kompakte Zeile: wenig Höhe, damit viele Pflanzen auf einen Blick passen
   Widget _row(Item it) {
     final s = sensors.of(it);
-    final sub = <InlineSpan>[];
+    // zwei feste Zeilen: oben Nummer + Zustand, unten Akku · Temperatur · Gießen – kein Wert wird mehr zerrissen
+    final l1 = <InlineSpan>[], l2 = <InlineSpan>[];
     Widget v;
-    TextStyle st([Color? c, FontWeight? fw]) => TextStyle(color: c ?? snMu, fontSize: 12, fontWeight: fw);
-    void add(String t, TextStyle style) {
-      if (sub.isNotEmpty) sub.add(TextSpan(text: '  ·  ', style: st()));
-      sub.add(TextSpan(text: t, style: style));
+    TextStyle st([Color? c, FontWeight? fw]) => TextStyle(color: c ?? snMu, fontSize: 12.5, fontWeight: fw);
+    void add(List<InlineSpan> l, String t, TextStyle style) {
+      if (l.isNotEmpty) l.add(TextSpan(text: '   ', style: st()));
+      l.add(TextSpan(text: t.replaceAll(' ', '\u00A0'), style: style));
     }
 
     final nm = sensors.name(it);
-    if (nm.isNotEmpty) add(nm, st(const Color(0xFFEEF3F0), FontWeight.w700));
+    if (nm.isNotEmpty) add(l1, nm, st(const Color(0xFFEEF3F0), FontWeight.w700));
     if (s != null) {
       final m = Sensors.m(s), lv = sensors.lvl(it, m), old = Sensors.age(s) > Sensors.old, b = Sensors.bat(s), t = Sensors.tmp(s);
-      add(Sensors.stTxt(lv), st(lvCol(lv)));
-      if (b != null) add('🔋 $b %', st(b <= Sensors.low ? snDry : null));
-      if (t != null && !old) add('🌡 ${Sensors.tmpTxt(t)}', st());
+      add(l1, old ? 'keine neuen Werte' : Sensors.stTxt(lv), st(old ? null : lvCol(lv), FontWeight.w600));
+      if (b != null) add(l2, '🔋 $b %', st(b <= Sensors.low ? snDry : null));
+      if (t != null && !old) add(l2, '🌡 ${Sensors.tmpTxt(t)}', st());
       if (!old) {
         final pg = sensors.prog(it);
         final pt = Sensors.progTxt(pg, short: true);
-        if (pt.isNotEmpty) add('⏳ $pt', st(dueCol(Sensors.dueCls(pg)), Sensors.dueCls(pg) == 'due1' ? FontWeight.w600 : null));
+        if (pt.isNotEmpty) add(l2, '⏳ $pt', st(dueCol(Sensors.dueCls(pg)), Sensors.dueCls(pg) == 'due1' ? FontWeight.w600 : null));
       }
-      if (old) add('keine neuen Werte', st());
       v = Opacity(opacity: old ? .55 : 1, child: Text('$m %', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: lvCol(lv))));
     } else {
-      add('Sensor sendet gerade nichts', st());
+      add(l1, 'Sensor sendet gerade nichts', st());
       v = const Text('–', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: snMu));
     }
+    Widget line(List<InlineSpan> l) => l.isEmpty
+        ? const SizedBox.shrink()
+        : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text.rich(TextSpan(children: l), maxLines: 1, softWrap: false));
     return GestureDetector(
       onTap: () => widget.onOpen(it),
       child: Container(
@@ -812,7 +815,9 @@ class _SensorListState extends State<SensorList> {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(it.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, height: 1.2)),
               const SizedBox(height: 2),
-              Text.rich(TextSpan(children: sub), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.3)),
+              line(l1),
+              const SizedBox(height: 2),
+              line(l2),
             ]),
           ),
           const SizedBox(width: 6),
