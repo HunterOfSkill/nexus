@@ -493,7 +493,8 @@ class CatBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('${cat.name} ($count)', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15)),
+                    // ein Wort wird nie mitten getrennt: zu lange Namen werden etwas kleiner geschrieben
+                    child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${cat.name} ($count)', maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15))),
                   ),
                 ),
               ),
