@@ -176,7 +176,7 @@ class _EditScreenState extends State<EditScreen> {
         isExpanded: true,
         decoration: InputDecoration(labelText: f.label),
         items: [
-          const DropdownMenuItem(value: '', child: Text('–')),
+          DropdownMenuItem(value: '', child: Text('${f.label} – keine Angabe', overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontStyle: FontStyle.italic))),
           for (final o in f.options) DropdownMenuItem(value: o.key, child: Text(o.label, overflow: TextOverflow.ellipsis)),
         ],
         onChanged: (x) => setState(() {
