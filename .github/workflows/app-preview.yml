@@ -35,6 +35,9 @@ jobs:
           rm -rf test
           flutter pub get
           flutter build web --release --no-web-resources-cdn --base-href /nexus/preview/
+          # farbige Emojis im Browser (sonst Kästchen / schwarz-weiß)
+          sed -i 's/_flutter.loader.load({/_flutter.loader.load({config:{useColorEmoji:true},/' build/web/flutter_bootstrap.js
+          grep -c useColorEmoji build/web/flutter_bootstrap.js
 
       - name: Vorschau veröffentlichen
         run: |
