@@ -100,6 +100,7 @@ class FloatFx {
   final Map<String, ui.Picture> _pics = {};
   double acc = 0;
   double? last;
+  int _lastClear = -1;
 
   ui.Picture _pic(String e, double s) => _pics.putIfAbsent('$e$s', () {
         final r = ui.PictureRecorder();
@@ -124,6 +125,12 @@ class FloatFx {
     if (dt < 0 || dt > 50) dt = dt < 0 ? 16 : 50;
     last = ms;
     if (!still) acc += dt / 1000;
+    // Im Browser lädt die Emoji-Schrift erst nach – zwischengespeicherte Bilder
+    // in den ersten 30 s regelmäßig neu zeichnen, sonst bleiben leere Kästchen stehen.
+    if (acc < 30 && (acc * 2).floor() != _lastClear) {
+      _lastClear = (acc * 2).floor();
+      _pics.clear();
+    }
     final T = acc, W = size.width, H = size.height;
     final col = nxCatColor?.call(key) ?? const Color(0xFFE6C34A);
     for (final q in _p) {
