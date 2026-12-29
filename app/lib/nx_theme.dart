@@ -101,6 +101,7 @@ class FloatFx {
   double acc = 0;
   double? last;
   int _lastClear = -1;
+  double _since = 0;
 
   ui.Picture _pic(String e, double s) => _pics.putIfAbsent('$e$s', () {
         final r = ui.PictureRecorder();
@@ -113,6 +114,8 @@ class FloatFx {
   void paint(Canvas c, Size size, double tt, String key, {bool still = false}) {
     if (key != _key) {
       _key = key;
+      _since = 0;
+      _lastClear = -1;
       _em = nxEmojiFor(key);
       _p.clear();
       final n = size.width >= 600 ? 18 : 13;
@@ -127,8 +130,9 @@ class FloatFx {
     if (!still) acc += dt / 1000;
     // Im Browser lädt die Emoji-Schrift erst nach – zwischengespeicherte Bilder
     // in den ersten 30 s regelmäßig neu zeichnen, sonst bleiben leere Kästchen stehen.
-    if (acc < 30 && (acc * 2).floor() != _lastClear) {
-      _lastClear = (acc * 2).floor();
+    _since += dt / 1000;
+    if (_since < 30 && (_since * 2).floor() != _lastClear) {
+      _lastClear = (_since * 2).floor();
       _pics.clear();
     }
     final T = acc, W = size.width, H = size.height;
