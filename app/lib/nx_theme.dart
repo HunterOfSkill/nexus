@@ -3,7 +3,9 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 /// Von der App gesetzt: Name und Farbe einer Kategorie (auch eigener Kategorien)
 String Function(String key)? nxCatName;
@@ -103,6 +105,19 @@ class FloatFx {
   int _lastClear = -1;
   double _since = 0;
 
+  // Im Browser fehlen oft passende Emoji-Schriften (Kästchen) – dort mitgelieferte Emoji-Bilder zeichnen.
+  static final Map<String, ui.Image?> _imgs = {};
+  static String _emName(String e) => e.runes.where((r) => r != 0xFE0F).map((r) => r.toRadixString(16)).join('_');
+  ui.Image? _img(String e) {
+    if (_imgs.containsKey(e)) return _imgs[e];
+    _imgs[e] = null;
+    rootBundle.load('assets/emoji/${_emName(e)}.png').then((d) async {
+      final codec = await ui.instantiateImageCodec(d.buffer.asUint8List());
+      _imgs[e] = (await codec.getNextFrame()).image;
+    }).catchError((_) {});
+    return null;
+  }
+
   ui.Picture _pic(String e, double s) => _pics.putIfAbsent('$e$s', () {
         final r = ui.PictureRecorder();
         final c = Canvas(r);
@@ -149,7 +164,16 @@ class FloatFx {
       c.translate(px, py);
       c.rotate(q[6] + math.sin(T * .7 + q[5]) * .25);
       c.saveLayer(Rect.fromCircle(center: Offset.zero, radius: s), Paint()..color = const Color(0x8C000000));
-      c.drawPicture(_pic(_em[q[7].toInt() % _em.length], s));
+      final e = _em[q[7].toInt() % _em.length];
+      if (kIsWeb) {
+        final im = _img(e);
+        if (im != null) {
+          final d = s * 1.05;
+          c.drawImageRect(im, Rect.fromLTWH(0, 0, im.width.toDouble(), im.height.toDouble()), Rect.fromCenter(center: Offset.zero, width: d, height: d), Paint()..filterQuality = FilterQuality.medium);
+        }
+      } else {
+        c.drawPicture(_pic(e, s));
+      }
       c.restore();
       c.restore();
     }
