@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,6 +14,7 @@ import 'paywall.dart';
 import '../nx_ui.dart' show NxBackground, fieldEmoji;
 import '../nx_theme.dart' show NxEmoji, nxFieldEmoji;
 import '../sensor.dart' show sensors, Sensors;
+import '../spool.dart';
 
 /// Eintrag anlegen oder bearbeiten – Felder kommen aus der Kategorie (wie auf der Webseite)
 class EditScreen extends StatefulWidget {
@@ -106,14 +109,61 @@ class _EditScreenState extends State<EditScreen> {
     for (final f in files.take(8 - images.length)) {
       setState(() => uploading++);
       try {
-        final id = await widget.store.uploadPhoto(await f.readAsBytes());
+        final bytes = await f.readAsBytes();
+        final id = await widget.store.uploadPhoto(bytes);
         setState(() => images.add(id));
+        // Filament: Marke, Material und Farbe automatisch vom Foto der Rolle erkennen (nur beim ersten Bild der Auswahl)
+        if (c.key == 'filament' && f == files.first) _recognizeSpool(f.path, bytes);
       } catch (e) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Bild konnte nicht gespeichert werden: $e')));
       } finally {
         if (mounted) setState(() => uploading--);
       }
     }
+  }
+
+  /// Marken (und Hersteller usw.), die du in dieser Kategorie schon erfasst hast
+  List<String> _known(String key) {
+    final m = <String, String>{};
+    for (final it in widget.store.items) {
+      if (it.cat != c.key) continue;
+      final v = (it.data[key] ?? '').trim();
+      if (v.isNotEmpty) m.putIfAbsent(v.toLowerCase(), () => v);
+    }
+    final l = m.values.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return l;
+  }
+
+  bool recognizing = false;
+
+  Future<void> _recognizeSpool(String path, Uint8List bytes) async {
+    setState(() => recognizing = true);
+    final g = await SpoolRecognizer.recognize(path: path, bytes: bytes, myBrands: _known('marke'));
+    if (!mounted) return;
+    final filled = <String>[];
+    setState(() {
+      recognizing = false;
+      if (g.brand != null && (txt['marke']?.text.trim().isEmpty ?? false)) {
+        txt['marke']!.text = g.brand!;
+        filled.add(g.brand!);
+      }
+      final mf = c.fields.where((f) => f.key == 'material').firstOrNull;
+      if (g.material != null && !sel.containsKey('material') && mf != null && mf.options.any((o) => o.key == g.material)) {
+        sel['material'] = g.material!;
+        filled.add(mf.options.firstWhere((o) => o.key == g.material).label);
+      }
+      if (g.color != null && (txt['farbe']?.text.trim().isEmpty ?? false)) {
+        txt['farbe']!.text = g.color!;
+        if (g.colorHex != null) sel['farbhex'] = g.colorHex!;
+        filled.add(g.color!);
+      }
+      if (name.text.trim().isEmpty && filled.isNotEmpty) name.text = filled.join(' ');
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(filled.isEmpty
+          ? (SpoolRecognizer.canRead ? 'Auf dem Foto habe ich nichts Sicheres erkannt – fotografiere am besten das Etikett.' : 'Automatisch erkennen geht nur in der App (nicht im Browser).')
+          : '📷 Erkannt: ${filled.join(' · ')} – bitte kurz prüfen'),
+    ));
   }
 
   /// Sammelkarten: in TCGdex / Scryfall / YGOPRODeck suchen und die Felder ausfüllen
@@ -288,7 +338,7 @@ class _EditScreenState extends State<EditScreen> {
       label = mm.group(1)!;
       suffix = mm.group(2)!;
     }
-    return TextField(
+    final tf = TextField(
       controller: txt[f.key],
       style: _fs,
       maxLines: f.type == 'area' ? 8 : 1,
@@ -296,9 +346,33 @@ class _EditScreenState extends State<EditScreen> {
       textCapitalization: isNum ? TextCapitalization.none : TextCapitalization.sentences,
       keyboardType: isNum ? const TextInputType.numberWithOptions(decimal: true) : (f.type == 'area' ? TextInputType.multiline : TextInputType.text),
       decoration: _dec(label, _emo(f), suffix: suffix.isEmpty ? null : suffix),
-      onChanged: c.key == 'messer' ? (_) => setState(() {}) : null,
+      onChanged: (c.key == 'messer' || _remember.contains(f.key)) ? (_) => setState(() {}) : null,
     );
+    if (!_remember.contains(f.key)) return tf;
+    // schon erfasste Marken/Hersteller als Vorschläge zum Antippen
+    final cur = txt[f.key]!.text.trim().toLowerCase();
+    final sug = _known(f.key).where((v) => v.toLowerCase() != cur && (cur.isEmpty || v.toLowerCase().contains(cur))).take(12).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      tf,
+      if (sug.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final v in sug)
+              ActionChip(
+                label: Text(v, style: const TextStyle(fontSize: 13)),
+                visualDensity: VisualDensity.compact,
+                backgroundColor: c.color.withValues(alpha: .14),
+                side: BorderSide(color: c.color.withValues(alpha: .4)),
+                shape: const StadiumBorder(),
+                onPressed: () => setState(() => txt[f.key]!.text = v),
+              ),
+          ]),
+        ),
+    ]);
   }
+
+  static const _remember = {'marke', 'hersteller', 'publisher', 'verlag', 'serie', 'autor', 'regie', 'kueche', 'stahl', 'griff'};
 
   // ───────── Pflanzen: Gießen ─────────
   static int _wDef(String? w) => w == 'viel' ? 3 : (w == 'wenig' ? 14 : 7);
@@ -498,7 +572,8 @@ class _EditScreenState extends State<EditScreen> {
               ]),
             ),
             const SizedBox(height: 6),
-            const Text('Bis zu 8 Bilder. Mit ☆ legst du das Hauptbild fest.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+            Text(c.key == 'filament' ? 'Bis zu 8 Bilder. Foto vom Etikett → Marke, Material und Farbe werden erkannt.' : 'Bis zu 8 Bilder. Mit ☆ legst du das Hauptbild fest.', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            if (recognizing) Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.color)), const SizedBox(width: 10), const Text('Rolle wird erkannt …', style: TextStyle(color: Colors.white70, fontSize: 13))])),
             _section('✏️', 'NAME', [
               TextField(controller: name, style: const TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w600), textCapitalization: TextCapitalization.sentences, decoration: _dec('Name', '✏️'), onChanged: (_) => setState(() {})),
               if (c.key == 'sammelkarten')
