@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../cardlookup.dart';
 import '../catalog.dart';
@@ -64,6 +65,8 @@ class _EditScreenState extends State<EditScreen> {
     }
     txt.forEach((k, v) => m[k] = v.text);
     m.addAll(sel);
+    final rolle = m.remove('_rolle');
+    if (rolle != null && rolle.isNotEmpty) m['rolle'] = rolle;
     if (c.key == 'pflanzen' && sensors.on) {
       // Feuchtigkeitssensor + eigene Gieß-Grenze (wie auf der Webseite)
       final old = widget.item?.data['sensor'];
@@ -132,6 +135,71 @@ class _EditScreenState extends State<EditScreen> {
     }
     final l = m.values.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     return l;
+  }
+
+  /// Angefangene Rolle: gewogenes Gewicht − leere Rolle = Filament, das noch drauf ist.
+  /// Das Gewicht der leeren Rolle merkt sich die App je Marke (und beim Eintrag).
+  Future<void> _weighCalc() async {
+    final brand = (txt['marke']?.text ?? '').trim();
+    final prefs = await SharedPreferences.getInstance();
+    final saved = (widget.item?.data['rolle'] ?? '').isNotEmpty ? widget.item!.data['rolle']! : (sel['_rolle'] ?? (brand.isNotEmpty ? prefs.getString('spool_${brand.toLowerCase()}') : null) ?? '');
+    final total = TextEditingController();
+    final empty = TextEditingController(text: saved);
+    if (!mounted) return;
+    final res = await showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: const Color(0xFF14181E),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
+        child: StatefulBuilder(builder: (ctx, set) {
+          final t = double.tryParse(total.text.replaceAll(',', '.'));
+          final e = double.tryParse(empty.text.replaceAll(',', '.'));
+          final rest = t != null && e != null ? (t - e) : null;
+          return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Row(children: [NxEmoji('🧮', size: 20), SizedBox(width: 8), Text('Restmenge berechnen', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
+            const SizedBox(height: 6),
+            const Text('Leg die angefangene Rolle auf die Waage. Die App zieht das Gewicht der leeren Rolle ab.', style: TextStyle(color: Colors.white60, fontSize: 13)),
+            const SizedBox(height: 16),
+            TextField(controller: total, autofocus: true, style: _fs, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Rolle gewogen (mit Filament)', '⚖️', suffix: 'g'), onChanged: (_) => set(() {})),
+            const SizedBox(height: 12),
+            TextField(controller: empty, style: _fs, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec(brand.isEmpty ? 'Leere Rolle wiegt' : 'Leere Rolle ($brand) wiegt', '🧵', suffix: 'g'), onChanged: (_) => set(() {})),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final v in const [['Karton', '140'], ['Kunststoff klein', '180'], ['Kunststoff', '230'], ['Bambu Lab', '250']])
+                ActionChip(
+                  label: Text('${v[0]} · ${v[1]} g', style: const TextStyle(fontSize: 12)),
+                  visualDensity: VisualDensity.compact,
+                  shape: const StadiumBorder(),
+                  onPressed: () => set(() => empty.text = v[1]),
+                ),
+            ]),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: c.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(14), border: Border.all(color: c.color.withValues(alpha: .4))),
+              child: Text(
+                rest == null ? 'Noch drauf: –' : (rest < 0 ? 'Die leere Rolle ist schwerer als das gewogene Gewicht – bitte prüfen.' : 'Noch drauf: ${rest.round()} g Filament'),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: rest != null && rest < 0 ? const Color(0xFFFF7A6E) : c.color),
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton(
+              onPressed: rest == null || rest < 0 ? null : () => Navigator.pop(ctx, ['${rest.round()}', empty.text.trim()]),
+              style: FilledButton.styleFrom(backgroundColor: c.color, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              child: const Text('Als Gewicht übernehmen', style: TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ]);
+        }),
+      ),
+    );
+    if (res == null || !mounted) return;
+    setState(() {
+      txt['gewicht']!.text = res[0];
+      sel['_rolle'] = res[1];
+    });
+    if (brand.isNotEmpty && res[1].isNotEmpty) await prefs.setString('spool_${brand.toLowerCase()}', res[1]);
   }
 
   bool recognizing = false;
@@ -243,6 +311,7 @@ class _EditScreenState extends State<EditScreen> {
 
   /// kurze Felder (Zahlen, kurze Auswahl) dürfen zu zweit nebeneinander stehen
   bool _half(Field f) {
+    if (c.key == 'filament' && f.key == 'gewicht') return false;
     if (f.type == 'number') return true;
     if (f.isSelect) return f.options.every((o) => o.label.length <= 16);
     return false;
@@ -348,6 +417,17 @@ class _EditScreenState extends State<EditScreen> {
       decoration: _dec(label, _emo(f), suffix: suffix.isEmpty ? null : suffix),
       onChanged: (c.key == 'messer' || _remember.contains(f.key)) ? (_) => setState(() {}) : null,
     );
+    if (c.key == 'filament' && f.key == 'gewicht') {
+      return Row(children: [
+        Expanded(child: tf),
+        const SizedBox(width: 8),
+        FilledButton.tonal(
+          onPressed: _weighCalc,
+          style: FilledButton.styleFrom(backgroundColor: c.color.withValues(alpha: .2), foregroundColor: c.color, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [NxEmoji('🧮', size: 15), SizedBox(width: 6), Text('Rest berechnen', style: TextStyle(fontWeight: FontWeight.w700))]),
+        ),
+      ]);
+    }
     if (!_remember.contains(f.key)) return tf;
     // schon erfasste Marken/Hersteller als Vorschläge zum Antippen
     final cur = txt[f.key]!.text.trim().toLowerCase();
