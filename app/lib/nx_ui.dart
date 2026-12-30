@@ -991,7 +991,7 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
         final v = _opt(c, it, k);
         if (v.isEmpty) continue;
         final f = c?.fields.where((x) => x.key == k).firstOrNull;
-        ch(_fieldEmoji(f?.label ?? k), v, hi: n == 0);
+        ch(fieldEmoji(f?.label ?? k), v, hi: n == 0);
         if (++n >= 4) break;
       }
     }
@@ -999,7 +999,7 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
   return ci;
 }
 
-String _fieldEmoji(String label) {
+String fieldEmoji(String label) {
   final l = label.toLowerCase();
   const m = [
     ['art|typ|sorte|gattung', '🏷️'], ['herkunft|land|region|ort', '🌍'], ['größe|groesse|länge|laenge|höhe|breite|maß', '📏'],

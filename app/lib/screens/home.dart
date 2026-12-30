@@ -444,7 +444,7 @@ class _HomeState extends State<Home> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(hp, 12, hp, 0),
                       child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                        NxPill(icon: Icons.grid_view_rounded, label: 'Ansicht · Raster ${_layNames[lay]}', onTap: () => setState(() => lay = (lay + 1) % 3)),
+                        NxPill(icon: const [Icons.view_comfy_rounded, Icons.grid_view_rounded, Icons.view_agenda_rounded][lay], label: 'Ansicht · Raster ${_layNames[lay]}', onTap: () => setState(() => lay = (lay + 1) % 3)),
                         PopupMenuButton<Sort>(
                           initialValue: sort,
                           onSelected: (s) => setState(() => sort = s),

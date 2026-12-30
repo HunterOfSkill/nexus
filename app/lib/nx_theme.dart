@@ -265,3 +265,34 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     );
   }
 }
+
+
+/// Emoji als Widget: in der App die normalen Apple-Emojis, im Browser die mitgelieferten Bilder (keine Kästchen)
+class NxEmoji extends StatelessWidget {
+  const NxEmoji(this.e, {super.key, this.size = 18});
+  final String e;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    if (!kIsWeb) return Text(e, style: TextStyle(fontSize: size, height: 1.1));
+    final n = e.runes.where((r) => r != 0xFE0F).map((r) => r.toRadixString(16)).join('_');
+    return Image.asset('assets/emoji/$n.png', width: size * 1.15, height: size * 1.15, errorBuilder: (_, __, ___) => Text(e, style: TextStyle(fontSize: size)));
+  }
+}
+
+/// passendes Emoji für ein Eingabefeld (Schlüssel der festen Kategorien, sonst nach Feldname)
+const nxFieldEmoji = <String, String>{
+  'hersteller': '🏭', 'marke': '🏷️', 'typ': '🔖', 'bauart': '🛠️', 'stahl': '⚙️', 'griff': '✋', 'laenge': '📏', 'gesamt': '📐',
+  'gewicht': '⚖️', 'haerte': '💎', 'form': '🔪', 'arret': '🔒', 'oeff': '👐', 'preis': '💶', 'p42a': '📜',
+  'gattung': '🌿', 'familie': '🧬', 'standort': '☀️', 'wasser': '💧', 'winterhart': '❄️', 'giessen': '🚿', 'gegossen': '🕒',
+  'reihe': '📚', 'teil': '🔢', 'genre': '🎭', 'jahr': '📅', 'fsk': '🔞', 'regie': '🎬', 'format': '💿', 'anbieter': '📺', 'gesehen': '👁️',
+  'modell': '👟', 'hoehe': '📏', 'groesse': '📐', 'farbe': '🎨', 'material': '🧵', 'zeitraum': '🗓️', 'limitiert': '⭐',
+  'stueck': '📦', 'artnr': '🔢', 'edition': '⭐', 'edjahr': '📅',
+  'gang': '🍽️', 'kueche': '🌍', 'zeit': '⏱️', 'portionen': '👥', 'schwierigkeit': '📊', 'quelle': '🔗', 'zutaten': '🥕', 'schritte': '🥄',
+  'spiel': '🃏', 'set': '📚', 'nummer': '🔢', 'sprache': '🌐', 'seltenheit': '💎', 'variante': '✨', 'zustand': '🔍', 'grading': '🏅',
+  'note': '🎯', 'cert': '📜', 'anzahl': '📦', 'wert': '📈',
+  'plattform': '🎮', 'vollst': '📦', 'region': '🌍', 'publisher': '🏢', 'usk': '🔞', 'gespielt': '🏆',
+  'art': '📖', 'autor': '✍️', 'band': '🔢', 'verlag': '🏢', 'isbn': '🔢', 'einband': '📘', 'besonders': '⭐', 'gelesen': '🔖',
+  'serie': '🎬', 'massstab': '📐', 'verpackung': '📦',
+  '_sensor': '📡', '_name': '✏️', '_note': '📝',
+};

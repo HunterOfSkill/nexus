@@ -9,7 +9,9 @@ import '../main.dart' show app, gold;
 import '../store.dart';
 import 'home.dart' show ItemThumb, badge42a;
 import 'paywall.dart';
-import '../nx_ui.dart' show NxBackground;
+import '../nx_ui.dart' show NxBackground, fieldEmoji;
+import '../nx_theme.dart' show NxEmoji, nxFieldEmoji;
+import '../sensor.dart' show sensors, Sensors;
 
 /// Eintrag anlegen oder bearbeiten – Felder kommen aus der Kategorie (wie auf der Webseite)
 class EditScreen extends StatefulWidget {
@@ -28,6 +30,8 @@ class _EditScreenState extends State<EditScreen> {
   final Map<String, String> sel = {};
   late List<String> images = [...?widget.item?.images];
   bool busy = false;
+  String? sensor; // Pflanzen: verknüpfter Feuchtigkeitssensor
+  int? snMin; // eigene Gieß-Grenze (nur wenn verschoben)
   int uploading = 0;
 
   NxCategory get c => widget.cat;
@@ -44,6 +48,9 @@ class _EditScreenState extends State<EditScreen> {
       }
     }
     if ((d['farbhex'] ?? '').isNotEmpty) sel['farbhex'] = d['farbhex']!;
+    if ((d['sensor'] ?? '').isNotEmpty) sensor = d['sensor'];
+    final mn = int.tryParse(d['sensorMin'] ?? '');
+    if (mn != null) snMin = mn;
   }
 
   Map<String, String> _data() {
@@ -54,6 +61,23 @@ class _EditScreenState extends State<EditScreen> {
     }
     txt.forEach((k, v) => m[k] = v.text);
     m.addAll(sel);
+    if (c.key == 'pflanzen' && sensors.on) {
+      // Feuchtigkeitssensor + eigene Gieß-Grenze (wie auf der Webseite)
+      final old = widget.item?.data['sensor'];
+      if ((sensor ?? '').isEmpty) {
+        m.remove('sensor');
+        m.remove('sensorMin');
+        m.remove('gegossenSensor');
+      } else {
+        m['sensor'] = sensor!;
+        if (snMin != null) {
+          m['sensorMin'] = '$snMin';
+        } else {
+          m.remove('sensorMin');
+        }
+        if (old != sensor || (m['gegossenSensor'] ?? '').isEmpty) m['gegossenSensor'] = '${sensors.feed?.w[sensor] ?? 0}';
+      }
+    }
     return m;
   }
 
@@ -143,11 +167,67 @@ class _EditScreenState extends State<EditScreen> {
     }
   }
 
+  // ───────── Aussehen der Eingabefelder ─────────
+  String _emo(Field f) => nxFieldEmoji[f.key] ?? fieldEmoji(f.label);
+
+  InputDecoration _dec(String label, String emoji, {String? hint, String? suffix}) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        suffixText: suffix,
+        isDense: true,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        prefixIcon: Padding(padding: const EdgeInsets.only(left: 12, right: 8), child: NxEmoji(emoji, size: 17)),
+        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: .06),
+        labelStyle: const TextStyle(color: Colors.white60, fontSize: 14),
+        floatingLabelStyle: TextStyle(color: c.color, fontSize: 14, fontWeight: FontWeight.w600),
+        hintStyle: const TextStyle(color: Colors.white30),
+        contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: .08))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.color.withValues(alpha: .8), width: 1.5)),
+      );
+
+  static const _fs = TextStyle(fontSize: 16, color: Colors.white);
+
+  /// kurze Felder (Zahlen, kurze Auswahl) dürfen zu zweit nebeneinander stehen
+  bool _half(Field f) {
+    if (f.type == 'number') return true;
+    if (f.isSelect) return f.options.every((o) => o.label.length <= 16);
+    return false;
+  }
+
+  Widget _section(String emoji, String title, List<Widget> children) => Container(
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: .38),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: .09)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            NxEmoji(emoji, size: 16),
+            const SizedBox(width: 8),
+            Text(title, style: TextStyle(color: c.color, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: .4)),
+          ]),
+          const SizedBox(height: 12),
+          ...children,
+        ]),
+      );
+
+  /// Felder im Raster: lange über die ganze Breite, kurze zu zweit
+  Widget _grid(List<Field> fs) => LayoutBuilder(builder: (ctx, bc) {
+        final half = (bc.maxWidth - 10) / 2;
+        return Wrap(spacing: 10, runSpacing: 12, children: [
+          for (final f in fs) SizedBox(width: _half(f) && bc.maxWidth > 300 ? half : bc.maxWidth, child: _field(f)),
+        ]);
+      });
+
   Widget _field(Field f) {
     if (f.key == 'farbe' && c.key == 'filament') {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(f.label, style: const TextStyle(color: Colors.white70)),
-        const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final fc in filamentColors)
             GestureDetector(
@@ -158,15 +238,15 @@ class _EditScreenState extends State<EditScreen> {
               child: Tooltip(
                 message: fc[0],
                 child: Container(
-                  width: 32,
-                  height: 32,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: hexColor(fc[1]), border: Border.all(color: sel['farbhex'] == fc[1] ? gold : Colors.white24, width: sel['farbhex'] == fc[1] ? 3 : 1)),
                 ),
               ),
             ),
         ]),
-        const SizedBox(height: 8),
-        TextField(controller: txt['farbe'], decoration: const InputDecoration(labelText: 'Farbname (z. B. Galaxy Black)')),
+        const SizedBox(height: 10),
+        TextField(controller: txt['farbe'], style: _fs, decoration: _dec('Farbname', '🎨', hint: 'z. B. Galaxy Black')),
       ]);
     }
     if (f.isSelect) {
@@ -174,10 +254,20 @@ class _EditScreenState extends State<EditScreen> {
       return DropdownButtonFormField<String>(
         value: f.options.any((o) => o.key == v) ? v : null,
         isExpanded: true,
-        decoration: InputDecoration(labelText: f.label),
+        isDense: true,
+        style: _fs,
+        dropdownColor: const Color(0xFF1B1E24),
+        borderRadius: BorderRadius.circular(14),
+        icon: const Icon(Icons.expand_more_rounded, color: Colors.white54),
+        decoration: _dec(f.label, _emo(f), hint: '–'),
+        hint: const Text('–', style: TextStyle(color: Colors.white30)),
         items: [
           DropdownMenuItem(value: '', child: Text('${f.label} – keine Angabe', overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontStyle: FontStyle.italic))),
           for (final o in f.options) DropdownMenuItem(value: o.key, child: Text(o.label, overflow: TextOverflow.ellipsis)),
+        ],
+        selectedItemBuilder: (_) => [
+          const Text('–', style: TextStyle(color: Colors.white30)),
+          for (final o in f.options) Text(o.label, overflow: TextOverflow.ellipsis),
         ],
         onChanged: (x) => setState(() {
           if (x == null || x.isEmpty) {
@@ -188,111 +278,261 @@ class _EditScreenState extends State<EditScreen> {
         }),
       );
     }
-    final isNum = f.type == 'number' || f.type == 'range';
+    if (f.type == 'range') return _intervalField(f);
+    if (f.type == 'datetime-local') return _dateField(f);
+    final isNum = f.type == 'number';
+    // Einheit aus dem Feldnamen nach hinten: „Preis (€)“ → Feld „Preis“ mit „€“ am Ende
+    var label = f.label, suffix = '';
+    final mm = RegExp(r'^(.*?)\s*\((€|mm|g|cm|min|EU)\)$').firstMatch(label);
+    if (mm != null) {
+      label = mm.group(1)!;
+      suffix = mm.group(2)!;
+    }
     return TextField(
       controller: txt[f.key],
-      maxLines: f.type == 'area' ? 6 : 1,
+      style: _fs,
+      maxLines: f.type == 'area' ? 8 : 1,
       minLines: f.type == 'area' ? 3 : 1,
+      textCapitalization: isNum ? TextCapitalization.none : TextCapitalization.sentences,
       keyboardType: isNum ? const TextInputType.numberWithOptions(decimal: true) : (f.type == 'area' ? TextInputType.multiline : TextInputType.text),
-      decoration: InputDecoration(labelText: f.type == 'range' ? '${f.label} (Tage)' : f.label, hintText: f.type == 'datetime-local' ? 'JJJJ-MM-TTTHH:MM' : null),
+      decoration: _dec(label, _emo(f), suffix: suffix.isEmpty ? null : suffix),
       onChanged: c.key == 'messer' ? (_) => setState(() {}) : null,
     );
+  }
+
+  // ───────── Pflanzen: Gießen ─────────
+  static int _wDef(String? w) => w == 'viel' ? 3 : (w == 'wenig' ? 14 : 7);
+  static String _ivTxt(int n) => n == 1 ? 'jeden Tag' : 'alle $n Tage';
+
+  Widget _sliderBox({required String emoji, required String label, required String value, required Widget slider, Widget? extra}) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .06), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .08))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            NxEmoji(emoji, size: 17),
+            const SizedBox(width: 8),
+            Expanded(child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 14))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(color: c.color.withValues(alpha: .18), borderRadius: BorderRadius.circular(20)),
+              child: Text(value, style: TextStyle(color: c.color, fontWeight: FontWeight.w800, fontSize: 14)),
+            ),
+          ]),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(activeTrackColor: c.color, thumbColor: c.color, inactiveTrackColor: Colors.white12, overlayColor: c.color.withValues(alpha: .15), trackHeight: 4),
+            child: slider,
+          ),
+          if (extra != null) extra,
+        ]),
+      );
+
+  Widget _intervalField(Field f) {
+    final ctl = txt[f.key]!;
+    final set = int.tryParse(ctl.text);
+    final v = (set ?? _wDef(sel['wasser'])).clamp(1, 60);
+    return _sliderBox(
+      emoji: _emo(f),
+      label: f.label,
+      value: _ivTxt(v),
+      slider: Slider(value: v.toDouble(), min: 1, max: 60, divisions: 59, onChanged: (x) => setState(() => ctl.text = '${x.round()}')),
+      extra: set == null ? const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Vorschlag nach Wasserbedarf – schieben zum Ändern', style: TextStyle(color: Colors.white38, fontSize: 12))) : null,
+    );
+  }
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+  static String _iso(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}T${_two(d.hour)}:${_two(d.minute)}';
+
+  Widget _dateField(Field f) {
+    final ctl = txt[f.key]!;
+    final d = DateTime.tryParse(ctl.text);
+    final shown = d == null ? '' : '${_two(d.day)}.${_two(d.month)}.${d.year} · ${_two(d.hour)}:${_two(d.minute)} Uhr';
+    Future<void> pick() async {
+      final now = DateTime.now();
+      final day = await showDatePicker(context: context, initialDate: d ?? now, firstDate: DateTime(2000), lastDate: now.add(const Duration(days: 1)), helpText: 'Wann gegossen?', cancelText: 'Abbrechen', confirmText: 'Weiter');
+      if (day == null || !mounted) return;
+      final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(d ?? now), helpText: 'Uhrzeit', cancelText: 'Abbrechen', confirmText: 'OK', builder: (ctx, ch) => MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: ch!));
+      if (!mounted) return;
+      final r = DateTime(day.year, day.month, day.day, t?.hour ?? 12, t?.minute ?? 0);
+      setState(() => ctl.text = _iso(r));
+    }
+
+    return Row(children: [
+      Expanded(
+        child: InkWell(
+          onTap: pick,
+          borderRadius: BorderRadius.circular(14),
+          child: InputDecorator(
+            decoration: _dec(f.label, _emo(f), hint: 'Tippen zum Wählen'),
+            isEmpty: shown.isEmpty,
+            child: Text(shown, style: _fs),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      FilledButton.tonal(
+        onPressed: () => setState(() => ctl.text = _iso(DateTime.now())),
+        style: FilledButton.styleFrom(backgroundColor: c.color.withValues(alpha: .2), foregroundColor: c.color, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+        child: const Text('💧 Jetzt', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
+    ]);
+  }
+
+  /// Feuchtigkeitssensor wählen + ab welcher Bodenfeuchte gegossen werden soll (nur Besitzer)
+  List<Widget> _sensorFields() {
+    final s = sensors.feed?.s ?? const <String, Map<String, dynamic>>{};
+    int no(String id) => int.tryParse(RegExp(r'\d+').firstMatch('${s[id]?['n'] ?? ''}')?.group(0) ?? '') ?? 999;
+    final ids = s.keys.toList()..sort((a, b) => no(a).compareTo(no(b)));
+    final cur = sensor != null && s.containsKey(sensor) ? sensor : null;
+    final mn = (snMin ?? Sensors.minDef(sel['wasser'])).clamp(5, 80);
+    String label(String id) {
+      final o = s[id]!;
+      final m = num.tryParse('${o['m']}');
+      return '${o['n'] ?? id}${m != null ? '  ·  ${m.round()} %' : ''}';
+    }
+
+    return [
+      DropdownButtonFormField<String>(
+        value: cur ?? '',
+        isExpanded: true,
+        isDense: true,
+        style: _fs,
+        dropdownColor: const Color(0xFF1B1E24),
+        borderRadius: BorderRadius.circular(14),
+        icon: const Icon(Icons.expand_more_rounded, color: Colors.white54),
+        decoration: _dec('Feuchtigkeitssensor', '📡'),
+        items: [
+          const DropdownMenuItem(value: '', child: Text('Kein Sensor', style: TextStyle(color: Colors.white54, fontStyle: FontStyle.italic))),
+          for (final id in ids) DropdownMenuItem(value: id, child: Text(label(id), overflow: TextOverflow.ellipsis)),
+        ],
+        onChanged: (x) => setState(() => sensor = (x ?? '').isEmpty ? null : x),
+      ),
+      if (cur != null) ...[
+        const SizedBox(height: 12),
+        _sliderBox(
+          emoji: '💧',
+          label: 'Gießen ab Bodenfeuchte',
+          value: '$mn %',
+          slider: Slider(value: mn.toDouble(), min: 5, max: 80, divisions: 75, onChanged: (x) => setState(() => snMin = x.round())),
+          extra: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(snMin == null ? 'Vorschlag nach Wasserbedarf – schieben zum Ändern' : 'Fällt die Feuchte unter $mn %, zeigt Nexus „Gießen!“', style: const TextStyle(color: Colors.white38, fontSize: 12)),
+          ),
+        ),
+      ],
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final fields = c.fields.where((f) => f.key != 'farbhex').toList();
+    const money = {'preis', 'wert', 'anzahl', 'stueck'};
+    final plant = c.key == 'pflanzen';
+    final water = plant ? fields.where((f) => f.key == 'giessen' || f.key == 'gegossen').toList() : <Field>[];
+    final props = fields.where((f) => !money.contains(f.key) && !water.contains(f)).toList();
+    final value = fields.where((f) => money.contains(f.key)).toList();
+    final withSensor = plant && sensors.on && (sensor ?? '').isNotEmpty;
     final p42 = c.key == 'messer' ? ((sel['p42a'] ?? '').isNotEmpty ? sel['p42a'] : nx42a(name.text, _data())) : null;
     return NxBackground(
       cat: c.key,
       scrim: .45,
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(widget.item == null ? c.addLabel : 'Bearbeiten'),
-        actions: [
-          TextButton(onPressed: busy || uploading > 0 ? null : _save, child: Text(busy ? 'Speichert …' : 'Speichern', style: TextStyle(color: c.color, fontWeight: FontWeight.w700))),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          SizedBox(
-            height: 104,
-            child: ListView(scrollDirection: Axis.horizontal, children: [
-              for (var i = 0; i < images.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Stack(children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 104, height: 104, child: ItemThumb(store: widget.store, id: images[i]))),
-                    if (i == 0)
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(widget.item == null ? c.addLabel : 'Bearbeiten'),
+          actions: [
+            TextButton(onPressed: busy || uploading > 0 ? null : _save, child: Text(busy ? 'Speichert …' : 'Speichern', style: TextStyle(color: c.color, fontWeight: FontWeight.w700))),
+          ],
+        ),
+        body: SafeArea(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+            SizedBox(
+              height: 104,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (var i = 0; i < images.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Stack(children: [
+                      ClipRRect(borderRadius: BorderRadius.circular(14), child: SizedBox(width: 104, height: 104, child: ItemThumb(store: widget.store, id: images[i]))),
+                      if (i == 0)
+                        Positioned(
+                          left: 6,
+                          bottom: 6,
+                          child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: c.color, borderRadius: BorderRadius.circular(6)), child: const Text('Hauptbild', style: TextStyle(fontSize: 10, color: Colors.black, fontWeight: FontWeight.w700))),
+                        )
+                      else
+                        Positioned(
+                          left: 2,
+                          bottom: 2,
+                          child: IconButton(
+                            tooltip: 'Als Hauptbild festlegen',
+                            iconSize: 18,
+                            style: IconButton.styleFrom(backgroundColor: Colors.black54),
+                            icon: const Icon(Icons.star_outline),
+                            onPressed: () => setState(() => images.insert(0, images.removeAt(i))),
+                          ),
+                        ),
                       Positioned(
-                        left: 6,
-                        bottom: 6,
-                        child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: c.color, borderRadius: BorderRadius.circular(6)), child: const Text('Hauptbild', style: TextStyle(fontSize: 10, color: Colors.black))),
-                      )
-                    else
-                      Positioned(
-                        left: 2,
-                        bottom: 2,
+                        right: 2,
+                        top: 2,
                         child: IconButton(
-                          tooltip: 'Als Hauptbild festlegen',
+                          tooltip: 'Bild entfernen',
                           iconSize: 18,
                           style: IconButton.styleFrom(backgroundColor: Colors.black54),
-                          icon: const Icon(Icons.star_outline),
-                          onPressed: () => setState(() => images.insert(0, images.removeAt(i))),
+                          icon: const Icon(Icons.close),
+                          onPressed: () => setState(() => images.removeAt(i)),
                         ),
                       ),
-                    Positioned(
-                      right: 2,
-                      top: 2,
-                      child: IconButton(
-                        tooltip: 'Bild entfernen',
-                        iconSize: 18,
-                        style: IconButton.styleFrom(backgroundColor: Colors.black54),
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => images.removeAt(i)),
-                      ),
+                    ]),
+                  ),
+                if (uploading > 0) const SizedBox(width: 104, child: Center(child: CircularProgressIndicator())),
+                if (images.length < 8)
+                  InkWell(
+                    onTap: _pick,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      width: 104,
+                      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .3), borderRadius: BorderRadius.circular(14), border: Border.all(color: c.color.withValues(alpha: .5))),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_a_photo_outlined, color: c.color), const SizedBox(height: 4), const Text('Bild', style: TextStyle(fontSize: 12))]),
                     ),
-                  ]),
-                ),
-              if (uploading > 0) const SizedBox(width: 104, child: Center(child: CircularProgressIndicator())),
-              if (images.length < 8)
-                InkWell(
-                  onTap: _pick,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    width: 104,
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white30)),
-                    child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_a_photo_outlined), SizedBox(height: 4), Text('Bild', style: TextStyle(fontSize: 12))]),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 6),
+            const Text('Bis zu 8 Bilder. Mit ☆ legst du das Hauptbild fest.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+            _section('✏️', 'NAME', [
+              TextField(controller: name, style: const TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w600), textCapitalization: TextCapitalization.sentences, decoration: _dec('Name', '✏️'), onChanged: (_) => setState(() {})),
+              if (c.key == 'sammelkarten')
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: OutlinedButton.icon(
+                    onPressed: _cardSearch,
+                    icon: const Icon(Icons.manage_search_rounded),
+                    label: const Text('Karte in Datenbank suchen & ausfüllen'),
                   ),
                 ),
+              if (p42 != null) Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [badge42a(p42), const SizedBox(width: 8), const Expanded(child: Text('automatisch aus den Angaben', style: TextStyle(fontSize: 12, color: Colors.white54)))])),
             ]),
-          ),
-          const SizedBox(height: 6),
-          const Text('Bis zu 8 Bilder. Mit ☆ legst du das Hauptbild fest.', style: TextStyle(color: Colors.white54, fontSize: 12)),
-          const SizedBox(height: 16),
-          TextField(controller: name, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Name'), onChanged: (_) => setState(() {})),
-          if (c.key == 'sammelkarten')
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: OutlinedButton.icon(
-                onPressed: _cardSearch,
-                icon: const Icon(Icons.manage_search_rounded),
-                label: const Text('Karte in Datenbank suchen & ausfüllen'),
-              ),
+            if (props.isNotEmpty) _section('🏷️', 'EIGENSCHAFTEN', [_grid(props)]),
+            if (plant && (water.isNotEmpty || sensors.on))
+              _section('💧', 'GIESSEN', [
+                if (sensors.on) ..._sensorFields(),
+                for (final f in water)
+                  if (!(withSensor && f.key == 'giessen')) Padding(padding: const EdgeInsets.only(top: 12), child: _field(f)),
+                if (withSensor) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Mit Sensor erkennt Nexus das Gießen selbst – ein festes Intervall braucht es dann nicht.', style: TextStyle(color: Colors.white38, fontSize: 12))),
+              ]),
+            if (value.isNotEmpty) _section('💶', 'WERT & ANZAHL', [_grid(value)]),
+            _section('📝', 'NOTIZ', [
+              TextField(controller: note, style: _fs, maxLines: 6, minLines: 2, textCapitalization: TextCapitalization.sentences, decoration: _dec('Notiz (optional)', '📝')),
+            ]),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: busy || uploading > 0 ? null : _save,
+              style: FilledButton.styleFrom(backgroundColor: c.color, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+              child: Text(busy ? 'Speichert …' : 'Speichern', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             ),
-          if (p42 != null) Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [badge42a(p42), const SizedBox(width: 8), const Expanded(child: Text('automatisch aus den Angaben', style: TextStyle(fontSize: 12, color: Colors.white54)))])),
-          for (final f in fields) Padding(padding: const EdgeInsets.only(top: 12), child: _field(f)),
-          const SizedBox(height: 12),
-          TextField(controller: note, maxLines: 5, minLines: 2, decoration: const InputDecoration(labelText: 'Notiz (optional)')),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: busy || uploading > 0 ? null : _save,
-            style: FilledButton.styleFrom(backgroundColor: c.color, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16)),
-            child: Text(busy ? 'Speichert …' : 'Speichern', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          ),
-        ]),
+          ]),
+        ),
       ),
-    ));
+    );
   }
 }
