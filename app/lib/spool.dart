@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
@@ -93,8 +94,11 @@ class SpoolRecognizer {
     final hist = List<double>.filled(24, 0);
     final sum = List.generate(24, (_) => [0.0, 0.0, 0.0, 0.0]);
     var colorful = 0, n = 0;
+    final iw = im.width.toDouble(), ih = im.height.toDouble();
     for (final p in im) {
       final r = p.r / 255, g = p.g / 255, b = p.b / 255;
+      final dx = p.x / iw - .5, dy = p.y / ih - .5;
+      final cw = math.exp(-(dx * dx + dy * dy) / (2 * .28 * .28)); // Bildmitte zählt mehr (dort ist meist die Rolle)
       final mx = [r, g, b].reduce((a, x) => a > x ? a : x), mn = [r, g, b].reduce((a, x) => a < x ? a : x);
       final v = mx, s = mx == 0 ? 0.0 : (mx - mn) / mx;
       n++;
@@ -110,7 +114,10 @@ class SpoolRecognizer {
         h = (r - g) / d + 4;
       }
       final bi = ((h / 6) * 24).floor() % 24;
-      final w = s * v;
+      // kräftige Farben zählen viel mehr; Haut- und Holztöne (Hand, Boden) fast gar nicht
+      var w = s * s * v * cw;
+      final hd = h * 60;
+      if (hd >= 5 && hd <= 50 && s < .7) w *= .15;
       hist[bi] += w;
       sum[bi][0] += r * w;
       sum[bi][1] += g * w;

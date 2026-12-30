@@ -232,7 +232,8 @@ class _EditScreenState extends State<EditScreen> {
         if (g.colorHex != null) sel['farbhex'] = g.colorHex!;
         filled.add(g.color!);
       }
-      if (name.text.trim().isEmpty && filled.isNotEmpty) name.text = filled.join(' ');
+      // Name nur vorschlagen, wenn mehr als die Farbe erkannt wurde (Marke oder Material)
+      if (name.text.trim().isEmpty && (g.brand != null || g.material != null) && filled.isNotEmpty) name.text = filled.join(' ');
     });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(filled.isEmpty
