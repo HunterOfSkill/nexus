@@ -83,6 +83,37 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: look.setStill,
               ),
               const SizedBox(height: 6),
+              const Text('Design', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              const Text('Standard: jede Kategorie mit eigenem Hintergrund. Oder ein ruhiger Farbverlauf für alles.', style: TextStyle(color: Colors.white54, fontSize: 13)),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 118,
+                child: ListView(scrollDirection: Axis.horizontal, children: [
+                  for (final t in [null, ...nxThemes])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: GestureDetector(
+                        onTap: () => look.setTheme(t?.key ?? 'standard'),
+                        child: Column(children: [
+                          Container(
+                            width: 58,
+                            height: 86,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: look.theme == (t?.key ?? 'standard') ? gold : Colors.white24, width: look.theme == (t?.key ?? 'standard') ? 3 : 1),
+                              gradient: t == null ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: t.colors),
+                              image: t == null ? const DecorationImage(image: AssetImage('assets/bg/phone_alle.jpg'), fit: BoxFit.cover) : null,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(t?.name ?? 'Standard', style: TextStyle(fontSize: 12, color: look.theme == (t?.key ?? 'standard') ? gold : Colors.white70)),
+                        ]),
+                      ),
+                    ),
+                ]),
+              ),
+              const SizedBox(height: 10),
               const Text('App-Symbol', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(spacing: 14, runSpacing: 10, children: [

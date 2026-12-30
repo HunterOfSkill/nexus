@@ -42,6 +42,7 @@ class NxLook extends ChangeNotifier {
   bool hintHold = true; // Sprechblase „Halten, um zu löschen“ bei den Kategorien
   bool hintCards = true; // … und bei den Karten
   List<String> pills = const []; // eigene Reihenfolge der Knöpfe (Ansicht, Sortieren, Suchen …)
+  String theme = 'standard'; // Design: standard = Hintergrund je Kategorie, sonst ein Farbverlauf aus nxThemes
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -53,6 +54,7 @@ class NxLook extends ChangeNotifier {
     hintHold = p.getBool('look_hint_hold') ?? true;
     hintCards = p.getBool('look_hint_cards') ?? true;
     pills = p.getStringList('look_pills') ?? const [];
+    theme = p.getString('look_theme') ?? 'standard';
     notifyListeners();
   }
 
@@ -67,6 +69,13 @@ class NxLook extends ChangeNotifier {
       await p.setString('look_icon', v);
     }
     return ok;
+  }
+
+  Future<void> setTheme(String v) async {
+    theme = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('look_theme', v);
   }
 
   Future<void> setPills(List<String> v) async {
@@ -163,6 +172,7 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
   }
 
   bool _wasStill = false;
+  String _wasTheme = 'standard';
 
   void _sync() {
     if (look.still) {
@@ -170,8 +180,9 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
     } else if (!_c.isAnimating) {
       _c.repeat();
     }
-    if (_wasStill != look.still) {
+    if (_wasStill != look.still || _wasTheme != look.theme) {
       _wasStill = look.still;
+      _wasTheme = look.theme;
       if (mounted) setState(() {});
     }
   }
@@ -189,6 +200,15 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
     final pad = w >= 600;
     final k = bgKeys.contains(widget.cat) ? widget.cat : 'alle';
     final path = 'assets/bg/${pad ? 'pad' : 'phone'}_$k.jpg';
+    // eigenes Design: ruhiger Farbverlauf statt Kategorie-Hintergrund
+    final th = nxThemes.where((t) => t.key == look.theme).firstOrNull;
+    if (th != null) {
+      return Stack(fit: StackFit.expand, children: [
+        IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _ThemeBg(_c, th), size: Size.infinite))),
+        if (widget.scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: widget.scrim)),
+        widget.child,
+      ]);
+    }
     return Stack(fit: StackFit.expand, children: [
       const ColoredBox(color: Color(0xFF0B0F14)),
       // Hintergrundbild steht still (wie auf der Webseite) – bewegt werden nur die Effekte darüber
@@ -1119,4 +1139,54 @@ class _SantaHat extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter o) => false;
+}
+
+
+/// Designs (Einstellungen → Aussehen → Design): Farbverläufe statt der Kategorie-Hintergründe
+class NxTheme {
+  const NxTheme(this.key, this.name, this.colors, {this.glow = const []});
+  final String key, name;
+  final List<Color> colors;
+  final List<Color> glow; // weiche Lichtflecken, die langsam wandern
+}
+
+const nxThemes = <NxTheme>[
+  NxTheme('mitternacht', 'Mitternacht', [Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364)], glow: [Color(0xFF4FC3F7)]),
+  NxTheme('ozean', 'Ozean', [Color(0xFF0B1E4A), Color(0xFF1A4F8B), Color(0xFF138A9E)], glow: [Color(0xFF26D0CE), Color(0xFF5FB4FF)]),
+  NxTheme('aurora', 'Aurora', [Color(0xFF0B1026), Color(0xFF2C1A5A), Color(0xFF0E5A4E)], glow: [Color(0xFF00C9A7), Color(0xFF845EC2)]),
+  NxTheme('wald', 'Wald', [Color(0xFF0D2A26), Color(0xFF134E5E), Color(0xFF3E7A4F)], glow: [Color(0xFF71B280)]),
+  NxTheme('sonnenuntergang', 'Sonnenuntergang', [Color(0xFF2B0F2E), Color(0xFF8E2B4A), Color(0xFFD9653B)], glow: [Color(0xFFFF9A3C), Color(0xFFFF4E7A)]),
+  NxTheme('lava', 'Lava', [Color(0xFF14020A), Color(0xFF4A0612), Color(0xFF8A1A0C)], glow: [Color(0xFFFF5A1F)]),
+  NxTheme('grafit', 'Grafit', [Color(0xFF151719), Color(0xFF26292D), Color(0xFF3A3E44)], glow: [Color(0xFF9AA4B0)]),
+  NxTheme('rose', 'Rosé', [Color(0xFF2A1420), Color(0xFF5E2A45), Color(0xFFB0607A)], glow: [Color(0xFFFFB3C7)]),
+  // Farben im Stil von Vice City (GTA VI): Sonnenuntergang über Miami, Neon bei Nacht
+  NxTheme('vice_sunset', 'Vice Sunset', [Color(0xFF2A0B4A), Color(0xFFC2185B), Color(0xFFFF7A1A)], glow: [Color(0xFFFF2D95), Color(0xFFFFB347)]),
+  NxTheme('vice_night', 'Vice Night', [Color(0xFF0A0420), Color(0xFF4B0F7A), Color(0xFF0A6C8C)], glow: [Color(0xFFFF2D95), Color(0xFF00E5FF)]),
+  NxTheme('vice_beach', 'Vice Beach', [Color(0xFF0F3B5C), Color(0xFF1FA2B8), Color(0xFFFF8FB1)], glow: [Color(0xFFFFE29A), Color(0xFFFF4FA3)]),
+];
+
+class _ThemeBg extends CustomPainter {
+  _ThemeBg(this.a, this.t) : super(repaint: a);
+  final Animation<double> a;
+  final NxTheme t;
+  @override
+  void paint(Canvas c, Size s) {
+    final p = a.value * 2 * math.pi;
+    // Verlauf dreht sich ganz langsam (eine Runde pro Minute, kaum merklich)
+    final ang = .9 + .25 * math.sin(p);
+    final d = Offset(math.cos(ang), math.sin(ang)) * (s.longestSide * .6);
+    final ctr = s.center(Offset.zero);
+    c.drawRect(Offset.zero & s, Paint()..shader = ui.Gradient.linear(ctr - d, ctr + d, t.colors, [for (var i = 0; i < t.colors.length; i++) i / (t.colors.length - 1)]));
+    for (var i = 0; i < t.glow.length; i++) {
+      final q = p + i * 2.3;
+      final o = Offset(s.width * (.5 + .38 * math.sin(q * (i.isEven ? 1 : -1) + i)), s.height * (.45 + .32 * math.cos(q * .7 + i * 1.7)));
+      final r = s.shortestSide * (.55 + .1 * math.sin(q * 1.3));
+      c.drawCircle(o, r, Paint()..shader = ui.Gradient.radial(o, r, [t.glow[i].withValues(alpha: .28), t.glow[i].withValues(alpha: 0)]));
+    }
+    // feine Körnung oben dunkler, damit Schrift gut lesbar bleibt
+    c.drawRect(Offset.zero & s, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, s.height), const [Color(0x40000000), Color(0x00000000), Color(0x59000000)], const [0, .45, 1]));
+  }
+
+  @override
+  bool shouldRepaint(covariant _ThemeBg o) => o.t != t;
 }
