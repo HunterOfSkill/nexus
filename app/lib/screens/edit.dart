@@ -67,6 +67,13 @@ class _EditScreenState extends State<EditScreen> {
     m.addAll(sel);
     final rolle = m.remove('_rolle');
     if (rolle != null && rolle.isNotEmpty) m['rolle'] = rolle;
+    // Filament: Vollgewicht merken (beim Anlegen = volle Rolle; beim Rest-Rechnen = bisheriges Gewicht), damit die gezeichnete Rolle richtig gefüllt ist
+    if (c.key == 'filament' && (m['voll'] ?? '').isEmpty) {
+      final g = double.tryParse((m['gewicht'] ?? '').replaceAll(',', '.'));
+      final old = double.tryParse((widget.item?.data['gewicht'] ?? '').replaceAll(',', '.'));
+      if (widget.item == null && rolle == null && g != null && g > 0) m['voll'] = m['gewicht']!;
+      if (rolle != null && old != null && g != null && old > g) m['voll'] = widget.item!.data['gewicht']!;
+    }
     if (c.key == 'pflanzen' && sensors.on) {
       // Feuchtigkeitssensor + eigene Gieß-Grenze (wie auf der Webseite)
       final old = widget.item?.data['sensor'];

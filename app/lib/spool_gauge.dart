@@ -17,7 +17,11 @@ class SpoolGauge extends StatelessWidget {
     final g = double.tryParse((it.data['gewicht'] ?? '').replaceAll(',', '.'));
     final voll = double.tryParse((it.data['voll'] ?? '').replaceAll(',', '.'));
     if (voll != null && voll > 0) return voll;
-    return g != null && g > 1000 ? (g > 2000 ? 3000 : 2000) : 1000;
+    if (g == null) return 1000;
+    // ohne gemerktes Vollgewicht: 1 kg, 2 kg oder 3 kg – Rollen mit etwas mehr (z. B. 1100 g) gelten als voll
+    if (g <= 1250) return math.max(1000, g);
+    if (g <= 2250) return math.max(2000, g);
+    return math.max(3000, g);
   }
 
   static double? fraction(Item it) {
