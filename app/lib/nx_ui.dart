@@ -41,6 +41,7 @@ class NxLook extends ChangeNotifier {
   String icon = 'standard'; // standard | n | name (App-Symbol)
   bool hintHold = true; // Sprechblase „Halten, um zu löschen“ bei den Kategorien
   bool hintCards = true; // … und bei den Karten
+  List<String> pills = const []; // eigene Reihenfolge der Knöpfe (Ansicht, Sortieren, Suchen …)
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -51,6 +52,7 @@ class NxLook extends ChangeNotifier {
     icon = p.getString('look_icon') ?? 'standard';
     hintHold = p.getBool('look_hint_hold') ?? true;
     hintCards = p.getBool('look_hint_cards') ?? true;
+    pills = p.getStringList('look_pills') ?? const [];
     notifyListeners();
   }
 
@@ -65,6 +67,13 @@ class NxLook extends ChangeNotifier {
       await p.setString('look_icon', v);
     }
     return ok;
+  }
+
+  Future<void> setPills(List<String> v) async {
+    pills = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList('look_pills', v);
   }
 
   Future<void> setGlass(double v) async {

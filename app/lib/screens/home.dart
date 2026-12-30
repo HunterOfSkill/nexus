@@ -48,6 +48,7 @@ class _HomeState extends State<Home> {
   bool overBin = false;
   String? overCat; // Kategorie, über der gerade eine andere schwebt (Sortieren)
   String? dragCat; // Kategorie, die gerade gezogen wird
+  String? dragPill, overPill; // Knöpfe oben verschieben
 
   void _applyOrder(List<String> order) {
     setState(() {
@@ -469,41 +470,103 @@ class _HomeState extends State<Home> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(hp, 12, hp, 0),
-                      child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                        NxPill(icon: const [Icons.view_comfy_rounded, Icons.grid_view_rounded, Icons.view_agenda_rounded][lay], label: 'Ansicht · Raster ${_layNames[lay]}', onTap: () => setState(() => lay = (lay + 1) % 3)),
-                        PopupMenuButton<Sort>(
-                          initialValue: sort,
-                          onSelected: (s) => setState(() => sort = s),
-                          color: const Color(0xFF161C24),
-                          itemBuilder: (_) => [
-                            const PopupMenuItem(value: Sort.newest, child: Text('Neueste zuerst')),
-                            const PopupMenuItem(value: Sort.name, child: Text('Name A–Z')),
-                            const PopupMenuItem(value: Sort.price, child: Text('Preis (höchster zuerst)')),
-                            if (snBtn) const PopupMenuItem(value: Sort.sensor, child: Text('🌱 Sensoren zuerst')),
-                          ],
-                          child: const IgnorePointer(child: NxPill(icon: Icons.swap_vert_rounded, label: 'Sortieren')),
-                        ),
-                        if (snBtn) NxPill(icon: Icons.show_chart_rounded, label: 'Sensoren${sensors.count > 0 ? ' (${sensors.count})' : ''}', on: snView, onTap: () => setState(() => snMode = !snView)),
-                        if (sel == 'filament' && !kIsWeb)
-                          NxPill(
-                            icon: Icons.nfc_rounded,
-                            label: 'NFC lesen',
-                            onTap: () async {
-                              final id = await NxNfc.readId(onMsg: (m) {
-                                if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-                              });
-                              if (id == null || !mounted) return;
-                              if (!store.items.any((x) => x.id == id)) {
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dieses Filament ist nicht (mehr) in deiner Sammlung.')));
-                                return;
-                              }
-                              Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: store, id: id)));
-                            },
+                      child: Builder(builder: (context) {
+                        // Knöpfe: lange drücken und verschieben (Reihenfolge wird gemerkt)
+                        final pills = <String, Widget>{
+                          'ansicht': NxPill(icon: const [Icons.view_comfy_rounded, Icons.grid_view_rounded, Icons.view_agenda_rounded][lay], label: 'Ansicht · Raster ${_layNames[lay]}', onTap: () => setState(() => lay = (lay + 1) % 3)),
+                          'sort': PopupMenuButton<Sort>(
+                            initialValue: sort,
+                            onSelected: (s) => setState(() => sort = s),
+                            color: const Color(0xFF161C24),
+                            itemBuilder: (_) => [
+                              const PopupMenuItem(value: Sort.newest, child: Text('Neueste zuerst')),
+                              const PopupMenuItem(value: Sort.name, child: Text('Name A–Z')),
+                              const PopupMenuItem(value: Sort.price, child: Text('Preis (höchster zuerst)')),
+                              if (snBtn) const PopupMenuItem(value: Sort.sensor, child: Text('🌱 Sensoren zuerst')),
+                            ],
+                            child: const IgnorePointer(child: NxPill(icon: Icons.swap_vert_rounded, label: 'Sortieren')),
                           ),
-                        NxPill(icon: Icons.search_rounded, label: 'Suchen', on: searching || q.isNotEmpty, onTap: () => setState(() => searching = !searching)),
-                        NxPill(icon: Icons.add_rounded, label: 'Kategorie hinzufügen', onTap: newCategory),
-                        NxPill(icon: Icons.delete_outline_rounded, label: 'Kategorie löschen', onTap: () => pickDelete(vis, counts)),
-                      ]),
+                          if (snBtn) 'sensor': NxPill(icon: Icons.show_chart_rounded, label: 'Sensoren${sensors.count > 0 ? ' (${sensors.count})' : ''}', on: snView, onTap: () => setState(() => snMode = !snView)),
+                          if (sel == 'filament' && !kIsWeb)
+                            'nfc': NxPill(
+                              icon: Icons.nfc_rounded,
+                              label: 'NFC lesen',
+                              onTap: () async {
+                                final id = await NxNfc.readId(onMsg: (m) {
+                                  if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+                                });
+                                if (id == null || !mounted) return;
+                                if (!store.items.any((x) => x.id == id)) {
+                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dieses Filament ist nicht (mehr) in deiner Sammlung.')));
+                                  return;
+                                }
+                                Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: store, id: id)));
+                              },
+                            ),
+                          'suchen': NxPill(icon: Icons.search_rounded, label: 'Suchen', on: searching || q.isNotEmpty, onTap: () => setState(() => searching = !searching)),
+                          'neu': NxPill(icon: Icons.add_rounded, label: 'Kategorie hinzufügen', onTap: newCategory),
+                          'loeschen': NxPill(icon: Icons.delete_outline_rounded, label: 'Kategorie löschen', onTap: () => pickDelete(vis, counts)),
+                        };
+                        final def = ['ansicht', 'sort', 'sensor', 'nfc', 'suchen', 'neu', 'loeschen'];
+                        int rank(String k) {
+                          final i = look.pills.indexOf(k);
+                          return i >= 0 ? i : 100 + def.indexOf(k);
+                        }
+
+                        final base = pills.keys.toList()..sort((x, y) => rank(x).compareTo(rank(y)));
+                        // Vorschau: so stünden die Knöpfe nach dem Loslassen
+                        final order = [...base];
+                        if (dragPill != null && overPill != null && dragPill != overPill && order.contains(dragPill) && order.contains(overPill)) {
+                          final to = order.indexOf(overPill!);
+                          order.remove(dragPill);
+                          order.insert(to, dragPill!);
+                        }
+                        void apply() {
+                          final full = [...order, ...look.pills.where((k) => !order.contains(k))];
+                          setState(() {
+                            dragPill = null;
+                            overPill = null;
+                          });
+                          HapticFeedback.mediumImpact();
+                          look.setPills(full);
+                        }
+
+                        return Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          for (final k in order)
+                            LongPressDraggable<_PillDrag>(
+                              key: ValueKey('pill_$k'),
+                              data: _PillDrag(k),
+                              delay: const Duration(milliseconds: 450),
+                              hapticFeedbackOnStart: true,
+                              onDragStarted: () => setState(() => dragPill = k),
+                              onDragEnd: (_) => setState(() {
+                                dragPill = null;
+                                overPill = null;
+                              }),
+                              feedback: Material(color: Colors.transparent, child: Transform.rotate(angle: -.03, child: Opacity(opacity: .95, child: IgnorePointer(child: pills[k]!)))),
+                              childWhenDragging: DragTarget<_PillDrag>(
+                                onWillAcceptWithDetails: (d) => d.data.id == k,
+                                onAcceptWithDetails: (_) => apply(),
+                                builder: (ctx, cand, rej) => DecoratedBox(
+                                  position: DecorationPosition.foreground,
+                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white70, width: 2)),
+                                  child: Opacity(opacity: .35, child: IgnorePointer(child: pills[k]!)),
+                                ),
+                              ),
+                              child: DragTarget<_PillDrag>(
+                                onWillAcceptWithDetails: (d) {
+                                  if (d.data.id != k && overPill != k) {
+                                    HapticFeedback.selectionClick();
+                                    setState(() => overPill = k);
+                                  }
+                                  return d.data.id != k;
+                                },
+                                onAcceptWithDetails: (_) => apply(),
+                                builder: (ctx, cand, rej) => pills[k]!,
+                              ),
+                            ),
+                        ]);
+                      }),
                     ),
                   ),
                   if (searching || q.isNotEmpty)
@@ -936,4 +999,10 @@ class ItemCard extends StatelessWidget {
       ),
     )));
   }
+}
+
+/// gezogener Knopf (eigener Typ, damit ihn weder Kategorien noch Mülleimer annehmen)
+class _PillDrag {
+  const _PillDrag(this.id);
+  final String id;
 }
