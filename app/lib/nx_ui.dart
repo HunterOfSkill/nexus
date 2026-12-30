@@ -516,6 +516,9 @@ BoxDecoration catDeco(Color base, {double r = 16}) => BoxDecoration(
     );
 
 /// Leiste „Messer (3)  +“ in der Übersicht „Alle Kategorien“
+/// Höhe der Kategorie-Leisten (kompakt, damit unten mehr Karten zu sehen sind)
+const catBarH = 44.0;
+
 class CatBar extends StatelessWidget {
   const CatBar({super.key, required this.cat, required this.count, required this.onOpen, required this.onAdd});
   final NxCategory cat;
@@ -526,11 +529,11 @@ class CatBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = baseOf(cat);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(13),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: look.blur, sigmaY: look.blur),
         child: Container(
-          height: 58,
+          height: catBarH,
           decoration: catDeco(b),
           child: Row(children: [
             Container(width: 4, color: lighter(b, .25)),
@@ -538,15 +541,15 @@ class CatBar extends StatelessWidget {
               child: InkWell(
                 onTap: onOpen,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     // ein Wort wird nie mitten getrennt: zu lange Namen werden etwas kleiner geschrieben
                     child: cat.name.length <= 9
-                        ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${cat.name} ($count)', maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15)))
+                        ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${cat.name} ($count)', maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500, height: 1.15)))
                         : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(cat.name, maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15))),
-                            Text('($count)', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500, height: 1.15)),
+                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(cat.name, maxLines: 1, softWrap: false, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w500, height: 1.1))),
+                            Text('($count)', style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500, height: 1.1)),
                           ]),
                   ),
                 ),
@@ -555,12 +558,12 @@ class CatBar extends StatelessWidget {
             InkWell(
               onTap: onAdd,
               child: Container(
-                width: 54,
+                width: 44,
                 decoration: BoxDecoration(
                   color: b.withValues(alpha: .26),
                   border: Border(left: BorderSide(color: b.withValues(alpha: .55))),
                 ),
-                child: const Center(child: Icon(Icons.add, color: Colors.white, size: 26)),
+                child: const Center(child: Icon(Icons.add, color: Colors.white, size: 22)),
               ),
             ),
           ]),

@@ -608,7 +608,7 @@ class _HomeState extends State<Home> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(hp, 16, hp, 8),
                         child: LayoutBuilder(builder: (context, bc) {
-                          const gap = 12.0;
+                          const gap = 8.0;
                           final bw = (bc.maxWidth - gap * (barCols - 1)) / barCols;
                           // Reihenfolge, wie sie nach dem Loslassen wäre (beim Ziehen live gezeigt)
                           final keys0 = vis.map((x) => x.key).toList();
@@ -618,7 +618,7 @@ class _HomeState extends State<Home> {
                             order.remove(dragCat);
                             order.insert(to, dragCat!);
                           }
-                          const bh = 58.0;
+                          const bh = catBarH;
                           final n = order.length;
                           final rows = (n + barCols - 1) ~/ barCols;
                           Rect slot(int i) {
@@ -661,7 +661,7 @@ class _HomeState extends State<Home> {
                                     onWillAcceptWithDetails: (d) => d.data == c.key,
                                     onAcceptWithDetails: (_) => _applyOrder(order),
                                     builder: (ctx, cand, rej) => DecoratedBox(
-                                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white70, width: 2)),
+                                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: Colors.white70, width: 2)),
                                       child: Opacity(opacity: .35, child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () {}, onAdd: () {})),
                                     ),
                                   ),
