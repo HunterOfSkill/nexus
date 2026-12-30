@@ -372,7 +372,7 @@ class _EditScreenState extends State<EditScreen> {
       FilledButton.tonal(
         onPressed: () => setState(() => ctl.text = _iso(DateTime.now())),
         style: FilledButton.styleFrom(backgroundColor: c.color.withValues(alpha: .2), foregroundColor: c.color, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-        child: const Text('💧 Jetzt', style: TextStyle(fontWeight: FontWeight.w700)),
+        child: const Row(mainAxisSize: MainAxisSize.min, children: [NxEmoji('💧', size: 15), SizedBox(width: 6), Text('Jetzt', style: TextStyle(fontWeight: FontWeight.w700))]),
       ),
     ]);
   }
