@@ -12675,7 +12675,7 @@ auV:function auV(){},
 Rf:function Rf(){this.d=$
 this.c=this.a=null},
 aSP:function aSP(){},
-VR(a,b,c,d){return new A.H5(d,a,c,b,new A.a9X(null,null,1/0,56),null)},
+VR(a,b,c,d,e){return new A.H5(e,a,d,b,c,new A.a9X(null,null,1/0,56),null)},
 bmi(a,b){var s=A.b97(a).as
 if(s==null)s=56
 return s+0},
@@ -12685,13 +12685,14 @@ _.e=a
 _.f=b
 _.a=c
 _.b=d},
-H5:function H5(a,b,c,d,e,f){var _=this
+H5:function H5(a,b,c,d,e,f,g){var _=this
 _.e=a
 _.f=b
 _.w=c
 _.ay=d
-_.fy=e
-_.a=f},
+_.db=e
+_.fy=f
+_.a=g},
 ag8:function ag8(a,b){this.a=a
 this.b=b},
 Pr:function Pr(){var _=this
@@ -66540,8 +66541,9 @@ oQ(a,b){return new A.e(0,a.b-b.b)},
 kV(a){return this.b!==a.b}}
 A.a9X.prototype={}
 A.H5.prototype={
-auX(a,b){var s=new A.ag8(this,a).$0()
-return s},
+auX(a,b){var s=this.db
+if(s==null)s=b.y
+return s==null?new A.ag8(this,a).$0():s},
 ak(){return new A.Pr()},
 ov(a){return A.Gt().$1(a)}}
 A.ag8.prototype={
@@ -136764,7 +136766,7 @@ s=r?d:s.a
 if(s==null)s="alle"
 q=A.ak(r?"Neue Kategorie":"Kategorie bearbeiten",d,d,d,d,d,d,d,d)
 r=t.p
-q=A.VR(A.b([A.hx(B.atD,d,d,e.y?d:e.gaGg(),d,d)],r),d,d,q)
+q=A.VR(A.b([A.hx(B.atD,d,d,e.y?d:e.gaGg(),d,d)],r),d,d,d,q)
 p=A.lu(d,B.b9,!1,d,!0,B.y,d,A.n_(),e.gml(),d,d,d,d,d,2,B.Vy,B.W,!0,d,!0,d,!1,d,B.bB,d,d,d,d,d,d,d,d,1,d,d,!1,"\u2022",d,d,d,d,d,!1,d,d,!1,d,!0,d,B.c7,d,d,d,d,d,d,d,d,d,d,d,d,!0,B.al,d,B.cM,d,d,d,d)
 o=A.lu(d,B.b9,!1,d,!0,B.y,d,A.n_(),e.gd6(0),d,d,d,d,d,2,B.Vw,B.W,!0,d,!0,d,!1,d,B.bB,d,d,d,d,d,d,d,d,1,d,d,!1,"\u2022",d,d,d,d,d,!1,d,d,!1,d,!0,d,B.c7,d,d,d,d,d,d,d,d,d,d,d,d,!0,B.al,d,B.cM,d,d,d,d)
 n=A.b([],r)
@@ -136937,7 +136939,7 @@ s=s?c:q.b
 s=A.ak(s==null?"":s,c,B.aq,c,c,c,c,c,c)
 m=A.iU(!0,A.en(A.l9(c,c,c,B.UT,c,c,new A.aMA(b,a),c,c,A.nt(c,B.NA,c,c,c,c,c,c,c,c,c,c,c,c,B.KU,c,c),"L\xf6schen"),c,c),B.ad,!0)
 l=t.p
-s=A.VR(A.b([A.l9(c,c,c,B.vb,c,c,new A.aMB(b,a0,q,a),c,c,c,"Bearbeiten")],l),c,m,new A.eF(new A.ae(0,n.a.a/2-90,0,1/0),s,c))
+s=A.VR(A.b([A.l9(c,c,c,B.vb,c,c,new A.aMB(b,a0,q,a),c,c,c,"Bearbeiten")],l),c,!1,m,new A.eF(new A.ae(0,n.a.a/2-90,0,1/0),s,c))
 n=A.b([],l)
 m=a.f
 h=m.length
@@ -137342,7 +137344,7 @@ a=e.x
 m=a||e.Q>0?d:e.ga0N()
 a=a?c:b
 l=t.p
-n=A.VR(A.b([A.hx(A.ak(a,d,d,d,d,A.cH(d,d,a0.e,d,d,d,d,d,d,d,d,d,d,d,B.aZ,d,d,!0,d,d,d,d,d,d,d,d),d,d,d),d,d,m,d,d)],l),d,d,n)
+n=A.VR(A.b([A.hx(A.ak(a,d,d,d,d,A.cH(d,d,a0.e,d,d,d,d,d,d,d,d,d,d,d,B.aZ,d,d,!0,d,d,d,d,d,d,d,d),d,d,d),d,d,m,d,d)],l),d,d,d,n)
 m=A.b([],l)
 for(k=0;k<e.gn7().length;++k){a=new A.aS(14,14)
 a=A.b([new A.oO(new A.cF(a,a,a,a),B.aP,new A.cY(104,104,new A.ps(e.a.c,e.gn7()[k],!1,B.es,d),d),d)],l)
@@ -138407,7 +138409,7 @@ break
 case 6:case 1:return A.x(q,r)
 case 2:return A.w(o.at(-1),r)}})
 return A.y($async$Gt,r)},
-K(a){var s,r,q=this,p=null,o=A.VR(p,p,p,p),n=A.ao(a,B.hC,t.w).w,m=A.ak("NEXUS",p,p,p,p,A.cH(p,p,B.bn,p,p,p,p,p,p,p,p,46,p,p,B.cn,p,p,!0,p,6,p,p,p,p,p,p),B.bc,p,p),l=t.y
+K(a){var s,r,q=this,p=null,o=A.VR(p,p,p,p,p),n=A.ao(a,B.hC,t.w).w,m=A.ak("NEXUS",p,p,p,p,A.cH(p,p,B.bn,p,p,p,p,p,p,p,p,46,p,p,B.cn,p,p,!0,p,6,p,p,p,p,p,p),B.bc,p,p),l=t.y
 l=A.bdk(new A.aSL(q),B.abk,A.cO([q.r],l),l)
 s=A.lu(!1,B.abE,!1,p,!0,B.y,p,A.n_(),q.d,p,p,p,p,p,2,B.Vz,B.W,!0,p,!1,p,!1,p,B.bB,p,p,p,p,B.Ik,p,p,p,1,p,p,!1,"\u2022",p,p,p,new A.aSM(q),p,!1,p,p,!1,p,!0,p,B.c7,p,p,p,p,p,p,p,p,p,p,p,p,!0,B.al,p,B.cM,p,B.qc,p,p)
 m=A.b([B.lD,m,B.atV,B.an5,l,B.lD,s,B.lC,A.lu(!1,A.b([q.r?"newPassword":"password"],t.s),!1,p,!0,B.y,p,A.n_(),q.e,p,p,p,p,p,2,B.Vx,B.W,!0,p,!1,p,!1,q.f,B.bB,p,p,p,p,p,p,p,p,1,p,p,!0,"\u2022",p,p,p,new A.aSN(q),new A.aSO(q),!1,p,p,!1,p,!0,p,B.c7,p,p,p,p,p,p,p,p,p,p,p,p,!0,B.al,p,B.cM,p,B.Ih,p,p)],t.p)
@@ -138537,7 +138539,7 @@ else{a3=p.db
 a3=a3==null?a:a3.h(0,"until")}A.lN(a3)
 a3=a3==null?a:B.c.v(a3)
 n=a3==null?0:a3}m=new A.cn(A.jZ(n,0),0,!1)
-o="Premium-Abo aktiv"+(n>0?" \xb7 verl\xe4ngert sich am "+A.cP(m)+"."+A.bJ(m)+"."+A.bD(m):"")}else o="Kein aktives Abo \u2013 nur ansehen"}a3=A.VR(a,B.r,a,B.auL)
+o="Premium-Abo aktiv"+(n>0?" \xb7 verl\xe4ngert sich am "+A.cP(m)+"."+A.bJ(m)+"."+A.bD(m):"")}else o="Kein aktives Abo \u2013 nur ansehen"}a3=A.VR(a,B.r,a,a,B.auL)
 r=t.p
 q=A.b([],r)
 if(a2.r)B.d.M(q,A.b([new A.aB(B.fH,A.ak("\u2605 ADMIN",a,a,a,a,B.j7,a,a,a),a),this.a.a48(A.b([A.aFy(B.bn,B.ad,a2.gahp(),B.atu,B.auP,a2.x)],r)),B.f9],r))
@@ -145127,7 +145129,7 @@ B.an1=new A.cY(22,22,B.Nt,null)
 B.Nn=new A.i9(B.J,null,null,B.an1,null)
 B.dV=new A.m(0.5411764705882353,1,1,1,B.h)
 B.j6=new A.B(!0,B.dV,null,null,null,null,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.atO=new A.aO("Nexus \xb7 App-Version V2.4.2",null,B.j6,null,null,null,null,null,null,null,null)
+B.atO=new A.aO("Nexus \xb7 App-Version V2.4.3",null,B.j6,null,null,null,null,null,null,null,null)
 B.No=new A.i9(B.J,null,null,B.atO,null)
 B.bc=new A.qh(2,"center")
 B.auQ=new A.aO("Nichts gefunden \u2013 anders schreiben oder anderes Spiel w\xe4hlen",null,B.j8,B.bc,null,null,null,null,null,null,null)
@@ -149816,11 +149818,11 @@ B.aus=new A.aO("\u201ePreis (\u20ac)\u201c ist immer dabei.",null,B.j6,null,null
 B.auu=new A.aO("Zur\xfccksetzen",null,null,null,null,null,null,null,null,null,null)
 B.auv=new A.aO("Sp\xe4ter",null,null,null,null,null,null,null,null,null,null)
 B.auw=new A.aO("Erfundene Beispiel-Eintr\xe4ge zwischen deinen eigenen.",null,null,null,null,null,null,null,null,null,null)
-B.auy=new A.aO("Nexus App \xb7 V2.4.2",null,B.j6,B.bc,null,null,null,null,null,null,null)
+B.auy=new A.aO("Nexus App \xb7 V2.4.3",null,B.j6,B.bc,null,null,null,null,null,null,null)
 B.auz=new A.aO("Passwort vergessen?",null,null,null,null,null,null,null,null,null,null)
 B.auA=new A.aO("Deine Sammlung wird mit deinem Nexus-Konto synchronisiert \u2013 auf allen Ger\xe4ten und auf der Webseite gleich.",null,B.Io,null,null,null,null,null,null,null,null)
 B.as8=new A.B(!0,B.bY,null,null,null,null,13,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.auB=new A.aO("V2.4.2",null,B.as8,null,null,null,null,null,null,null,null)
+B.auB=new A.aO("V2.4.3",null,B.as8,null,null,null,null,null,null,null,null)
 B.auC=new A.aO("Bewegung anhalten",null,null,null,null,null,null,null,null,null,null)
 B.auF=new A.aO("Startbildschirm",null,B.fd,null,null,null,null,null,null,null,null)
 B.aov=new A.B(!0,B.dY,null,null,null,null,19,B.cn,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
