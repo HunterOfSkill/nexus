@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
@@ -14,6 +15,7 @@ import '../nx_fx.dart' show pflScroll;
 import '../nx_ui.dart';
 import '../sensor.dart';
 import '../store.dart';
+import '../reload_stub.dart' if (dart.library.js_interop) '../reload_web.dart';
 import 'category_edit.dart';
 import 'detail.dart';
 import 'edit.dart';
@@ -321,7 +323,17 @@ class _HomeState extends State<Home> {
                     }
                     return false;
                   },
-                  child: CustomScrollView(slivers: [
+                  child: RefreshIndicator(
+                  // nach unten ziehen = aktualisieren (im Browser wird die Seite neu geladen)
+                  color: selCat?.color ?? const Color(0xFFF59650),
+                  backgroundColor: const Color(0xFF1B1E24),
+                  edgeOffset: 8,
+                  onRefresh: () async {
+                    await store.refresh();
+                    await Future.delayed(const Duration(milliseconds: 400));
+                    if (kIsWeb) reloadPage();
+                  },
+                  child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()), slivers: [
                   // Admin-Demo: goldener Hinweis oben (wie auf der Webseite)
                   if (app.adminDemo)
                     SliverToBoxAdapter(
@@ -595,6 +607,7 @@ class _HomeState extends State<Home> {
                     ),
                   ],
                 ]),
+                ),
                 ),
               ),
               // Roter Mülleimer-Kreis beim Ziehen einer Kategorie oder Karte

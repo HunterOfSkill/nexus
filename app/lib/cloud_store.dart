@@ -77,6 +77,17 @@ class CloudStore extends Store {
   }
 
   @override
+  Future<void> refresh() async {
+    _itemsSub?.cancel();
+    _catsSub?.cancel();
+    _snSub?.cancel();
+    _start();
+    try {
+      await col('items').get(const GetOptions(source: Source.server)).timeout(const Duration(seconds: 6));
+    } catch (_) {}
+  }
+
+  @override
   void dispose() {
     _itemsSub?.cancel();
     _catsSub?.cancel();

@@ -184,6 +184,9 @@ abstract class Store extends ChangeNotifier {
 
   Future<String> uploadPhoto(Uint8List raw);
   Future<void> deletePhoto(String id);
+
+  /// Herunterziehen zum Aktualisieren: Daten neu vom Server holen
+  Future<void> refresh() async {}
 }
 
 /// Foto verkleinern: groß (max. 1024 px, < 400 KB) und klein (360 px) als JPEG – wie die Webseite
