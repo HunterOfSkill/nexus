@@ -82,6 +82,7 @@ class _DetailScreenState extends State<DetailScreen> {
           child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
+            centerTitle: false,
             // Titel links nur bis kurz vor die Mitte – in der Mitte sitzt der rote Mülleimer
             title: ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2 - 90), child: Text(c?.name ?? '', overflow: TextOverflow.ellipsis)),
             // Löschen in der Mitte und rot, damit man ihn nicht aus Versehen statt „Bearbeiten“ antippt
