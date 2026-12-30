@@ -82,7 +82,19 @@ class _DetailScreenState extends State<DetailScreen> {
           child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: Text(c?.name ?? ''),
+            // Titel links nur bis kurz vor die Mitte – in der Mitte sitzt der rote Mülleimer
+            title: ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2 - 90), child: Text(c?.name ?? '', overflow: TextOverflow.ellipsis)),
+            // Löschen in der Mitte und rot, damit man ihn nicht aus Versehen statt „Bearbeiten“ antippt
+            flexibleSpace: SafeArea(
+              child: Center(
+                child: IconButton(
+                  tooltip: 'Löschen',
+                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF5A5F)),
+                  style: IconButton.styleFrom(backgroundColor: const Color(0x33FF5A5F), side: const BorderSide(color: Color(0x66FF5A5F))),
+                  onPressed: () => _delete(it),
+                ),
+              ),
+            ),
             actions: [
               IconButton(
                 tooltip: 'Bearbeiten',
@@ -95,9 +107,6 @@ class _DetailScreenState extends State<DetailScreen> {
                   }
                 },
               ),
-              IconButton(tooltip: 'Löschen', icon: const Icon(Icons.delete_outline), onPressed: () {
-                _delete(it);
-              }),
             ],
           ),
           body: ListView(physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()), padding: const EdgeInsets.only(bottom: 40), children: [
