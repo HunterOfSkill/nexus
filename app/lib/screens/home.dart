@@ -16,6 +16,7 @@ import '../nx_ui.dart';
 import '../sensor.dart';
 import '../store.dart';
 import '../nfc.dart';
+import '../spool_gauge.dart';
 import '../reload_stub.dart' if (dart.library.js_interop) '../reload_web.dart';
 import 'category_edit.dart';
 import 'detail.dart';
@@ -928,9 +929,11 @@ class ItemCard extends StatelessWidget {
                   if (item.images.isNotEmpty)
                     ItemThumb(store: store, id: item.images.first)
                   else if (item.cat == 'filament')
-                    Container(color: base.withValues(alpha: .18), child: Center(child: Icon(Icons.album, size: 72, color: hexColor(item.data['farbhex'], accent))))
+                    Container(color: base.withValues(alpha: .18), child: Center(child: LayoutBuilder(builder: (_, bc) => SpoolGauge(item: item, size: bc.maxHeight * .62))))
                   else
                     Container(color: base.withValues(alpha: .18), child: Center(child: Text(c?.ini ?? '?', style: TextStyle(fontSize: 52, fontWeight: FontWeight.w700, color: accent.withValues(alpha: .7))))),
+                  // Filament: gezeichnete Rolle, Füllmenge nach Gewicht
+                  if (item.images.isNotEmpty && SpoolGauge.shows(item)) Positioned(left: 8, bottom: 8, child: LayoutBuilder(builder: (_, bc) => SpoolGauge(item: item, size: small ? 30 : 44, label: !small))),
                   if (item.images.length > 1)
                     Positioned(
                       right: 8,
