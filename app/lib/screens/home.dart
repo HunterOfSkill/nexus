@@ -47,6 +47,18 @@ class _HomeState extends State<Home> {
   bool dragging = false;
   bool overBin = false;
   String? overCat; // Kategorie, über der gerade eine andere schwebt (Sortieren)
+  String? dragCat; // Kategorie, die gerade gezogen wird
+
+  void _applyOrder(List<String> order) {
+    setState(() {
+      overCat = null;
+      dragCat = null;
+      dragging = false;
+      overBin = false;
+    });
+    HapticFeedback.mediumImpact();
+    store.setVis(Store.visList(order));
+  }
   int _taps = 0;
   Timer? _tapT;
   final _search = TextEditingController();
@@ -534,20 +546,44 @@ class _HomeState extends State<Home> {
                         child: LayoutBuilder(builder: (context, bc) {
                           const gap = 12.0;
                           final bw = (bc.maxWidth - gap * (barCols - 1)) / barCols;
+                          // Reihenfolge, wie sie nach dem Loslassen wäre (beim Ziehen live gezeigt)
+                          final keys0 = vis.map((x) => x.key).toList();
+                          final order = [...keys0];
+                          if (dragCat != null && overCat != null && dragCat != overCat && order.contains(dragCat) && order.contains(overCat)) {
+                            final to = order.indexOf(overCat!);
+                            order.remove(dragCat);
+                            order.insert(to, dragCat!);
+                          }
+                          const bh = 58.0;
+                          final n = order.length;
+                          final rows = (n + barCols - 1) ~/ barCols;
+                          Rect slot(int i) {
+                            final r = i ~/ barCols, col = i % barCols;
+                            final full = i == n - 1 && n % barCols == 1;
+                            return Rect.fromLTWH(full ? 0 : col * (bw + gap), r * (bh + gap), full ? bc.maxWidth : bw, bh);
+                          }
+
                           return Stack(clipBehavior: Clip.none, children: [
-                            Wrap(spacing: gap, runSpacing: gap, children: [
+                            SizedBox(width: bc.maxWidth, height: rows == 0 ? 0 : rows * bh + (rows - 1) * gap),
                             for (final c in vis)
-                              SizedBox(
-                                width: (c == vis.last && vis.length % barCols == 1) ? bc.maxWidth : bw,
+                              AnimatedPositioned.fromRect(
+                                key: ValueKey('bar_${c.key}'),
+                                rect: slot(order.indexOf(c.key)),
+                                duration: const Duration(milliseconds: 260),
+                                curve: Curves.easeOutCubic,
                                 child: LongPressDraggable<Object>(
                                   data: c.key,
                                   delay: const Duration(milliseconds: 450),
                                   hapticFeedbackOnStart: true,
-                                  onDragStarted: () => setState(() => dragging = true),
+                                  onDragStarted: () => setState(() {
+                                    dragging = true;
+                                    dragCat = c.key;
+                                  }),
                                   onDragEnd: (_) => setState(() {
                                     dragging = false;
                                     overBin = false;
                                     overCat = null;
+                                    dragCat = null;
                                   }),
                                   feedback: Material(
                                     color: Colors.transparent,
@@ -556,8 +592,16 @@ class _HomeState extends State<Home> {
                                       child: SizedBox(width: bw, child: Opacity(opacity: .93, child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () {}, onAdd: () {}))),
                                     ),
                                   ),
-                                  childWhenDragging: Opacity(opacity: .3, child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () {}, onAdd: () {})),
-                                  // auf eine andere Kategorie ziehen = an deren Platz einsortieren
+                                  // Platzhalter: zeigt, wo die Kategorie beim Loslassen landet
+                                  childWhenDragging: DragTarget<Object>(
+                                    onWillAcceptWithDetails: (d) => d.data == c.key,
+                                    onAcceptWithDetails: (_) => _applyOrder(order),
+                                    builder: (ctx, cand, rej) => DecoratedBox(
+                                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white70, width: 2)),
+                                      child: Opacity(opacity: .35, child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () {}, onAdd: () {})),
+                                    ),
+                                  ),
+                                  // auf eine andere Kategorie ziehen = die Kategorien rücken sofort so, wie es nach dem Loslassen wäre
                                   child: DragTarget<Object>(
                                     onWillAcceptWithDetails: (d) {
                                       final ok = d.data is String && d.data != c.key;
@@ -567,36 +611,11 @@ class _HomeState extends State<Home> {
                                       }
                                       return ok;
                                     },
-                                    onLeave: (_) => setState(() => overCat = null),
-                                    onAcceptWithDetails: (d) {
-                                      final keys = vis.map((x) => x.key).toList();
-                                      final from = keys.indexOf('${d.data}'), to = keys.indexOf(c.key);
-                                      setState(() {
-                                        overCat = null;
-                                        dragging = false;
-                                        overBin = false;
-                                      });
-                                      if (from < 0 || to < 0) return;
-                                      keys.insert(to, keys.removeAt(from));
-                                      HapticFeedback.mediumImpact();
-                                      store.setVis(Store.visList(keys));
-                                    },
-                                    builder: (ctx, cand, rej) => AnimatedScale(
-                                      scale: overCat == c.key ? .94 : 1,
-                                      duration: const Duration(milliseconds: 140),
-                                      child: DecoratedBox(
-                                        position: DecorationPosition.foreground,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(16),
-                                          border: overCat == c.key ? Border.all(color: Colors.white, width: 2.5) : null,
-                                        ),
-                                        child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () => setState(() => sel = c.key), onAdd: () => addItem(c)),
-                                      ),
-                                    ),
+                                    onAcceptWithDetails: (_) => _applyOrder(order),
+                                    builder: (ctx, cand, rej) => CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () => setState(() => sel = c.key), onAdd: () => addItem(c)),
                                   ),
                                 ),
                               ),
-                          ]),
                             if (vis.isNotEmpty && look.hintHold) Positioned(left: 0, top: 0, child: CompositedTransformTarget(link: _hintCats, child: const SizedBox(width: 1, height: 1))),
                           ]);
                         }),
@@ -676,7 +695,10 @@ class _HomeState extends State<Home> {
                       onWillAcceptWithDetails: (d) {
                         if (!overBin) {
                           HapticFeedback.selectionClick();
-                          setState(() => overBin = true);
+                          setState(() {
+                            overBin = true;
+                            overCat = null; // über dem Mülleimer: Kategorien wieder an ihren alten Platz
+                          });
                         }
                         return true;
                       },
