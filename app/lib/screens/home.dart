@@ -15,6 +15,7 @@ import '../nx_fx.dart' show pflScroll;
 import '../nx_ui.dart';
 import '../sensor.dart';
 import '../store.dart';
+import '../nfc.dart';
 import '../reload_stub.dart' if (dart.library.js_interop) '../reload_web.dart';
 import 'category_edit.dart';
 import 'detail.dart';
@@ -470,6 +471,22 @@ class _HomeState extends State<Home> {
                           child: const IgnorePointer(child: NxPill(icon: Icons.swap_vert_rounded, label: 'Sortieren')),
                         ),
                         if (snBtn) NxPill(icon: Icons.show_chart_rounded, label: 'Sensoren${sensors.count > 0 ? ' (${sensors.count})' : ''}', on: snView, onTap: () => setState(() => snMode = !snView)),
+                        if (sel == 'filament' && !kIsWeb)
+                          NxPill(
+                            icon: Icons.nfc_rounded,
+                            label: 'NFC lesen',
+                            onTap: () async {
+                              final id = await NxNfc.readId(onMsg: (m) {
+                                if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+                              });
+                              if (id == null || !mounted) return;
+                              if (!store.items.any((x) => x.id == id)) {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dieses Filament ist nicht (mehr) in deiner Sammlung.')));
+                                return;
+                              }
+                              Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(store: store, id: id)));
+                            },
+                          ),
                         NxPill(icon: Icons.search_rounded, label: 'Suchen', on: searching || q.isNotEmpty, onTap: () => setState(() => searching = !searching)),
                         NxPill(icon: Icons.add_rounded, label: 'Kategorie hinzufügen', onTap: newCategory),
                         NxPill(icon: Icons.delete_outline_rounded, label: 'Kategorie löschen', onTap: () => pickDelete(vis, counts)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../nfc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
@@ -22,6 +23,15 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
+  bool nfcOn = false;
+  @override
+  void initState() {
+    super.initState();
+    NxNfc.available().then((v) {
+      if (mounted && v) setState(() => nfcOn = true);
+    });
+  }
+
   int page = 0;
 
   Item? get item {
@@ -151,6 +161,7 @@ class _DetailScreenState extends State<DetailScreen> {
               ]),
             ),
             if (it.cat == 'pflanzen') SensorPanel(item: it),
+            if (it.cat == 'filament' && nfcOn) NfcWriteButton(item: it, cat: c),
             if (it.cat == 'sammelkarten' && (it.data['cert'] ?? '').trim().isNotEmpty && (it.data['grading'] ?? 'none') != 'none') _certButton(it),
             for (final r in rows)
               Container(
