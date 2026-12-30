@@ -1,14 +1,6 @@
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:nx_icon/nx_icon.dart';
 
-/// Texterkennung direkt auf dem iPhone (Apple/Google ML Kit, ohne Internet)
-Future<String> ocrFile(String path) async {
-  final r = TextRecognizer(script: TextRecognitionScript.latin);
-  try {
-    final t = await r.processImage(InputImage.fromFilePath(path));
-    return t.text;
-  } finally {
-    await r.close();
-  }
-}
+/// Texterkennung direkt auf dem iPhone (Apple Vision, ohne Internet)
+Future<String> ocrFile(String path) => NxIcon.ocr(path);
 
 const ocrAvailable = true;

@@ -102,9 +102,9 @@ workflows:
           # Alternative App-Symbole (in den Einstellungen wählbar)
           sed -i '' 's/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "NexusN NexusName"; ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;/g' ios/Runner.xcodeproj/project.pbxproj
           grep -c "ALTERNATE_APPICON_NAMES" ios/Runner.xcodeproj/project.pbxproj || true
-          sed -i '' "s/^# platform :ios.*/platform :ios, '15.5'/" ios/Podfile || true
-          grep -q "^platform :ios" ios/Podfile || sed -i '' "1s/^/platform :ios, '15.5'\n/" ios/Podfile
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.5;/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s/^# platform :ios.*/platform :ios, '15.0'/" ios/Podfile || true
+          grep -q "^platform :ios" ios/Podfile || sed -i '' "1s/^/platform :ios, '15.0'\n/" ios/Podfile
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
       - name: Pakete laden
         script: flutter pub get
       - name: Signierung einrichten

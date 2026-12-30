@@ -20,4 +20,13 @@ class NxIcon {
       return false;
     }
   }
+
+  /// Text auf einem Foto erkennen (Apple Vision). Leer, wenn nichts erkannt oder nicht verfügbar.
+  static Future<String> ocr(String path) async {
+    try {
+      return await _ch.invokeMethod<String>('ocr', path) ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
 }
