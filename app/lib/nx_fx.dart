@@ -1427,7 +1427,7 @@ class HoloFx {
       c.drawRRect(r.shift(const Offset(3, 6)), Paint()
         ..color = const Color(0x66000000)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-      c.drawRRect(r, Paint()..shader = ui.Gradient.linear(Offset(-w / 2, -h / 2), Offset(w / 2, h / 2), const [Color(0xFF2A1B4E), Color(0xFF15183A), Color(0xFF241238)]));
+      c.drawRRect(r, Paint()..shader = ui.Gradient.linear(Offset(-w / 2, -h / 2), Offset(w / 2, h / 2), const [Color(0xFF2A1B4E), Color(0xFF15183A), Color(0xFF241238)], const [0, .5, 1]));
       // innere Raute und Kreis wie eine Kartenrückseite
       final gold = Paint()
         ..style = PaintingStyle.stroke
