@@ -932,18 +932,17 @@ class FilamentFx {
     final ga = .45 + .55 * _alt(T, 1.2);
     c.drawCircle(const Offset(60, 188), 14, Paint()
       ..shader = ui.Gradient.radial(const Offset(60, 188), 14, [Color.fromRGBO(255, 207, 112, ga), Color.fromRGBO(255, 122, 26, .7 * ga), const Color.fromRGBO(255, 77, 0, 0)], const [0, .4, 1]));
-    // gedruckte Linie
-    final ext = Path()
-      ..moveTo(60, 186)
-      ..lineTo(60, 196)
-      ..cubicTo(60, 204, 30, 204, -10, 204);
-    final len = 120 - 60 * (1 - _alt(T, 6));
-    for (final m in ext.computeMetrics()) {
-      c.drawPath(m.extractPath(0, math.min(len, m.length)), st(0xFF00AE42, 5, round: true));
-    }
+    // gedruckte Linie: liegt fest auf dem Druckbett und wächst mit, während der Kopf fährt
+    c.translate(-dx / k, 0);
+    final nx = 60 + dx / k;
+    final x0 = 60 - 26 / k, x1 = 60 + 16 / k;
+    final toR = ((T / 6).floor()).isEven;
+    final line = st(0xFF00AE42, 5, round: true);
+    c.drawLine(Offset(nx, 186), Offset(nx, 203), st(0xFF00AE42, 4, round: true));
+    c.drawLine(Offset(toR ? x0 : nx, 204), Offset(toR ? nx : x1, 204), line);
     final bed = st(0x8C00AE42, 5, round: true);
     for (final y in [210.0, 216.0, 222.0]) {
-      c.drawLine(Offset(-60, y), Offset(180, y), bed);
+      c.drawLine(Offset(x0, y), Offset(x1, y), bed);
     }
     c.restore();
   }
