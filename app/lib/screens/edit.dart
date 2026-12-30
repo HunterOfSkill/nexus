@@ -34,6 +34,7 @@ class _EditScreenState extends State<EditScreen> {
   final Map<String, String> sel = {};
   late List<String> images = [...?widget.item?.images];
   bool busy = false;
+  String? logo; // Filament: Logo der Marke (selbst hinzugefügt)
   String? sensor; // Pflanzen: verknüpfter Feuchtigkeitssensor
   int? snMin; // eigene Gieß-Grenze (nur wenn verschoben)
   int uploading = 0;
@@ -52,6 +53,7 @@ class _EditScreenState extends State<EditScreen> {
       }
     }
     if ((d['farbhex'] ?? '').isNotEmpty) sel['farbhex'] = d['farbhex']!;
+    if ((d['logo'] ?? '').isNotEmpty) logo = d['logo'];
     if ((d['sensor'] ?? '').isNotEmpty) sensor = d['sensor'];
     final mn = int.tryParse(d['sensorMin'] ?? '');
     if (mn != null) snMin = mn;
@@ -65,6 +67,14 @@ class _EditScreenState extends State<EditScreen> {
     }
     txt.forEach((k, v) => m[k] = v.text);
     m.addAll(sel);
+    if (c.key == 'filament') {
+      if ((logo ?? '').isNotEmpty) {
+        m['logo'] = logo!;
+      } else {
+        m.remove('logo');
+        m.remove('logocut');
+      }
+    }
     final rolle = m.remove('_rolle');
     if (rolle != null && rolle.isNotEmpty) m['rolle'] = rolle;
     // Filament: Vollgewicht merken (beim Anlegen = volle Rolle; beim Rest-Rechnen = bisheriges Gewicht), damit die gezeichnete Rolle richtig gefüllt ist
@@ -207,6 +217,59 @@ class _EditScreenState extends State<EditScreen> {
       sel['_rolle'] = res[1];
     });
     if (brand.isNotEmpty && res[1].isNotEmpty) await prefs.setString('spool_${brand.toLowerCase()}', res[1]);
+  }
+
+  /// Logo, das bei einem anderen Filament derselben Marke schon gespeichert ist
+  String? _brandLogo(String brand) {
+    final b = brand.trim().toLowerCase();
+    if (b.isEmpty) return null;
+    for (final it in widget.store.items) {
+      if (it.cat == c.key && it.id != widget.item?.id && (it.data['marke'] ?? '').trim().toLowerCase() == b && (it.data['logo'] ?? '').isNotEmpty) return it.data['logo'];
+    }
+    return null;
+  }
+
+  Future<void> _pickLogo() async {
+    final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 600, imageQuality: 92);
+    if (f == null) return;
+    setState(() => uploading++);
+    try {
+      final id = await widget.store.uploadPhoto(await f.readAsBytes());
+      if (mounted) setState(() => logo = id);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Logo konnte nicht gespeichert werden: $e')));
+    } finally {
+      if (mounted) setState(() => uploading--);
+    }
+  }
+
+  Widget _logoRow() {
+    final auto = logo == null ? _brandLogo(txt['marke']?.text ?? '') : null;
+    final shown = logo ?? auto;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(children: [
+        Container(
+          width: 52,
+          height: 52,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.color.withValues(alpha: .5))),
+          child: shown != null ? Padding(padding: const EdgeInsets.all(4), child: ItemThumb(store: widget.store, id: shown, fit: BoxFit.contain)) : const Center(child: Text('Logo', style: TextStyle(color: Colors.black38, fontSize: 12))),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: auto != null
+              ? Text('Logo von „${txt['marke']!.text.trim()}“ gefunden', style: const TextStyle(color: Colors.white70, fontSize: 13))
+              : Text(logo == null ? 'Logo der Marke (optional) – z. B. Screenshot von der Website' : 'Logo der Marke', style: const TextStyle(color: Colors.white54, fontSize: 13)),
+        ),
+        if (auto != null)
+          TextButton(onPressed: () => setState(() => logo = auto), child: Text('Übernehmen', style: TextStyle(color: c.color, fontWeight: FontWeight.w700)))
+        else ...[
+          TextButton(onPressed: _pickLogo, child: Text(logo == null ? 'Hinzufügen' : 'Ändern', style: TextStyle(color: c.color, fontWeight: FontWeight.w700))),
+          if (logo != null) IconButton(tooltip: 'Logo entfernen', icon: const Icon(Icons.close, size: 18, color: Colors.white54), onPressed: () => setState(() => logo = null)),
+        ],
+      ]),
+    );
   }
 
   bool recognizing = false;
@@ -442,6 +505,7 @@ class _EditScreenState extends State<EditScreen> {
     final sug = _known(f.key).where((v) => v.toLowerCase() != cur && (cur.isEmpty || v.toLowerCase().contains(cur))).take(12).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       tf,
+      if (c.key == 'filament' && f.key == 'marke') _logoRow(),
       if (sug.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 6),

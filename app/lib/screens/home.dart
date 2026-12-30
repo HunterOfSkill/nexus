@@ -932,6 +932,20 @@ class ItemCard extends StatelessWidget {
                     Container(color: base.withValues(alpha: .18), child: Center(child: LayoutBuilder(builder: (_, bc) => SpoolGauge(item: item, size: bc.maxHeight * .62))))
                   else
                     Container(color: base.withValues(alpha: .18), child: Center(child: Text(c?.ini ?? '?', style: TextStyle(fontSize: 52, fontWeight: FontWeight.w700, color: accent.withValues(alpha: .7))))),
+                  // Marken-Logo (selbst hinzugefügt) oben links
+                  if ((item.data['logo'] ?? '').isNotEmpty)
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: Container(
+                        width: small ? 30 : 42,
+                        height: small ? 30 : 42,
+                        padding: const EdgeInsets.all(3),
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(9), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)]),
+                        child: ItemThumb(store: store, id: item.data['logo']!, fit: BoxFit.contain),
+                      ),
+                    ),
                   // Filament: gezeichnete Rolle, Füllmenge nach Gewicht
                   if (item.images.isNotEmpty && SpoolGauge.shows(item)) Positioned(left: 8, bottom: 8, child: LayoutBuilder(builder: (_, bc) => SpoolGauge(item: item, size: small ? 30 : 44, label: !small))),
                   if (item.images.length > 1)
