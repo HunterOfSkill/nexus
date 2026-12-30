@@ -46,6 +46,7 @@ class _HomeState extends State<Home> {
   int lay = 1; // 0 klein, 1 mittel, 2 groß
   bool dragging = false;
   bool overBin = false;
+  String? overCat; // Kategorie, über der gerade eine andere schwebt (Sortieren)
   int _taps = 0;
   Timer? _tapT;
   final _search = TextEditingController();
@@ -546,6 +547,7 @@ class _HomeState extends State<Home> {
                                   onDragEnd: (_) => setState(() {
                                     dragging = false;
                                     overBin = false;
+                                    overCat = null;
                                   }),
                                   feedback: Material(
                                     color: Colors.transparent,
@@ -555,7 +557,43 @@ class _HomeState extends State<Home> {
                                     ),
                                   ),
                                   childWhenDragging: Opacity(opacity: .3, child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () {}, onAdd: () {})),
-                                  child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () => setState(() => sel = c.key), onAdd: () => addItem(c)),
+                                  // auf eine andere Kategorie ziehen = an deren Platz einsortieren
+                                  child: DragTarget<Object>(
+                                    onWillAcceptWithDetails: (d) {
+                                      final ok = d.data is String && d.data != c.key;
+                                      if (ok && overCat != c.key) {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => overCat = c.key);
+                                      }
+                                      return ok;
+                                    },
+                                    onLeave: (_) => setState(() => overCat = null),
+                                    onAcceptWithDetails: (d) {
+                                      final keys = vis.map((x) => x.key).toList();
+                                      final from = keys.indexOf('${d.data}'), to = keys.indexOf(c.key);
+                                      setState(() {
+                                        overCat = null;
+                                        dragging = false;
+                                        overBin = false;
+                                      });
+                                      if (from < 0 || to < 0) return;
+                                      keys.insert(to, keys.removeAt(from));
+                                      HapticFeedback.mediumImpact();
+                                      store.setVis(Store.visList(keys));
+                                    },
+                                    builder: (ctx, cand, rej) => AnimatedScale(
+                                      scale: overCat == c.key ? .94 : 1,
+                                      duration: const Duration(milliseconds: 140),
+                                      child: DecoratedBox(
+                                        position: DecorationPosition.foreground,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(16),
+                                          border: overCat == c.key ? Border.all(color: Colors.white, width: 2.5) : null,
+                                        ),
+                                        child: CatBar(cat: c, count: counts[c.key] ?? 0, onOpen: () => setState(() => sel = c.key), onAdd: () => addItem(c)),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                           ]),

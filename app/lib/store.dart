@@ -107,7 +107,18 @@ abstract class Store extends ChangeNotifier {
   List<NxCategory> get visCats {
     final a = allCats;
     final v = visPref == null ? <NxCategory>[] : a.where((c) => _visible(c.key)).toList();
-    return v.isNotEmpty ? v : a;
+    final r = v.isNotEmpty ? v : a;
+    // eigene Reihenfolge (Kategorien per Ziehen sortiert): Reihenfolge der Liste in visPref
+    final p = visPref;
+    if (p != null && p.isNotEmpty) {
+      final base = {for (var i = 0; i < r.length; i++) r[i].key: i};
+      int pos(NxCategory c) {
+        final i = p.indexOf(c.key);
+        return i >= 0 ? i : 1000 + base[c.key]!;
+      }
+      r.sort((x, y) => pos(x).compareTo(pos(y)));
+    }
+    return r;
   }
 
   /// Liste für setVis inkl. Merker für bewusst ausgeschaltete neue Kategorien
