@@ -261,7 +261,7 @@ class SettingsScreen extends StatelessWidget {
               ],
             ],
             const SizedBox(height: 30),
-            const Center(child: Text('Nexus · App-Version V2.4.2', style: TextStyle(color: Colors.white54, fontSize: 12))),
+            const Center(child: Text('Nexus · App-Version V2.4.3', style: TextStyle(color: Colors.white54, fontSize: 12))),
           ]),
             ),
           ),
