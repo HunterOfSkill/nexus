@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -861,16 +862,112 @@ class FilamentFx {
     _hotend(c, size, phone, still ? 0 : T);
   }
 
+  // Das Nexus-N (gleiche Form wie das Logo), Einheitskoordinaten −1…1
+  static final Path _nUnit = () {
+    final p = Path()
+      ..moveTo(-1, -.95)
+      ..cubicTo(-.45, -.88, -.2, -.5, -.06, -.1)
+      ..cubicTo(-.2, -.3, -.5, -.57, -.77, -.57)
+      ..lineTo(-.77, -.04)
+      ..lineTo(-1, -.04)
+      ..close()
+      ..moveTo(1, .95)
+      ..cubicTo(.45, .88, .2, .5, .06, .1)
+      ..cubicTo(.2, .3, .5, .57, .77, .57)
+      ..lineTo(.77, .04)
+      ..lineTo(1, .04)
+      ..close()
+      ..moveTo(1, -.95)
+      ..lineTo(1, -.04)
+      ..lineTo(.77, -.04)
+      ..lineTo(.77, -.8)
+      ..close()
+      ..moveTo(-1, .95)
+      ..lineTo(-1, .04)
+      ..lineTo(-.77, .04)
+      ..lineTo(-.77, .8)
+      ..close();
+    return p;
+  }();
+
+  /// Der Druckkopf druckt das Nexus-N: erst die Umrisse, dann die Füllung, kurz zeigen, neu anfangen
   void _hotend(Canvas c, Size size, bool phone, double T) {
-    final wd = phone ? 104.0 : 150.0;
-    final hd = wd * 230 / 120;
-    final right = size.width * (phone ? .02 : .04);
-    final left = size.width - right - wd;
-    final top = size.height * 1.02 - hd;
+    final wd = phone ? 112.0 : 160.0;
     final k = wd / 120;
-    final dx = -26 + 42 * _alt(T, 6);
+    final nS = phone ? 150.0 : 240.0;
+    final cx = size.width - size.width * (phone ? .05 : .06) - nS / 2 - 10;
+    final cy = size.height - nS / 2 - (phone ? 46 : 70);
+    final sc = nS / 2;
+    final nPath = _nUnit.transform(Float64List.fromList([sc, 0, 0, 0, 0, sc, 0, 0, 0, 0, 1, 0, cx, cy, 0, 1]));
+    final mets = nPath.computeMetrics().toList();
+    final total = mets.fold<double>(0, (a, x) => a + x.length);
+    const cyc = 26.0, tPer = 14.0, tFill = 8.0, tHold = 3.0;
+    final t = T == 0 ? tPer + tFill + 1 : T % cyc; // Bewegung aus: fertiges N zeigen
+    final green = const Color(0xFF00AE42);
+    final fade = t > tPer + tFill + tHold ? 1 - (t - tPer - tFill - tHold) : 1.0;
+    final bounds = nPath.getBounds();
+    const gapY = 5.0;
+    final rows = (bounds.height / gapY).floor();
+    Offset tip;
+    // Schatten unter dem Druck
+    c.drawOval(Rect.fromCenter(center: Offset(cx, bounds.bottom + 6), width: nS * 1.15, height: 14), Paint()
+      ..color = Color.fromRGBO(0, 0, 0, .35 * fade)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+    // Füllung (Zickzack von oben nach unten)
+    final fp = t <= tPer ? 0.0 : ((t - tPer) / tFill).clamp(0.0, 1.0);
+    final rowF = fp * rows;
+    final curRow = rowF.floor();
+    final rowX = rowF - curRow;
+    if (fp > 0) {
+      c.save();
+      c.clipPath(nPath);
+      final ip = Paint()
+        ..color = green.withValues(alpha: .78 * fade)
+        ..strokeWidth = 3.4
+        ..strokeCap = StrokeCap.round;
+      for (var r = 0; r <= math.min(curRow, rows); r++) {
+        final y = bounds.top + gapY * (r + .5);
+        final ltr = r.isEven;
+        final frac = r < curRow ? 1.0 : rowX;
+        final xa = ltr ? bounds.left : bounds.right;
+        final xb = ltr ? bounds.left + bounds.width * frac : bounds.right - bounds.width * frac;
+        c.drawLine(Offset(xa, y), Offset(xb, y), ip);
+      }
+      c.restore();
+    }
+    // Umrisse
+    final pp = t >= tPer ? 1.0 : t / tPer;
+    var len = total * pp;
+    final per = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = Color.lerp(green, Colors.white, .12)!.withValues(alpha: fade);
+    tip = Offset(bounds.left, bounds.top);
+    for (final mt in mets) {
+      if (len <= 0) break;
+      final l = math.min(len, mt.length);
+      c.drawPath(mt.extractPath(0, l), per);
+      final tg = mt.getTangentForOffset(l);
+      if (tg != null) tip = tg.position;
+      len -= l;
+    }
+    if (fp > 0 && fp < 1) {
+      final y = bounds.top + gapY * (curRow + .5);
+      final ltr = curRow.isEven;
+      tip = Offset(ltr ? bounds.left + bounds.width * rowX : bounds.right - bounds.width * rowX, y);
+    } else if (fp >= 1) {
+      // fertig: Kopf fährt nach oben rechts weg und wartet
+      final u = ((t - tPer - tFill) / 1.2).clamp(0.0, 1.0);
+      final e = _eio(u);
+      final from = Offset(bounds.left + (rows.isEven ? bounds.width : 0), bounds.bottom);
+      final to = Offset(bounds.right + 20, bounds.top - 30);
+      tip = Offset.lerp(from, to, e)!;
+    }
+    final extruding = t < tPer + tFill;
     c.saveLayer(null, Paint()..color = const Color(0x99000000));
-    c.translate(left + dx, top);
+    c.translate(tip.dx - 60 * k, tip.dy - 188 * k);
     c.scale(k);
     Paint st(int col, double wdt, {bool round = false}) => Paint()
       ..style = PaintingStyle.stroke
@@ -929,21 +1026,9 @@ class FilamentFx {
     final nz = Path()..addPolygon(const [Offset(50, 166), Offset(70, 166), Offset(64, 186), Offset(56, 186)], true);
     c.drawPath(nz, Paint()..shader = ui.Gradient.linear(const Offset(50, 0), const Offset(70, 0), const [Color(0xFFA8792A), Color(0xFFFFD987), Color(0xFF8A5F1C)], const [0, .5, 1]));
     // Glühen
-    final ga = .45 + .55 * _alt(T, 1.2);
+    final ga = extruding ? .45 + .55 * _alt(T, 1.2) : .12;
     c.drawCircle(const Offset(60, 188), 14, Paint()
       ..shader = ui.Gradient.radial(const Offset(60, 188), 14, [Color.fromRGBO(255, 207, 112, ga), Color.fromRGBO(255, 122, 26, .7 * ga), const Color.fromRGBO(255, 77, 0, 0)], const [0, .4, 1]));
-    // gedruckte Linie: liegt fest auf dem Druckbett und wächst mit, während der Kopf fährt
-    c.translate(-dx / k, 0);
-    final nx = 60 + dx / k;
-    final x0 = 60 - 26 / k, x1 = 60 + 16 / k;
-    final toR = ((T / 6).floor()).isEven;
-    final line = st(0xFF00AE42, 5, round: true);
-    c.drawLine(Offset(nx, 186), Offset(nx, 203), st(0xFF00AE42, 4, round: true));
-    c.drawLine(Offset(toR ? x0 : nx, 204), Offset(toR ? nx : x1, 204), line);
-    final bed = st(0x8C00AE42, 5, round: true);
-    for (final y in [210.0, 216.0, 222.0]) {
-      c.drawLine(Offset(x0, y), Offset(x1, y), bed);
-    }
     c.restore();
   }
 }
