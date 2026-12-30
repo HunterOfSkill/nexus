@@ -46,6 +46,7 @@ class NxNfc {
     ]);
     String? result;
     await NfcManager.instance.startSession(
+      pollingOptions: {NfcPollingOption.iso14443}, // NTAG-Aufkleber; ohne FeliCa/ISO15693 (bräuchten weitere Einträge)
       alertMessage: 'Halte das iPhone oben an den NFC-Tag der Spule',
       onDiscovered: (tag) async {
         final ndef = Ndef.from(tag);
@@ -88,6 +89,7 @@ class NxNfc {
     String? id;
     var done = false;
     await NfcManager.instance.startSession(
+      pollingOptions: {NfcPollingOption.iso14443}, // NTAG-Aufkleber; ohne FeliCa/ISO15693 (bräuchten weitere Einträge)
       alertMessage: 'Halte das iPhone oben an den NFC-Tag der Spule',
       onDiscovered: (tag) async {
         final ndef = Ndef.from(tag);
