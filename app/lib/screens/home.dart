@@ -291,7 +291,7 @@ class _HomeState extends State<Home> {
           counts[i.cat] = (counts[i.cat] ?? 0) + 1;
         }
         final qq = katNorm(q);
-        final shown = allItems.where((i) {
+        var shown = allItems.where((i) {
           if (!visKeys.contains(i.cat)) return false;
           if (sel != 'alle' && i.cat != sel) return false;
           if (qq.isEmpty) return true;
@@ -309,6 +309,11 @@ class _HomeState extends State<Home> {
               final r = sensors.rank(a) - sensors.rank(b);
               return r != 0 ? r : a.name.toLowerCase().compareTo(b.name.toLowerCase());
             });
+        }
+        // Sensoren ohne Daten immer ganz nach oben (stabile Sortierung, Rest bleibt wie gewählt)
+        if (sensors.on && shown.any(sensors.dead)) {
+          final dead = shown.where(sensors.dead).toList();
+          shown = [...dead, ...shown.where((x) => !sensors.dead(x))];
         }
         final snBtn = sel == 'pflanzen' && sensors.on && shown.any(sensors.has);
         final snView = snMode && snBtn;
@@ -914,7 +919,8 @@ class ItemCard extends StatelessWidget {
       child: Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
-        border: Border.all(color: border),
+        // Pflanze, deren Sensor keine Daten mehr schickt: rot umrandet
+        border: sensors.dead(item) ? Border.all(color: const Color(0xFFFF4D4F), width: 2.2) : Border.all(color: border),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 28, offset: const Offset(0, 10))],
       ),

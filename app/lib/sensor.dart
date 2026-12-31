@@ -79,6 +79,13 @@ class Sensors extends ChangeNotifier {
 
   bool has(Item it) => it.cat == 'pflanzen' && (it.data['sensor'] ?? '').isNotEmpty;
 
+  /// Sensor liefert keine (neuen) Werte mehr – Akku leer, außer Reichweite o. ä.
+  bool dead(Item it) {
+    if (!has(it)) return false;
+    final s = of(it);
+    return s == null || age(s) > old;
+  }
+
   static int minDef(String? w) => w == 'viel' ? 35 : (w == 'wenig' ? 20 : 25);
   int minOf(Item it) {
     final v = int.tryParse(it.data['sensorMin'] ?? '');
@@ -722,6 +729,9 @@ class _SensorListState extends State<SensorList> {
         final ps = widget.items.where(sensors.has).toList();
         final due = <String, double>{if (sortBy == 'g') for (final x in ps) x.id: sensors.due(x)};
         ps.sort((a, b) {
+          // Sensoren ohne Daten immer ganz oben (rot umrandet)
+          final da = sensors.dead(a), db = sensors.dead(b);
+          if (da != db) return da ? -1 : 1;
           int r;
           if (sortBy == 'nr') {
             r = sensors.no(a) - sensors.no(b);
@@ -780,7 +790,7 @@ class _SensorListState extends State<SensorList> {
     if (nm.isNotEmpty) add(l1, nm, st(const Color(0xFFEEF3F0), FontWeight.w700));
     if (s != null) {
       final m = Sensors.m(s), lv = sensors.lvl(it, m), old = Sensors.age(s) > Sensors.old, b = Sensors.bat(s), t = Sensors.tmp(s);
-      add(l1, old ? 'keine neuen Werte' : Sensors.stTxt(lv), st(old ? null : lvCol(lv), FontWeight.w600));
+      add(l1, old ? '⚠ keine neuen Werte – Sensor prüfen' : Sensors.stTxt(lv), st(old ? const Color(0xFFFF7A7C) : lvCol(lv), FontWeight.w600));
       if (b != null) add(l2, '🔋 $b %', st(b <= Sensors.low ? snDry : null));
       if (t != null && !old) add(l2, '🌡 ${Sensors.tmpTxt(t)}', st());
       if (!old) {
@@ -790,7 +800,7 @@ class _SensorListState extends State<SensorList> {
       }
       v = Opacity(opacity: old ? .55 : 1, child: Text('$m %', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: lvCol(lv))));
     } else {
-      add(l1, 'Sensor sendet gerade nichts', st());
+      add(l1, '⚠ Sensor sendet nichts – prüfen', st(const Color(0xFFFF7A7C), FontWeight.w600));
       v = const Text('–', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: snMu));
     }
     Widget line(List<InlineSpan> l) => l.isEmpty
@@ -804,7 +814,8 @@ class _SensorListState extends State<SensorList> {
         decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF101A15).withValues(alpha: .62), const Color(0xFF101A15).withValues(alpha: .4)]),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: .3)),
+          border: sensors.dead(it) ? Border.all(color: const Color(0xFFFF4D4F), width: 2.2) : Border.all(color: Colors.white.withValues(alpha: .3)),
+          boxShadow: sensors.dead(it) ? const [BoxShadow(color: Color(0x66FF4D4F), blurRadius: 12)] : null,
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // Bild füllt den linken Rand der Zeile ganz aus
