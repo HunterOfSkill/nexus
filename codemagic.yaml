@@ -40,7 +40,12 @@ workflows:
   # Die Plattform-Ordner (ios/) erzeugt „flutter create“ beim Build selbst, im Repo liegen nur lib/, assets/ und pubspec.yaml.
   nexus-flutter-ios:
     name: Nexus App (Flutter) iOS
-    max_build_duration: 60
+    max_build_duration: 30
+    # Zwischenspeicher: Pakete nicht bei jedem Build neu laden (spart Build-Minuten)
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
     # Baut nur, wenn ein Versions-Tag „app-v…“ hochgeladen wird (Änderungen werden gesammelt, dann ein Build)
     # Build startet, wenn auf den Zweig „testflight“ hochgeladen wird (oder bei einem Tag app-v*).
     # Änderungen auf main (Testseite) lösen keinen Build aus.
