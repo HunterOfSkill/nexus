@@ -90,6 +90,11 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P || true
           # NFC: Filament-Tags lesen und beschreiben (Profil braucht die Funktion „NFC Tag Reading“)
           /usr/libexec/PlistBuddy -c "Add :NFCReaderUsageDescription string 'Nexus liest und beschreibt NFC-Tags an deinen Filament-Spulen.'" $P || true
+          # Chips mit „Smartcard“-Technik (ISO 14443-4) – iOS meldet sie nur, wenn eine dieser Kennungen in der Info.plist steht
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.nfc.readersession.iso7816.select-identifiers array" $P || true
+          for AID in D2760000850101 D2760000850100 A0000000031010 A0000000041010 A0000000032010 A0000000043060 F0010203040506 A000000527210101 325041592E5359532E4444463031 315041592E5359532E4444463031; do
+            /usr/libexec/PlistBuddy -c "Add :com.apple.developer.nfc.readersession.iso7816.select-identifiers: string $AID" $P || true
+          done
           cat > ios/Runner/Runner.entitlements <<'ENT'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

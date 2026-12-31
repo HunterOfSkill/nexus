@@ -500,10 +500,20 @@ class _HomeState extends State<Home> {
                               icon: Icons.nfc_rounded,
                               label: 'NFC lesen',
                               onTap: () async {
-                                final id = await NxNfc.readId(onMsg: (m) {
+                                final id0 = await NxNfc.readId(onMsg: (m) {
                                   if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
                                 });
-                                if (id == null || !mounted) return;
+                                if (id0 == null || !mounted) return;
+                                var id = id0;
+                                if (id.startsWith('uid:')) {
+                                  final u = id.substring(4);
+                                  final hit = store.items.where((x) => x.data['nfcuid'] == u).firstOrNull;
+                                  if (hit == null) {
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Chip $u ist noch keinem Filament zugeordnet – öffne das Filament und tippe auf „Chip der Rolle zuordnen“.')));
+                                    return;
+                                  }
+                                  id = hit.id;
+                                }
                                 if (!store.items.any((x) => x.id == id)) {
                                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dieses Filament ist nicht (mehr) in deiner Sammlung.')));
                                   return;

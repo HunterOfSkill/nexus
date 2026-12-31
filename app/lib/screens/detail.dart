@@ -164,6 +164,7 @@ class _DetailScreenState extends State<DetailScreen> {
             if (it.cat == 'pflanzen') SensorPanel(item: it),
             if (SpoolGauge.shows(it)) Padding(padding: const EdgeInsets.only(top: 14), child: Center(child: SpoolGauge(item: it, size: 120))),
             if (it.cat == 'filament' && nfcOn) NfcWriteButton(item: it, cat: c),
+            if (it.cat == 'filament' && nfcOn) NfcAssignButton(item: it, store: widget.store),
             if (it.cat == 'sammelkarten' && (it.data['cert'] ?? '').trim().isNotEmpty && (it.data['grading'] ?? 'none') != 'none') _certButton(it),
             for (final r in rows)
               Container(
