@@ -40,10 +40,15 @@ class NxNfc {
   /// Tag beschreiben. Gibt eine Meldung für den Nutzer zurück.
   static Future<String> write(Item it, NxCategory? c) async {
     if (!await available()) return 'NFC ist auf diesem Gerät nicht verfügbar.';
-    final msg = NdefMessage([
-      NdefRecord.createUri(Uri.parse(link(it.id))),
-      NdefRecord.createText(text(it, c)),
-    ]);
+    // passt alles drauf? Sonst kürzer: erst nur die ersten Zeilen, zuletzt nur der Link (öffnet trotzdem das Filament)
+    final uri = NdefRecord.createUri(Uri.parse(link(it.id)));
+    final full = text(it, c).split('\n');
+    final tries = <NdefMessage>[
+      NdefMessage([uri, NdefRecord.createText(full.join('\n'))]),
+      if (full.length > 2) NdefMessage([uri, NdefRecord.createText(full.take(2).join('\n'))]),
+      NdefMessage([uri, NdefRecord.createText(full.first)]),
+      NdefMessage([uri]),
+    ];
     String? result;
     await NfcManager.instance.startSession(
       pollingOptions: {NfcPollingOption.iso14443}, // NTAG-Aufkleber; ohne FeliCa/ISO15693 (bräuchten weitere Einträge)
@@ -55,14 +60,16 @@ class NxNfc {
           await NfcManager.instance.stopSession(errorMessage: result);
           return;
         }
-        if (msg.byteLength > ndef.maxSize) {
-          result = 'Der Tag ist zu klein (${ndef.maxSize} Bytes, nötig ${msg.byteLength}). Nimm NTAG215 oder NTAG216.';
-          await NfcManager.instance.stopSession(errorMessage: result);
+        final msg = tries.where((m) => m.byteLength <= ndef.maxSize).firstOrNull;
+        if (msg == null) {
+          result = 'Der Tag ist zu klein (${ndef.maxSize} Bytes) – nicht einmal der Link passt drauf.';
+          await NfcManager.instance.stopSession(errorMessage: 'Tag zu klein');
           return;
         }
+        final short = msg != tries.first;
         try {
           await ndef.write(msg);
-          result = '✅ Tag beschrieben – iPhone an die Spule halten öffnet jetzt dieses Filament.';
+          result = short ? '✅ Tag beschrieben (gekürzt, der Tag ist klein) – iPhone an die Spule halten öffnet dieses Filament.' : '✅ Tag beschrieben – iPhone an die Spule halten öffnet jetzt dieses Filament.';
           await NfcManager.instance.stopSession(alertMessage: 'Fertig ✅');
         } catch (e) {
           result = 'Schreiben fehlgeschlagen: $e';
