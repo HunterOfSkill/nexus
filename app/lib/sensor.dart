@@ -67,7 +67,20 @@ class Sensors extends ChangeNotifier {
 
   int get count => feed?.s.length ?? 0;
 
-  Map<String, dynamic>? raw(Item it) => it.cat == 'pflanzen' && (it.data['sensor'] ?? '').isNotEmpty ? feed?.s[it.data['sensor']] : null;
+  Map<String, dynamic>? raw(Item it) {
+    if (it.cat != 'pflanzen' || (it.data['sensor'] ?? '').isEmpty) return null;
+    final f = feed?.s;
+    if (f == null) return null;
+    final d = f[it.data['sensor']];
+    if (d != null) return d;
+    // Sensor neu angelernt (neue Geräte-ID in Home Assistant)? Dann über den gemerkten Namen („Nr.19“) wiederfinden
+    final nm = (it.data['sensorName'] ?? '').trim().toLowerCase();
+    if (nm.isEmpty) return null;
+    for (final v in f.values) {
+      if ('${v['n'] ?? ''}'.trim().toLowerCase() == nm) return v;
+    }
+    return null;
+  }
 
   Map<String, dynamic>? of(Item it) {
     if (!on) return null;

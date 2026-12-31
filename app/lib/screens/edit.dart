@@ -91,8 +91,11 @@ class _EditScreenState extends State<EditScreen> {
         m.remove('sensor');
         m.remove('sensorMin');
         m.remove('gegossenSensor');
+        m.remove('sensorName');
       } else {
         m['sensor'] = sensor!;
+        final sn = sensors.feed?.s[sensor]?['n'];
+        if (sn != null) m['sensorName'] = '$sn';
         if (snMin != null) {
           m['sensorMin'] = '$snMin';
         } else {
