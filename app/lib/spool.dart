@@ -58,6 +58,13 @@ class SpoolRecognizer {
     return null;
   }
 
+  /// Produktlinien, an denen man die Marke erkennt, auch wenn der Markenname nicht auf dem Etikett steht
+  static const _lines = <String, String>{
+    'PLABASIC': 'Bambu Lab', 'PLAMATTE': 'Bambu Lab', 'PETGHF': 'Bambu Lab', 'PLASILK+': 'Bambu Lab', 'PLATOUGH': 'Bambu Lab', 'BAMBU': 'Bambu Lab',
+    'POLYTERRA': 'Polymaker', 'POLYLITE': 'Polymaker', 'PANCHROMA': 'Polymaker', 'HYPERPLA': 'Creality', 'HYPERSERIES': 'Creality', 'ENDER': 'Creality',
+    'RAPIDPLA': 'Elegoo', 'GALAXYPLA': 'Prusament', 'PRUSAMENT': 'Prusament', 'EPLA': 'eSun', 'PLAMETA': 'Sunlu',
+  };
+
   static String? brand(String t, Iterable<String> mine) {
     final u = t.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9 ]'), '');
     final squash = u.replaceAll(' ', '');
@@ -66,6 +73,13 @@ class SpoolRecognizer {
     for (final b in all) {
       final k = b.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
       if (k.length >= 3 && squash.contains(k)) return b;
+    }
+    final sq2 = t.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9+]'), '');
+    for (final e in _lines.entries) {
+      if (sq2.contains(e.key)) {
+        // eigene Schreibweise der Marke bevorzugen (z. B. „Bambu Lab“ wie schon erfasst)
+        return mine.firstWhere((m) => m.toLowerCase() == e.value.toLowerCase(), orElse: () => e.value);
+      }
     }
     return null;
   }
@@ -87,7 +101,10 @@ class SpoolRecognizer {
   }
 
   /// auffälligste Farbe im Bild (Schwarz/Weiß/Grau der Spule und des Etiketts zählen kaum)
-  static List<String>? dominantColor(Uint8List bytes) {
+  static List<String>? dominantColor(Uint8List bytes) => dominantColorScored(bytes)?.$1;
+
+  /// Farbe + wie farbig das Bild ist (Anteil kräftiger Pixel) – beim Vergleich mehrerer Fotos gewinnt das farbigste
+  static (List<String>, double)? dominantColorScored(Uint8List bytes) {
     final im0 = img.decodeImage(bytes);
     if (im0 == null) return null;
     final im = img.copyResize(im0, width: 80);
@@ -143,7 +160,43 @@ class SpoolRecognizer {
         pick = fc;
       }
     }
-    return pick;
+    return pick == null ? null : (pick, colorful / n);
+  }
+
+  /// mehrere Fotos derselben Rolle: Text aller Fotos zusammen, Farbe vom farbigsten Foto
+  static Future<SpoolGuess> recognizeMany({required List<(String, Uint8List)> photos, required Iterable<String> myBrands}) async {
+    final g = SpoolGuess();
+    final texts = <String>[];
+    for (final p in photos) {
+      try {
+        final t = await ocrFile(p.$1);
+        if (t.isNotEmpty) texts.add(t);
+      } catch (_) {}
+    }
+    final text = texts.join('\n');
+    if (text.isNotEmpty) {
+      g.brand = brand(text, myBrands);
+      g.material = material(text);
+      final cw = colorWord(text);
+      if (cw != null) {
+        g.color = cw;
+        g.colorHex = filamentColors.firstWhere((f) => f[0] == cw)[1];
+      }
+    }
+    if (g.color == null) {
+      (List<String>, double)? best;
+      for (final p in photos) {
+        try {
+          final r = dominantColorScored(p.$2);
+          if (r != null && (best == null || r.$2 > best.$2)) best = r;
+        } catch (_) {}
+      }
+      if (best != null) {
+        g.color = best.$1[0];
+        g.colorHex = best.$1[1];
+      }
+    }
+    return g;
   }
 
   static Future<SpoolGuess> recognize({required String path, required Uint8List bytes, required Iterable<String> myBrands}) async {

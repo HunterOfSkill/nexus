@@ -136,13 +136,15 @@ class _EditScreenState extends State<EditScreen> {
         final id = await widget.store.uploadPhoto(bytes);
         setState(() => images.add(id));
         // Filament: Marke, Material und Farbe automatisch vom Foto der Rolle erkennen (nur beim ersten Bild der Auswahl)
-        if (c.key == 'filament' && f == files.first) _recognizeSpool(f.path, bytes);
+        if (c.key == 'filament') _picked.add((f.path, bytes));
       } catch (e) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Bild konnte nicht gespeichert werden: $e')));
       } finally {
         if (mounted) setState(() => uploading--);
       }
     }
+    // Filament: alle gewählten Fotos zusammen auswerten (Etikett kann auf einem anderen Foto sein als die Farbe)
+    if (c.key == 'filament' && _picked.isNotEmpty && mounted) _recognizeSpool();
   }
 
   /// Marken (und Hersteller usw.), die du in dieser Kategorie schon erfasst hast
@@ -276,34 +278,48 @@ class _EditScreenState extends State<EditScreen> {
   }
 
   bool recognizing = false;
+  final Map<String, String> _auto = {}; // von der Erkennung gesetzte Werte
+  final List<(String, Uint8List)> _picked = []; // Fotos dieser Bearbeitung (für die Rollen-Erkennung)
 
-  Future<void> _recognizeSpool(String path, Uint8List bytes) async {
+  Future<void> _recognizeSpool() async {
     setState(() => recognizing = true);
-    final g = await SpoolRecognizer.recognize(path: path, bytes: bytes, myBrands: _known('marke'));
+    final g = await SpoolRecognizer.recognizeMany(photos: List.of(_picked), myBrands: _known('marke'));
     if (!mounted) return;
     final filled = <String>[];
+    // Feld darf gefüllt werden, wenn es leer ist oder der Wert von einer früheren Erkennung stammt (nicht selbst getippt)
+    bool free(String k, String cur) => cur.trim().isEmpty || _auto[k] == cur.trim();
     setState(() {
       recognizing = false;
-      if (g.brand != null && (txt['marke']?.text.trim().isEmpty ?? false)) {
+      if (g.brand != null && free('marke', txt['marke']?.text ?? '')) {
         txt['marke']!.text = g.brand!;
-        filled.add(g.brand!);
+        _auto['marke'] = g.brand!;
       }
+      if (g.brand != null) filled.add(g.brand!);
       final mf = c.fields.where((f) => f.key == 'material').firstOrNull;
-      if (g.material != null && !sel.containsKey('material') && mf != null && mf.options.any((o) => o.key == g.material)) {
-        sel['material'] = g.material!;
+      if (g.material != null && mf != null && mf.options.any((o) => o.key == g.material)) {
+        if (free('material', sel['material'] ?? '')) {
+          sel['material'] = g.material!;
+          _auto['material'] = g.material!;
+        }
         filled.add(mf.options.firstWhere((o) => o.key == g.material).label);
       }
-      if (g.color != null && (txt['farbe']?.text.trim().isEmpty ?? false)) {
-        txt['farbe']!.text = g.color!;
-        if (g.colorHex != null) sel['farbhex'] = g.colorHex!;
+      if (g.color != null) {
+        if (free('farbe', txt['farbe']?.text ?? '')) {
+          txt['farbe']!.text = g.color!;
+          _auto['farbe'] = g.color!;
+          if (g.colorHex != null) sel['farbhex'] = g.colorHex!;
+        }
         filled.add(g.color!);
       }
       // Name nur vorschlagen, wenn mehr als die Farbe erkannt wurde (Marke oder Material)
-      if (name.text.trim().isEmpty && (g.brand != null || g.material != null) && filled.isNotEmpty) name.text = filled.join(' ');
+      if ((g.brand != null || g.material != null) && free('_name', name.text)) {
+        name.text = filled.join(' ');
+        _auto['_name'] = name.text;
+      }
     });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(filled.isEmpty
-          ? (SpoolRecognizer.canRead ? 'Auf dem Foto habe ich nichts Sicheres erkannt – fotografiere am besten das Etikett.' : 'Automatisch erkennen geht nur in der App (nicht im Browser).')
+          ? (SpoolRecognizer.canRead ? 'Auf den Fotos habe ich nichts Sicheres erkannt – fotografiere am besten das Etikett.' : 'Automatisch erkennen geht nur in der App (nicht im Browser).')
           : '📷 Erkannt: ${filled.join(' · ')} – bitte kurz prüfen'),
     ));
   }
