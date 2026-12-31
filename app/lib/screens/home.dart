@@ -17,6 +17,7 @@ import '../sensor.dart';
 import '../store.dart';
 import '../nfc.dart';
 import '../spool_gauge.dart';
+import '../plant_need.dart';
 import '../reload_stub.dart' if (dart.library.js_interop) '../reload_web.dart';
 import 'category_edit.dart';
 import 'detail.dart';
@@ -488,6 +489,7 @@ class _HomeState extends State<Home> {
                             child: const IgnorePointer(child: NxPill(icon: Icons.swap_vert_rounded, label: 'Sortieren')),
                           ),
                           if (snBtn) 'sensor': NxPill(icon: Icons.show_chart_rounded, label: 'Sensoren${sensors.count > 0 ? ' (${sensors.count})' : ''}', on: snView, onTap: () => setState(() => snMode = !snView)),
+                          if (snBtn && sel == 'pflanzen') 'giess': NxPill(icon: Icons.water_drop_outlined, label: 'Gieß-Grenzen', onTap: () => showPlantNeedCheck(context, store)),
                           if (sel == 'filament' && !kIsWeb)
                             'nfc': NxPill(
                               icon: Icons.nfc_rounded,
@@ -508,7 +510,7 @@ class _HomeState extends State<Home> {
                           'neu': NxPill(icon: Icons.add_rounded, label: 'Kategorie hinzufügen', onTap: newCategory),
                           'loeschen': NxPill(icon: Icons.delete_outline_rounded, label: 'Kategorie löschen', onTap: () => pickDelete(vis, counts)),
                         };
-                        final def = ['ansicht', 'sort', 'sensor', 'nfc', 'suchen', 'neu', 'loeschen'];
+                        final def = ['ansicht', 'sort', 'sensor', 'giess', 'nfc', 'suchen', 'neu', 'loeschen'];
                         int rank(String k) {
                           final i = look.pills.indexOf(k);
                           return i >= 0 ? i : 100 + def.indexOf(k);
