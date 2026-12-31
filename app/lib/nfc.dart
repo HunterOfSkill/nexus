@@ -80,9 +80,10 @@ class NxNfc {
   }
 
   /// Tag beschreiben. Gibt eine Meldung für den Nutzer zurück.
-  static Future<String> write(Item it, NxCategory? c) async {
-    if (!await available()) return 'NFC ist auf diesem Gerät nicht verfügbar.';
-    // passt alles drauf? Sonst kürzer: erst nur die ersten Zeilen, zuletzt nur der Link (öffnet trotzdem das Filament)
+  /// Tag verbinden: beschreiben, wenn es geht (notfalls gekürzt); sonst die Seriennummer des Chips merken.
+  /// Gibt (Meldung, Seriennummer) zurück – die Seriennummer wird beim Filament gespeichert.
+  static Future<(String, String?)> connect(Item it, NxCategory? c) async {
+    if (!await available()) return ('NFC ist auf diesem Gerät nicht verfügbar.', null);
     final uri = NdefRecord.createUri(Uri.parse(link(it.id)));
     final full = text(it, c).split('\n');
     final tries = <NdefMessage>[
@@ -91,43 +92,42 @@ class NxNfc {
       NdefMessage([uri, NdefRecord.createText(full.first)]),
       NdefMessage([uri]),
     ];
-    String? result;
+    String? result, uid;
     await NfcManager.instance.startSession(
-      pollingOptions: {NfcPollingOption.iso14443}, // NTAG-Aufkleber; ohne FeliCa/ISO15693 (bräuchten weitere Einträge)
-      alertMessage: 'Halte das iPhone oben an den NFC-Tag der Spule',
+      pollingOptions: {NfcPollingOption.iso14443},
+      alertMessage: 'Halte das iPhone an den NFC-Tag bzw. Chip der Spule',
       onDiscovered: (tag) async {
+        uid = uidOf(tag);
         final ndef = Ndef.from(tag);
-        if (ndef == null || !ndef.isWritable) {
-          result = 'Dieser Tag lässt sich nicht beschreiben.';
+        final msg = ndef != null && ndef.isWritable ? tries.where((m) => m.byteLength <= ndef.maxSize).firstOrNull : null;
+        if (msg != null) {
+          try {
+            await ndef!.write(msg);
+            result = msg != tries.first ? '✅ Tag beschrieben (gekürzt, der Tag ist klein) – iPhone dranhalten öffnet dieses Filament.' : '✅ Tag beschrieben – iPhone dranhalten öffnet dieses Filament.';
+            await NfcManager.instance.stopSession(alertMessage: 'Fertig ✅');
+            return;
+          } catch (_) {
+            // Schreiben ging schief → unten die Seriennummer nehmen
+          }
+        }
+        if (uid != null) {
+          result = '✅ Chip verbunden (Seriennummer $uid) – der Chip lässt sich nicht beschreiben, „NFC lesen“ erkennt ihn trotzdem.';
+          await NfcManager.instance.stopSession(alertMessage: 'Chip verbunden ✅');
+        } else {
+          result = 'Dieser Tag lässt sich weder beschreiben noch erkennen.';
           await NfcManager.instance.stopSession(errorMessage: result);
-          return;
-        }
-        final msg = tries.where((m) => m.byteLength <= ndef.maxSize).firstOrNull;
-        if (msg == null) {
-          result = 'Der Tag ist zu klein (${ndef.maxSize} Bytes) – nicht einmal der Link passt drauf.';
-          await NfcManager.instance.stopSession(errorMessage: 'Tag zu klein');
-          return;
-        }
-        final short = msg != tries.first;
-        try {
-          await ndef.write(msg);
-          result = short ? '✅ Tag beschrieben (gekürzt, der Tag ist klein) – iPhone an die Spule halten öffnet dieses Filament.' : '✅ Tag beschrieben – iPhone an die Spule halten öffnet jetzt dieses Filament.';
-          await NfcManager.instance.stopSession(alertMessage: 'Fertig ✅');
-        } catch (e) {
-          result = 'Schreiben fehlgeschlagen: $e';
-          await NfcManager.instance.stopSession(errorMessage: 'Schreiben fehlgeschlagen');
         }
       },
       onError: (e) async {
         result ??= e.message;
       },
     );
-    // warten, bis die Sitzung zu Ende ist
     for (var i = 0; i < 600 && result == null; i++) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    return result ?? 'Abgebrochen.';
+    return (result ?? 'Abgebrochen.', uid);
   }
+
 
   /// Tag lesen → ID des Filaments (oder null). [onMsg] bekommt Hinweise für den Nutzer.
   static Future<String?> readId({void Function(String)? onMsg}) async {
@@ -177,56 +177,37 @@ class NxNfc {
 
 /// Knopf „NFC-Tag beschreiben“ in der Filament-Karte
 class NfcWriteButton extends StatelessWidget {
-  const NfcWriteButton({super.key, required this.item, required this.cat});
+  const NfcWriteButton({super.key, required this.item, required this.cat, required this.store});
   final Item item;
   final NxCategory? cat;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-          icon: const Icon(Icons.nfc_rounded),
-          label: const Text('NFC-Tag beschreiben'),
-          onPressed: () async {
-            final r = await NxNfc.write(item, cat);
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r)));
-          },
-        ),
-      );
-}
-
-/// Knopf „Chip der Rolle zuordnen“: feste Hersteller-Chips über ihre Seriennummer erkennen
-class NfcAssignButton extends StatelessWidget {
-  const NfcAssignButton({super.key, required this.item, required this.store});
-  final Item item;
   final Store store;
   @override
   Widget build(BuildContext context) {
     final cur = item.data['nfcuid'] ?? '';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-          icon: const Icon(Icons.link_rounded),
-          label: Text(cur.isEmpty ? 'Chip der Rolle zuordnen' : 'Chip neu zuordnen'),
+          icon: const Icon(Icons.nfc_rounded),
+          label: const Text('NFC-Tag verbinden'),
           onPressed: () async {
-            final u = await NxNfc.readUid(onMsg: (m) {
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-            });
-            if (u == null) return;
-            // derselbe Chip darf nur an einem Filament hängen
-            for (final o in store.items.where((x) => x.id != item.id && x.data['nfcuid'] == u)) {
-              await store.saveItem(old: o, name: o.name, cat: o.cat, data: Map.of(o.data)..remove('nfcuid'), note: o.note, images: o.images);
+            final (msg, uid) = await NxNfc.connect(item, cat);
+            if (uid != null) {
+              // derselbe Chip gehört nur zu einem Filament
+              for (final o in store.items.where((x) => x.id != item.id && x.data['nfcuid'] == uid)) {
+                await store.saveItem(old: o, name: o.name, cat: o.cat, data: Map.of(o.data)..remove('nfcuid'), note: o.note, images: o.images);
+              }
+              if (item.data['nfcuid'] != uid) await store.saveItem(old: item, name: item.name, cat: item.cat, data: Map.of(item.data)..['nfcuid'] = uid, note: item.note, images: item.images);
             }
-            await store.saveItem(old: item, name: item.name, cat: item.cat, data: Map.of(item.data)..['nfcuid'] = u, note: item.note, images: item.images);
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('✅ Chip $u zugeordnet – „NFC lesen“ öffnet jetzt dieses Filament.')));
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
           },
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(cur.isEmpty ? 'Für Chips, die schon auf der Rolle sind und sich nicht beschreiben lassen.' : 'Zugeordnet: $cur', style: const TextStyle(color: Colors.white38, fontSize: 12)),
+        const Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: Text('Beschreibt den Tag – oder merkt sich bei festen Chips die Seriennummer.', style: TextStyle(color: Colors.white38, fontSize: 12)),
         ),
+        if (cur.isNotEmpty) Text('Verbunden: $cur', style: const TextStyle(color: Colors.white38, fontSize: 12)),
       ]),
     );
   }
