@@ -197,7 +197,7 @@ class ThemedLogo extends StatefulWidget {
 }
 
 class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 8)) // eine volle Farbrunde – nahtlos, ohne Sprung;
 
   final Stopwatch _sw = Stopwatch()..start(); // Zeit seit dem Einblenden (Intro-Animation)
 
@@ -246,7 +246,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     final txt = base.copyWith(fontSize: h * .8);
     final gold = ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (r) => LinearGradient(begin: Alignment(-1 + p * 2 - 1, -.4), end: Alignment(1 + p * 2 - 1, .4), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
+      shaderCallback: (r) => LinearGradient(begin: Alignment(-1 + p * 4 - 1, -.4), end: Alignment(1 + p * 4 - 1, .4), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
       child: Text('NEXUS', style: txt.copyWith(color: Colors.white)),
     );
     return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -290,7 +290,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
                 opacity: m,
                 child: ShaderMask(
                   blendMode: BlendMode.srcIn,
-                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 2, -.3), end: Alignment(p * 2, .3), colors: [col, hi, const Color(0xFF6FC3FF), hi, col], tileMode: TileMode.mirror).createShader(r),
+                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 4, -.3), end: Alignment(p * 4, .3), colors: [col, hi, const Color(0xFF6FC3FF), hi, col], tileMode: TileMode.mirror).createShader(r),
                   child: Text(word[i], style: txt.copyWith(color: Colors.white, shadows: [Shadow(color: col.withValues(alpha: .5), blurRadius: 12)])),
                 ),
               ),
@@ -345,7 +345,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
               WidgetSpan(
                 child: ShaderMask(
                   blendMode: BlendMode.srcIn,
-                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 2, 0), end: Alignment(p * 2, 0), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
+                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 4, 0), end: Alignment(p * 4, 0), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
                   child: Text(shown, style: txt.copyWith(color: Colors.white, shadows: st.glow)),
                 ),
               ),
@@ -403,8 +403,8 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
               ShaderMask(
                 blendMode: BlendMode.srcIn,
                 shaderCallback: (r) => LinearGradient(
-                  begin: Alignment(-1 + p * 2 - 1, -.4),
-                  end: Alignment(1 + p * 2 - 1, .4),
+                  begin: Alignment(-1 + p * 4 - 1, -.4),
+                  end: Alignment(1 + p * 4 - 1, .4),
                   colors: st.cols,
                   tileMode: TileMode.mirror,
                 ).createShader(r),
