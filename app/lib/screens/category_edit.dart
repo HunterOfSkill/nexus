@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../catalog.dart';
 import '../store.dart';
-import '../nx_ui.dart' show NxBackground;
+import 'package:image_picker/image_picker.dart';
+
+import '../nx_ui.dart' show NxBackground, look;
+import 'home.dart' show ItemThumb;
 
 /// Kategorie anlegen oder ändern (Premium) – eigene und eingebaute Kategorien.
 /// Eigene: gleiches Format wie die Webseite. Eingebaute: Anpassung in cats/ov_<key> (Original bleibt erhalten, „Zurücksetzen“ möglich).
@@ -34,6 +37,20 @@ class _CategoryEditState extends State<CategoryEdit> {
     TextEditingController(),
   ];
   bool busy = false;
+
+  Future<void> _pickBg() async {
+    final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2000, imageQuality: 88);
+    if (f == null || !mounted) return;
+    setState(() => busy = true);
+    try {
+      final id = await widget.store.uploadPhoto(await f.readAsBytes());
+      await look.setCatBg(e!.key, id);
+    } catch (err) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Foto konnte nicht gespeichert werden: $err')));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
 
   String _singleNow() {
     if (e == null) return '';
@@ -188,6 +205,30 @@ class _CategoryEditState extends State<CategoryEdit> {
             ),
           const SizedBox(height: 8),
           const Text('„Preis (€)“ ist immer dabei.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+          if (e != null) ...[
+            const SizedBox(height: 24),
+            const Text('Hintergrundbild', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            const Text('Ein eigenes Foto als Hintergrund dieser Kategorie – z. B. dein Garten mit Futterstelle. Sieht echt aus statt gezeichnet.', style: TextStyle(color: Colors.white54, fontSize: 13)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Container(
+                width: 64,
+                height: 96,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24), color: Colors.black26),
+                child: look.catBg[e!.key] != null ? ItemThumb(store: widget.store, id: look.catBg[e!.key]!, fit: BoxFit.cover) : const Center(child: Icon(Icons.image_outlined, color: Colors.white38)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                  FilledButton.tonal(onPressed: busy ? null : _pickBg, child: Text(look.catBg[e!.key] == null ? 'Foto wählen' : 'Foto ändern')),
+                  if (look.catBg[e!.key] != null)
+                    TextButton(onPressed: () => look.setCatBg(e!.key, null).then((_) => setState(() {})), child: const Text('Standard-Hintergrund')),
+                ]),
+              ),
+            ]),
+          ],
           if (e != null) ...[
             const SizedBox(height: 28),
             if (builtin && e!.doc != null)

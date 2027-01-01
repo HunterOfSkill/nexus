@@ -42,7 +42,8 @@ class NxLook extends ChangeNotifier {
   bool hintHold = true; // Sprechblase „Halten, um zu löschen“ bei den Kategorien
   bool hintCards = true; // … und bei den Karten
   List<String> pills = const []; // eigene Reihenfolge der Knöpfe (Ansicht, Sortieren, Suchen …)
-  String theme = 'standard'; // Design: standard = Hintergrund je Kategorie, sonst ein Farbverlauf aus nxThemes
+  String theme = 'standard';
+  Map<String, String> catBg = {}; // eigenes Hintergrundfoto je Kategorie (Foto-ID) // Design: standard = Hintergrund je Kategorie, sonst ein Farbverlauf aus nxThemes
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -55,6 +56,9 @@ class NxLook extends ChangeNotifier {
     hintCards = p.getBool('look_hint_cards') ?? true;
     pills = p.getStringList('look_pills') ?? const [];
     theme = p.getString('look_theme') ?? 'standard';
+    try {
+      catBg = Map<String, String>.from(jsonDecode(p.getString('look_catbg') ?? '{}') as Map);
+    } catch (_) {}
     notifyListeners();
   }
 
@@ -69,6 +73,18 @@ class NxLook extends ChangeNotifier {
       await p.setString('look_icon', v);
     }
     return ok;
+  }
+
+  Future<void> setCatBg(String cat, String? id) async {
+    catBg = {...catBg};
+    if (id == null) {
+      catBg.remove(cat);
+    } else {
+      catBg[cat] = id;
+    }
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('look_catbg', jsonEncode(catBg));
   }
 
   Future<void> setTheme(String v) async {
@@ -173,6 +189,7 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
 
   bool _wasStill = false;
   String _wasTheme = 'standard';
+  Map<String, String> _wasBg = const {};
 
   void _sync() {
     if (look.still) {
@@ -180,9 +197,10 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
     } else if (!_c.isAnimating) {
       _c.repeat();
     }
-    if (_wasStill != look.still || _wasTheme != look.theme) {
+    if (_wasStill != look.still || _wasTheme != look.theme || _wasBg != look.catBg) {
       _wasStill = look.still;
       _wasTheme = look.theme;
+      _wasBg = look.catBg;
       if (mounted) setState(() {});
     }
   }
@@ -200,6 +218,22 @@ class _NxBackgroundState extends State<NxBackground> with SingleTickerProviderSt
     final pad = w >= 600;
     final k = bgKeys.contains(widget.cat) ? widget.cat : 'alle';
     final path = 'assets/bg/${pad ? 'pad' : 'phone'}_$k.jpg';
+    // eigenes Foto als Hintergrund dieser Kategorie (z. B. Garten mit Futterstelle) – echt statt gezeichnet
+    final own = look.catBg[widget.cat];
+    if (own != null && nxPhoto != null) {
+      return Stack(fit: StackFit.expand, children: [
+        const ColoredBox(color: Color(0xFF0B0F14)),
+        IgnorePointer(child: nxPhoto!(own)),
+        // leicht abdunkeln, oben und unten etwas mehr, damit Schrift und Karten gut lesbar bleiben
+        const IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x99000000), Color(0x33000000), Color(0x80000000)], stops: [0, .45, 1])),
+          ),
+        ),
+        if (widget.scrim > 0) ColoredBox(color: Colors.black.withValues(alpha: widget.scrim)),
+        widget.child,
+      ]);
+    }
     // eigenes Design: ruhiger Farbverlauf statt Kategorie-Hintergrund
     final th = nxThemes.where((t) => t.key == look.theme).firstOrNull;
     if (th != null) {

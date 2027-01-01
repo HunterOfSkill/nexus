@@ -63,7 +63,7 @@ const nxEmoMap = <List<Object>>[
   [r'wolle|strick|knit|häkel|nähen|stoff', ["🧶", "🧵", "🪡"]],
   [r'blume|flower|blüte|garten|garden', ["🌸", "🌼", "🌷", "🌻"]],
   [r'baum|tree|wald|forest', ["🌲", "🌳", "🍂"]],
-  [r'vogel|bird', ["🐦", "🪶"]],
+  [r'vogel|vögel|bird', ["🐦", "🪶"]],
   [r'biene|bee|honig|honey', ["🐝", "🍯"]],
   [r'zahn|dental', ["🦷", "✨"]],
   [r'medizin|arzt|health|gesundheit', ["💊", "🩺", "❤️"]],
@@ -82,6 +82,9 @@ const nxEmoMap = <List<Object>>[
   [r'katze|cat\b', ["🐱", "🐟"]],
   [r'pferd|horse', ["🐴", "🍎"]],
 ];
+
+/// zeigt ein gespeichertes Foto (wird in main.dart gesetzt – braucht den Speicher)
+Widget Function(String id)? nxPhoto;
 
 List<String> nxEmojiFor(String key) {
   final t = nxThemeEmoji[key];
