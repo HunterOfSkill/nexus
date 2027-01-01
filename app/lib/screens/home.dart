@@ -534,7 +534,11 @@ class _HomeState extends State<Home> {
                         final base = pills.keys.toList()..sort((x, y) => rank(x).compareTo(rank(y)));
                         // Vorschau: so stünden die Knöpfe nach dem Loslassen
                         final order = [...base];
-                        if (dragPill != null && overPill != null && dragPill != overPill && order.contains(dragPill) && order.contains(overPill)) {
+                        if (dragPill != null && overPill == '__end' && order.contains(dragPill)) {
+                          // ans Ende (freie Fläche hinter dem letzten Knopf)
+                          order.remove(dragPill);
+                          order.add(dragPill!);
+                        } else if (dragPill != null && overPill != null && dragPill != overPill && order.contains(dragPill) && order.contains(overPill)) {
                           final to = order.indexOf(overPill!);
                           order.remove(dragPill);
                           order.insert(to, dragPill!);
@@ -588,6 +592,25 @@ class _HomeState extends State<Home> {
                                 },
                                 onAcceptWithDetails: (_) => apply(),
                                 builder: (ctx, cand, rej) => pills[k]!,
+                              ),
+                            ),
+                          // freie Fläche hinter dem letzten Knopf: dort ablegen = ans Ende
+                          if (dragPill != null)
+                            DragTarget<_PillDrag>(
+                              onWillAcceptWithDetails: (d) {
+                                if (overPill != '__end') {
+                                  HapticFeedback.selectionClick();
+                                  setState(() => overPill = '__end');
+                                }
+                                return true;
+                              },
+                              onAcceptWithDetails: (_) => apply(),
+                              builder: (ctx, cand, rej) => Container(
+                                width: 150,
+                                height: 46,
+                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white.withValues(alpha: overPill == '__end' ? .6 : .18), width: 1.5)),
+                                alignment: Alignment.center,
+                                child: Text('hier ans Ende', style: TextStyle(color: Colors.white.withValues(alpha: .45), fontSize: 13)),
                               ),
                             ),
                         ]);
