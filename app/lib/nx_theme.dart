@@ -196,10 +196,20 @@ class ThemedLogo extends StatefulWidget {
 class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
 
+  final Stopwatch _sw = Stopwatch()..start(); // Zeit seit dem Einblenden (Intro-Animation)
+
   @override
   void initState() {
     super.initState();
     if (!widget.still) _c.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant ThemedLogo old) {
+    super.didUpdateWidget(old);
+    if (old.cat != widget.cat) _sw
+      ..reset()
+      ..start();
   }
 
   @override
@@ -225,6 +235,77 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     }
   }
 
+  /// Games: NEXUS erscheint auf einem alten Röhrenmonitor – Einschalt-Linie, Buchstaben tippen sich mit blinkendem Cursor ein,
+  /// danach laufen Bildzeilen durch und ab und zu gibt es einen kurzen Farb-Glitch
+  Widget _games(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
+    const word = 'NEXUS';
+    final h = widget.height;
+    // Ablauf: 0–0,35 s Linie wächst in die Breite, 0,35–0,7 s in die Höhe, 0,7–2,0 s Buchstaben erscheinen
+    final wOn = (t / .35).clamp(0.0, 1.0), hOn = ((t - .35) / .35).clamp(0.0, 1.0);
+    final n = t < .8 ? 0 : math.min(word.length, ((t - .8) / .22).floor() + 1);
+    final typing = n < word.length;
+    final cursor = (t * 2.2).floor().isEven && (typing || t < 3.4);
+    // Glitch: alle ~6 s für 0,18 s Farben versetzt
+    final g = t > 2.4 && (t % 6.0) < .18;
+    final dx = g ? (math.sin(t * 90) * 3) : 0.0;
+    final shown = word.substring(0, n);
+    final txt = base.copyWith(fontSize: h * .66, letterSpacing: st.ls * .8);
+    Widget word0(Color c, Offset o) => Transform.translate(offset: o, child: Text(shown, style: txt.copyWith(color: c)));
+    final screen = Container(
+      padding: EdgeInsets.symmetric(horizontal: h * .22, vertical: h * .1),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(h * .18),
+        gradient: const RadialGradient(colors: [Color(0xFF15122E), Color(0xFF07060F)], radius: 1.1),
+        border: Border.all(color: const Color(0xFF3A3355), width: h * .06),
+        boxShadow: [BoxShadow(color: const Color(0xFF39F3FF).withValues(alpha: .25 * hOn), blurRadius: 18)],
+      ),
+      child: Stack(children: [
+        // Platzhalter, damit der Bildschirm von Anfang an die volle Breite hat
+        Opacity(opacity: 0, child: Text('$word█', style: txt)),
+        if (g) word0(const Color(0xCCFF3DCB), Offset(dx + 2.5, 0)),
+        if (g) word0(const Color(0xCC39F3FF), Offset(dx - 2.5, 0)),
+        // Leuchten + wandernder Neon-Verlauf
+        Transform.translate(
+          offset: Offset(dx, 0),
+          child: Text.rich(
+            TextSpan(children: [
+              WidgetSpan(
+                child: ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 2, 0), end: Alignment(p * 2, 0), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
+                  child: Text(shown, style: txt.copyWith(color: Colors.white, shadows: st.glow)),
+                ),
+              ),
+              TextSpan(text: cursor ? '█' : ' ', style: txt.copyWith(color: const Color(0xFF39F3FF).withValues(alpha: .85))),
+            ]),
+          ),
+        ),
+        // Bildzeilen (Scanlines), laufen langsam nach unten
+        Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ScanFx(t)))),
+      ]),
+    );
+    return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+      // Einschalten wie ein Röhrenbildschirm: erst eine helle Linie, dann öffnet sich das Bild
+      ClipRect(
+        child: Align(
+          alignment: Alignment.center,
+          widthFactor: hOn > 0 ? 1 : math.max(.02, wOn),
+          heightFactor: math.max(.04, hOn),
+          child: Stack(children: [
+            screen,
+            if (hOn < 1) Positioned.fill(child: ColoredBox(color: Colors.white.withValues(alpha: 1 - hOn))),
+          ]),
+        ),
+      ),
+      SizedBox(width: h * .08),
+      // Betriebs-LED
+      Padding(
+        padding: EdgeInsets.only(bottom: h * .12),
+        child: Container(width: h * .09, height: h * .09, decoration: BoxDecoration(shape: BoxShape.circle, color: t > .1 ? const Color(0xFF39FF88) : const Color(0xFF1C3A28), boxShadow: [if (t > .1) const BoxShadow(color: Color(0xAA39FF88), blurRadius: 6)])),
+      ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = _style();
@@ -238,6 +319,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
           animation: _c,
           builder: (context, _) {
             final p = _c.value;
+            if (widget.cat == 'games') return _games(base, st, widget.still ? 99.0 : _sw.elapsedMilliseconds / 1000, p);
             return Stack(children: [
               // Leuchten
               Text('NEXUS', style: base.copyWith(color: Colors.transparent, shadows: st.glow)),
@@ -299,3 +381,22 @@ const nxFieldEmoji = <String, String>{
   'serie': '🎬', 'massstab': '📐', 'verpackung': '📦',
   '_sensor': '📡', '_name': '✏️', '_note': '📝',
 };
+
+
+/// feine Bildzeilen eines Röhrenmonitors + ein heller Streifen, der langsam durchläuft
+class _ScanFx extends CustomPainter {
+  _ScanFx(this.t);
+  final double t;
+  @override
+  void paint(Canvas c, Size s) {
+    final lp = Paint()..color = const Color(0x22000000);
+    for (var y = 0.0; y < s.height; y += 3) {
+      c.drawRect(Rect.fromLTWH(0, y, s.width, 1.2), lp);
+    }
+    final y = (t * 18) % (s.height + 30) - 15;
+    c.drawRect(Rect.fromLTWH(0, y, s.width, 12), Paint()..shader = ui.Gradient.linear(Offset(0, y), Offset(0, y + 12), const [Color(0x0039F3FF), Color(0x1839F3FF), Color(0x0039F3FF)], const [0, .5, 1]));
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScanFx o) => true;
+}
