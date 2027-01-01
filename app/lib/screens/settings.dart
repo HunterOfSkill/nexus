@@ -293,6 +293,11 @@ class SettingsScreen extends StatelessWidget {
             ],
             const SizedBox(height: 30),
             const Center(child: Text('Nexus · App-Version V2.4.6', style: TextStyle(color: Colors.white54, fontSize: 12))),
+            const SizedBox(height: 6),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: Text('Genannte Marken und Spielenamen (z. B. Pokémon, Magic: The Gathering, Yu-Gi-Oh!) gehören ihren jeweiligen Inhabern. Nexus ist unabhängig und steht in keiner Verbindung zu ihnen.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white38, fontSize: 11)),
+            ),
           ]),
             ),
           ),

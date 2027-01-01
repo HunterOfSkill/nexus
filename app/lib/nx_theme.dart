@@ -83,6 +83,9 @@ const nxEmoMap = <List<Object>>[
   [r'pferd|horse', ["🐴", "🍎"]],
 ];
 
+/// Kategorie über Vögel? (eigene Kategorie, am Namen erkannt)
+bool nxIsBirds(String key) => RegExp(r'vogel|vögel|bird').hasMatch((nxCatName?.call(key) ?? key).toLowerCase());
+
 /// zeigt ein gespeichertes Foto (wird in main.dart gesetzt – braucht den Speicher)
 Widget Function(String id)? nxPhoto;
 
@@ -235,6 +238,76 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     }
   }
 
+  /// Bücher: ein Buch klappt auf, das rote Lesebändchen schlängelt sich heraus und „schreibt“ NEXUS in Gold
+  Widget _book(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
+    final h = widget.height;
+    final open = Curves.easeOutBack.transform((t / .8).clamp(0.0, 1.0));
+    final write = Curves.easeInOut.transform(((t - .7) / 1.6).clamp(0.0, 1.0));
+    final txt = base.copyWith(fontSize: h * .8);
+    final gold = ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (r) => LinearGradient(begin: Alignment(-1 + p * 2 - 1, -.4), end: Alignment(1 + p * 2 - 1, .4), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
+      child: Text('NEXUS', style: txt.copyWith(color: Colors.white)),
+    );
+    return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+      SizedBox(width: h * 1.05, height: h, child: CustomPaint(painter: _BookFx(open, write, t))),
+      SizedBox(width: h * .08),
+      Stack(clipBehavior: Clip.none, children: [
+        Text('NEXUS', style: txt.copyWith(color: Colors.transparent, shadows: st.glow.map((s) => Shadow(color: s.color.withValues(alpha: s.color.a * write), blurRadius: s.blurRadius, offset: s.offset)).toList())),
+        // Schrift erscheint von links nach rechts, wo das Bändchen gerade „schreibt“
+        ClipRect(clipper: _RevealX(write), child: gold),
+        if (write > 0 && write < 1)
+          Positioned.fill(
+            child: LayoutBuilder(builder: (c, bc) {
+              final x = bc.maxWidth * write;
+              return CustomPaint(painter: _RibbonTip(x, h, t));
+            }),
+          ),
+      ]),
+    ]);
+  }
+
+  /// Vögel: Federn segeln von oben herab, landen und werden zu den Buchstaben von NEXUS
+  Widget _birds(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
+    const word = 'NEXUS';
+    final h = widget.height;
+    final txt = base.copyWith(fontSize: h * .82);
+    final col = nxCatColor?.call(widget.cat) ?? const Color(0xFFB08A6E);
+    final hi = Color.lerp(col, Colors.white, .55)!;
+    return SizedBox(
+      height: h + 8,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 0; i < word.length; i++)
+          Builder(builder: (_) {
+            final t0 = i * .28; // Federn nacheinander
+            final f = ((t - t0) / 1.1).clamp(0.0, 1.0); // Fallen
+            final m = ((t - t0 - 1.0) / .45).clamp(0.0, 1.0); // Feder → Buchstabe
+            final fall = Curves.easeOut.transform(f);
+            final sway = math.sin(f * math.pi * 3 + i) * (1 - fall) * h * .5;
+            final y = -h * 1.6 * (1 - fall);
+            return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+              Opacity(
+                opacity: m,
+                child: ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 2, -.3), end: Alignment(p * 2, .3), colors: [col, hi, const Color(0xFF6FC3FF), hi, col], tileMode: TileMode.mirror).createShader(r),
+                  child: Text(word[i], style: txt.copyWith(color: Colors.white, shadows: [Shadow(color: col.withValues(alpha: .5), blurRadius: 12)])),
+                ),
+              ),
+              if (m < 1 && f > 0)
+                Transform.translate(
+                  offset: Offset(sway, y),
+                  child: Transform.rotate(
+                    angle: math.sin(f * math.pi * 3 + i) * .6 * (1 - fall) + .35,
+                    child: Opacity(opacity: 1 - m, child: SizedBox(width: h * .34, height: h * .9, child: CustomPaint(painter: FeatherPainter(i.isEven ? null : col, t)))),
+                  ),
+                ),
+            ]);
+          }),
+      ]),
+    );
+  }
+
   /// Games: NEXUS erscheint auf einem alten Röhrenmonitor – Einschalt-Linie, Buchstaben tippen sich mit blinkendem Cursor ein,
   /// danach laufen Bildzeilen durch und ab und zu gibt es einen kurzen Farb-Glitch
   Widget _games(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
@@ -261,7 +334,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
       ),
       child: Stack(children: [
         // Platzhalter, damit der Bildschirm von Anfang an die volle Breite hat
-        Opacity(opacity: 0, child: Text('$word█', style: txt)),
+        Opacity(opacity: 0, child: Text('${word}M', style: txt)),
         if (g) word0(const Color(0xCCFF3DCB), Offset(dx + 2.5, 0)),
         if (g) word0(const Color(0xCC39F3FF), Offset(dx - 2.5, 0)),
         // Leuchten + wandernder Neon-Verlauf
@@ -276,7 +349,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
                   child: Text(shown, style: txt.copyWith(color: Colors.white, shadows: st.glow)),
                 ),
               ),
-              TextSpan(text: cursor ? '█' : ' ', style: txt.copyWith(color: const Color(0xFF39F3FF).withValues(alpha: .85))),
+              WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: Container(width: h * .3, height: h * .5, margin: EdgeInsets.only(left: h * .06), color: cursor ? const Color(0xD939F3FF) : Colors.transparent)),
             ]),
           ),
         ),
@@ -319,7 +392,10 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
           animation: _c,
           builder: (context, _) {
             final p = _c.value;
-            if (widget.cat == 'games') return _games(base, st, widget.still ? 99.0 : _sw.elapsedMilliseconds / 1000, p);
+            final t = widget.still ? 99.0 : _sw.elapsedMilliseconds / 1000;
+            if (widget.cat == 'games') return _games(base, st, t, p);
+            if (widget.cat == 'buecher') return _book(base, st, t, p);
+            if (nxIsBirds(widget.cat)) return _birds(base, st, t, p);
             return Stack(children: [
               // Leuchten
               Text('NEXUS', style: base.copyWith(color: Colors.transparent, shadows: st.glow)),
@@ -399,4 +475,172 @@ class _ScanFx extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScanFx o) => true;
+}
+
+
+/// Buch von vorne: zwei Deckel klappen auf, Seiten, rotes Lesebändchen hängt heraus
+class _BookFx extends CustomPainter {
+  _BookFx(this.open, this.write, this.t);
+  final double open, write, t;
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width, h = s.height;
+    final cx = w / 2, top = h * .18, bot = h * .88;
+    final half = (w * .46) * open.clamp(0.05, 1.1);
+    final cover = Paint()..color = const Color(0xFF6B3A1E);
+    final page = Paint()..color = const Color(0xFFF3E6C4);
+    // Deckel
+    final lift = h * .06 * open;
+    c.drawPath(Path()..moveTo(cx, top + lift)..lineTo(cx - half - 2, top)..lineTo(cx - half - 2, bot)..lineTo(cx, bot + lift * .4)..close(), cover);
+    c.drawPath(Path()..moveTo(cx, top + lift)..lineTo(cx + half + 2, top)..lineTo(cx + half + 2, bot)..lineTo(cx, bot + lift * .4)..close(), cover);
+    // Seiten (leicht gewölbt)
+    if (open > .15) {
+      final l = Path()..moveTo(cx, top + lift + 3)..quadraticBezierTo(cx - half * .5, top - 2, cx - half + 2, top + 3)..lineTo(cx - half + 2, bot - 3)..quadraticBezierTo(cx - half * .5, bot - 6, cx, bot + lift * .4 - 2)..close();
+      final r = Path()..moveTo(cx, top + lift + 3)..quadraticBezierTo(cx + half * .5, top - 2, cx + half - 2, top + 3)..lineTo(cx + half - 2, bot - 3)..quadraticBezierTo(cx + half * .5, bot - 6, cx, bot + lift * .4 - 2)..close();
+      c.drawPath(l, page);
+      c.drawPath(r, page);
+      final ln = Paint()
+        ..color = const Color(0x55806040)
+        ..strokeWidth = .8;
+      for (var i = 1; i < 5; i++) {
+        final y = top + (bot - top) * i / 5.5;
+        c.drawLine(Offset(cx - half * .8, y), Offset(cx - half * .15, y), ln);
+        c.drawLine(Offset(cx + half * .15, y), Offset(cx + half * .8, y), ln);
+      }
+      // goldener Schimmer über den Seiten
+      c.drawCircle(Offset(cx, (top + bot) / 2), half * 1.1, Paint()..shader = ui.Gradient.radial(Offset(cx, (top + bot) / 2), half * 1.1, [const Color(0x44FFE7A0), const Color(0x00FFE7A0)]));
+    }
+    // Lesebändchen am Buchrücken (wird zum Schreiben nach rechts gezogen)
+    final rib = Paint()
+      ..color = const Color(0xFFC0202A)
+      ..strokeWidth = math.max(2, h * .06)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final wob = math.sin(t * 3) * h * .04;
+    if (write <= 0 || write >= 1) {
+      c.drawPath(Path()..moveTo(cx, top + lift)..quadraticBezierTo(cx + h * .08 + wob, bot, cx + h * .02, bot + h * .12), rib);
+    } else {
+      c.drawPath(Path()..moveTo(cx, top + lift)..quadraticBezierTo(cx + w * .3, h * .35 + wob, w + 4, h * .78), rib);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BookFx o) => true;
+}
+
+/// Spitze des Lesebändchens, die gerade schreibt (leichte Welle)
+class _RibbonTip extends CustomPainter {
+  _RibbonTip(this.x, this.h, this.t);
+  final double x, h, t;
+  @override
+  void paint(Canvas c, Size s) {
+    final rib = Paint()
+      ..color = const Color(0xFFC0202A)
+      ..strokeWidth = math.max(2, h * .06)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final y = s.height * .82 + math.sin(t * 14) * h * .08;
+    c.drawPath(Path()..moveTo(-h * .1, s.height * .78)..quadraticBezierTo(x * .5, s.height * .95, x, y), rib);
+    // Schwalbenschwanz-Ende des Bändchens
+    c.drawPath(Path()..moveTo(x, y)..lineTo(x + h * .08, y + h * .14)..lineTo(x, y + h * .08)..lineTo(x - h * .08, y + h * .14)..close(), Paint()..color = const Color(0xFFC0202A));
+    c.drawCircle(Offset(x, y), h * .09, Paint()..shader = ui.Gradient.radial(Offset(x, y), h * .09, [const Color(0x99FFE7A0), const Color(0x00FFE7A0)]));
+  }
+
+  @override
+  bool shouldRepaint(covariant _RibbonTip o) => true;
+}
+
+class _RevealX extends CustomClipper<Rect> {
+  _RevealX(this.f);
+  final double f;
+  @override
+  Rect getClip(Size s) => Rect.fromLTWH(-20, -20, (s.width + 20) * f + 20, s.height + 40);
+  @override
+  bool shouldReclip(covariant _RevealX o) => o.f != f;
+}
+
+/// Eine Feder: Kiel + Fahne mit feinen Ästen. Ohne Farbe = Elsterfeder, die blau-grün-violett schimmert.
+class FeatherPainter extends CustomPainter {
+  FeatherPainter(this.color, this.t);
+  final Color? color;
+  final double t;
+  @override
+  void paint(Canvas c, Size s) => drawFeather(c, Offset(s.width / 2, s.height / 2), s.height, 0, color, t);
+  @override
+  bool shouldRepaint(covariant FeatherPainter o) => true;
+}
+
+void drawFeather(Canvas c, Offset o, double len, double rot, Color? color, double t, {double alpha = 1}) {
+  c.save();
+  c.translate(o.dx, o.dy);
+  c.rotate(rot);
+  final w = len * .2;
+  final vane = Path()
+    ..moveTo(0, -len / 2)
+    ..cubicTo(w * 1.3, -len * .3, w * 1.1, len * .18, w * .15, len * .36)
+    ..lineTo(0, len * .3)
+    ..lineTo(-w * .15, len * .36)
+    ..cubicTo(-w * 1.0, len * .15, -w * 1.2, -len * .32, 0, -len / 2)
+    ..close();
+  final Shader sh;
+  if (color == null) {
+    // Elster: dunkel mit wanderndem blau-grün-violetten Schimmer
+    final k = (t * .35) % 1.0;
+    sh = ui.Gradient.linear(Offset(-w, -len / 2), Offset(w, len / 2), [
+      const Color(0xFF0E1420),
+      Color.lerp(const Color(0xFF1E6F8F), const Color(0xFF2E8F5E), k)!,
+      Color.lerp(const Color(0xFF5B3FA0), const Color(0xFF1E6F8F), k)!,
+      const Color(0xFF0E1420),
+    ].map((e) => e.withValues(alpha: alpha)).toList(), [0, .35 + .2 * math.sin(t), .7, 1]);
+  } else {
+    final hi = Color.lerp(color, Colors.white, .45)!;
+    sh = ui.Gradient.linear(Offset(-w, -len / 2), Offset(w, len / 2), [hi, color, Color.lerp(color, Colors.black, .35)!].map((e) => e.withValues(alpha: alpha)).toList(), const [0, .5, 1]);
+  }
+  c.drawPath(vane, Paint()..shader = sh);
+  // feine Äste der Fahne
+  final barb = Paint()
+    ..color = Colors.white.withValues(alpha: .16 * alpha)
+    ..strokeWidth = math.max(.5, len * .008);
+  for (var i = 0; i < 14; i++) {
+    final y = -len * .42 + i * len * .055;
+    c.drawLine(Offset(0, y), Offset(w * .95, y - len * .06), barb);
+    c.drawLine(Offset(0, y), Offset(-w * .9, y - len * .06), barb);
+  }
+  // Kiel
+  c.drawLine(Offset(0, -len / 2), Offset(0, len / 2), Paint()
+    ..color = const Color(0xFFEDE3D0).withValues(alpha: .85 * alpha)
+    ..strokeWidth = math.max(1, len * .018)
+    ..strokeCap = StrokeCap.round);
+  c.restore();
+}
+
+/// Hintergrund Vögel: Federn segeln von oben nach unten (pendeln, drehen sich), einige schimmern wie eine Elsterfeder
+class FeatherFx {
+  final _r = math.Random(31);
+  final List<List<double>> _p = []; // x, yPhase, len, speed, swayAmp, phase, kind
+  Size _s = Size.zero;
+
+  void paint(Canvas c, Size size, double sec, {bool still = false}) {
+    if (_s != size) {
+      _s = size;
+      _p.clear();
+      final n = size.width > 700 ? 14 : 10;
+      for (var i = 0; i < n; i++) {
+        _p.add([_r.nextDouble(), _r.nextDouble(), 34 + _r.nextDouble() * 46, .018 + _r.nextDouble() * .02, 24 + _r.nextDouble() * 40, _r.nextDouble() * 6.3, _r.nextDouble()]);
+      }
+    }
+    final t = still ? 0.0 : sec;
+    const cols = [Color(0xFFB08A6E), Color(0xFF8C6A52), Color(0xFFD8C8B0), Color(0xFF6B7A8C)];
+    for (final q in _p) {
+      final span = size.height + 160;
+      final y = ((q[1] + t * q[3]) % 1.0) * span - 80;
+      // Pendeln wie eine echte Feder: hin und her, dabei kippt sie mit
+      final sw = math.sin(t * .9 + q[5]);
+      final x = q[0] * size.width + sw * q[4];
+      final rot = sw * .55 + .25;
+      final magpie = q[6] < .35;
+      final col = magpie ? null : cols[(q[6] * 10).floor() % cols.length];
+      drawFeather(c, Offset(x, y), q[2], rot, col, t + q[5], alpha: .55);
+    }
+  }
 }

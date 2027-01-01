@@ -303,6 +303,7 @@ class _Fx extends CustomPainter {
   static final FireflyFx _ffly = FireflyFx();
   static final HoloFx _holo = HoloFx();
   static final FloatFx _float = FloatFx();
+  static final FeatherFx _feather = FeatherFx();
   static String _lastCat = '';
 
   TextPainter _glyph(String ch, double size, Color col) {
@@ -450,6 +451,11 @@ class _Fx extends CustomPainter {
         _float.paint(canvas, size, sec, cat, still: still);
       default:
         if (!bgKeys.contains(cat)) {
+          // Vögel: Federn segeln von oben herab (eine schimmert wie bei der Elster)
+          if (nxIsBirds(cat)) {
+            _feather.paint(canvas, size, sec, still: still);
+            break;
+          }
           // eigene Kategorien: zum Namen passende Gegenstände schweben (wie auf der Webseite)
           _float.paint(canvas, size, sec, cat, still: still);
           break;
