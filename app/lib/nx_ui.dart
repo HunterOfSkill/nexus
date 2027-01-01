@@ -304,6 +304,7 @@ class _Fx extends CustomPainter {
   static final HoloFx _holo = HoloFx();
   static final FloatFx _float = FloatFx();
   static final FeatherFx _feather = FeatherFx();
+  static final GamesFx _games = GamesFx();
   static String _lastCat = '';
 
   TextPainter _glyph(String ch, double size, Color col) {
@@ -446,6 +447,8 @@ class _Fx extends CustomPainter {
           }
         }
       case 'games':
+        // Gras-Klötzchen, Abzeichen, Münzen, Herzen, Edelsteine
+        _games.paint(canvas, size, sec, still: still);
       case 'buecher':
       case 'figuren':
         _float.paint(canvas, size, sec, cat, still: still);

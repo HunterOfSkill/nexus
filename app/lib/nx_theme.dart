@@ -238,20 +238,18 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     }
   }
 
-  /// Bücher/Comics: ein Buch klappt auf, dann knallt NEXUS im Comic-Stil heraus –
+  /// Bücher/Comics: NEXUS knallt im Comic-Stil heraus –
   /// roter Sprechblasen-Stern mit Rasterpunkten, dicke schwarze Kontur, Buchstaben hüpfen nacheinander herein
   Widget _book(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
     const word = 'NEXUS';
     final h = widget.height;
-    final open = Curves.easeOutBack.transform((t / .7).clamp(0.0, 1.0));
-    final burst = Curves.elasticOut.transform(((t - .6) / .9).clamp(0.0, 1.0));
+    final burst = Curves.elasticOut.transform(((t - .1) / .9).clamp(0.0, 1.0));
     final fs = h * .86;
     final txt = base.copyWith(fontSize: fs, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: 1, height: 1);
     // alle ~8 s ein kleiner „Pop“: Stern zuckt, Buchstaben hüpfen kurz
     final pop = t > 2.5 ? math.max(0.0, 1 - ((t - 2.5) % 8.0) / .35) : 0.0;
     return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
-      SizedBox(width: h * .95, height: h, child: CustomPaint(painter: _BookFx(open, 0, t))),
-      SizedBox(width: h * .04),
+      SizedBox(width: h * .3),
       Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
         // Sprechblasen-Stern hinter der Schrift
         Positioned.fill(
@@ -267,7 +265,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
         Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < word.length; i++)
             Builder(builder: (_) {
-              final li = Curves.elasticOut.transform(((t - .9 - i * .12) / .8).clamp(0.0, 1.0));
+              final li = Curves.elasticOut.transform(((t - .35 - i * .12) / .8).clamp(0.0, 1.0));
               final bob = math.sin(t * 2.4 + i * .9) * h * .025 - pop * math.sin(i * 1.3 + 1) * h * .08;
               return Transform.translate(
                 offset: Offset(0, bob),
@@ -858,4 +856,121 @@ class _PixelWord extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PixelWord o) => true;
+}
+
+
+/// Hintergrund Games: schwebende Gras-Klötzchen, Erfolgs-Abzeichen, Münzen, Pixel-Herzen und Edelsteine
+class GamesFx {
+  final _r = math.Random(12);
+  final List<List<double>> _p = []; // x, yPhase, size, speed, sway, phase, kind, spin
+  Size _s = Size.zero;
+
+  void paint(Canvas c, Size size, double sec, {bool still = false}) {
+    if (_s != size) {
+      _s = size;
+      _p.clear();
+      final n = size.width > 700 ? 16 : 11;
+      for (var i = 0; i < n; i++) {
+        _p.add([_r.nextDouble(), _r.nextDouble(), 26 + _r.nextDouble() * 26, .012 + _r.nextDouble() * .014, 10 + _r.nextDouble() * 24, _r.nextDouble() * 6.3, (i % 5).toDouble(), (_r.nextDouble() - .5) * .6]);
+      }
+    }
+    final t = still ? 0.0 : sec;
+    for (final q in _p) {
+      final span = size.height + 120;
+      final y = size.height + 60 - ((q[1] + t * q[3]) % 1.0) * span; // steigen langsam auf
+      final x = q[0] * size.width + math.sin(t * .6 + q[5]) * q[4];
+      final s = q[2];
+      c.save();
+      c.translate(x, y);
+      c.rotate(math.sin(t * .5 + q[5]) * .15 + q[7] * t * .2 % (2 * math.pi) * 0);
+      final a = .62;
+      switch (q[6].toInt()) {
+        case 0:
+          _grassCube(c, s, a);
+        case 1:
+          _badge(c, s * .9, a, t + q[5]);
+        case 2:
+          _coin(c, s * .55, a, t + q[5]);
+        case 3:
+          _heart(c, s * .06, a);
+        default:
+          _gem(c, s * .5, a, t + q[5]);
+      }
+      c.restore();
+    }
+  }
+
+  // Gras-Klötzchen schräg von oben (3 Seiten)
+  void _grassCube(Canvas c, double s, double a) {
+    final h = s / 2;
+    final top = Path()..moveTo(0, -h)..lineTo(h, -h / 2)..lineTo(0, 0)..lineTo(-h, -h / 2)..close();
+    final left = Path()..moveTo(-h, -h / 2)..lineTo(0, 0)..lineTo(0, h)..lineTo(-h, h / 2)..close();
+    final right = Path()..moveTo(h, -h / 2)..lineTo(0, 0)..lineTo(0, h)..lineTo(h, h / 2)..close();
+    c.drawPath(top, Paint()..color = const Color(0xFF5DBB3F).withValues(alpha: a));
+    c.drawPath(left, Paint()..color = const Color(0xFF8B5A2B).withValues(alpha: a));
+    c.drawPath(right, Paint()..color = const Color(0xFF6B4020).withValues(alpha: a));
+    // Grasrand an den Seiten + Pixel-Tupfen
+    c.drawPath(Path()..moveTo(-h, -h / 2)..lineTo(0, 0)..lineTo(0, h * .22)..lineTo(-h, -h / 2 + h * .22)..close(), Paint()..color = const Color(0xFF4FA534).withValues(alpha: a));
+    c.drawPath(Path()..moveTo(h, -h / 2)..lineTo(0, 0)..lineTo(0, h * .22)..lineTo(h, -h / 2 + h * .22)..close(), Paint()..color = const Color(0xFF468F2E).withValues(alpha: a));
+    final d = Paint()..color = const Color(0xFF5A3618).withValues(alpha: a);
+    for (final o in [Offset(-h * .6, h * .15), Offset(-h * .3, h * .5), Offset(h * .5, h * .25), Offset(h * .25, h * .6)]) {
+      c.drawRect(Rect.fromCenter(center: o, width: h * .14, height: h * .14), d);
+    }
+  }
+
+  // Erfolgs-Abzeichen: Medaille mit Band und Stern
+  void _badge(Canvas c, double s, double a, double t) {
+    final r = s / 2;
+    c.drawPath(Path()..moveTo(-r * .5, -r * .2)..lineTo(-r * .85, r * 1.5)..lineTo(-r * .45, r * 1.25)..lineTo(-r * .2, r * 1.6)..lineTo(0, r * .2)..close(), Paint()..color = const Color(0xFFD83A4A).withValues(alpha: a));
+    c.drawPath(Path()..moveTo(r * .5, -r * .2)..lineTo(r * .85, r * 1.5)..lineTo(r * .45, r * 1.25)..lineTo(r * .2, r * 1.6)..lineTo(0, r * .2)..close(), Paint()..color = const Color(0xFF3A6FD8).withValues(alpha: a));
+    c.drawCircle(Offset.zero, r, Paint()..shader = ui.Gradient.radial(Offset(-r * .3, -r * .3), r * 1.4, [const Color(0xFFFFF1A0).withValues(alpha: a), const Color(0xFFE0A21A).withValues(alpha: a)]));
+    c.drawCircle(Offset.zero, r * .78, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * .1
+      ..color = const Color(0xFFB07810).withValues(alpha: a));
+    final star = Path();
+    for (var i = 0; i < 10; i++) {
+      final ang = -math.pi / 2 + i * math.pi / 5;
+      final rr = i.isEven ? r * .55 : r * .24;
+      final pt = Offset(math.cos(ang) * rr, math.sin(ang) * rr);
+      i == 0 ? star.moveTo(pt.dx, pt.dy) : star.lineTo(pt.dx, pt.dy);
+    }
+    c.drawPath(star..close(), Paint()..color = Colors.white.withValues(alpha: a * (.75 + .25 * math.sin(t * 3))));
+  }
+
+  // sich drehende Münze
+  void _coin(Canvas c, double s, double a, double t) {
+    final w = (math.cos(t * 2.5)).abs() * s + s * .12;
+    final r = Rect.fromCenter(center: Offset.zero, width: w, height: s * 1.2);
+    c.drawOval(r.inflate(s * .08), Paint()..color = const Color(0xFF8A5A08).withValues(alpha: a));
+    c.drawOval(r, Paint()..color = const Color(0xFFFFD640).withValues(alpha: a));
+    c.drawRect(Rect.fromCenter(center: Offset.zero, width: w * .2, height: s * .6), Paint()..color = const Color(0xFFFFF4B0).withValues(alpha: a));
+  }
+
+  // Pixel-Herz (Leben)
+  void _heart(Canvas c, double p, double a) {
+    const rows = ['0110110', '1221221', '1222221', '1222221', '0122210', '0012100', '0001000'];
+    for (var y = 0; y < 7; y++) {
+      for (var x = 0; x < 7; x++) {
+        final v = rows[y][x];
+        if (v == '0') continue;
+        c.drawRect(Rect.fromLTWH((x - 3.5) * p * 10, (y - 3.5) * p * 10, p * 10 + .4, p * 10 + .4), Paint()..color = (v == '1' ? const Color(0xFF3A0A10) : const Color(0xFFE8304A)).withValues(alpha: a));
+      }
+    }
+    c.drawRect(Rect.fromLTWH(-2.5 * p * 10, -2.5 * p * 10, p * 10, p * 10), Paint()..color = Colors.white.withValues(alpha: a * .8));
+  }
+
+  // funkelnder Edelstein
+  void _gem(Canvas c, double s, double a, double t) {
+    final path = Path()..moveTo(0, -s)..lineTo(s * .8, -s * .2)..lineTo(0, s)..lineTo(-s * .8, -s * .2)..close();
+    c.drawPath(path, Paint()..shader = ui.Gradient.linear(Offset(-s, -s), Offset(s, s), [const Color(0xFF7CF6FF).withValues(alpha: a), const Color(0xFF2A7BE0).withValues(alpha: a), const Color(0xFF7A3FE0).withValues(alpha: a)]));
+    c.drawPath(Path()..moveTo(-s * .8, -s * .2)..lineTo(s * .8, -s * .2), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: a * .6));
+    final tw = (math.sin(t * 2.2) + 1) / 2;
+    final sp = Paint()..color = Colors.white.withValues(alpha: a * tw);
+    c.drawRect(Rect.fromCenter(center: Offset(s * .3, -s * .5), width: 1.6, height: s * .5 * tw), sp);
+    c.drawRect(Rect.fromCenter(center: Offset(s * .3, -s * .5), width: s * .5 * tw, height: 1.6), sp);
+  }
 }
