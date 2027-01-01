@@ -1009,7 +1009,9 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
     case 'games': {
       if (has('plattform')) ch('🎮', _opt(c, it, 'plattform'), hi: true);
       if (has('genre')) ch('🎭', _opt(c, it, 'genre'));
+      if (has('edition') && d['edition'] != 'standard') ch('⭐', _opt(c, it, 'edition') + (has('limnr') ? ' · Nr. ${d['limnr']}' : ''), hi: true);
       if (has('format')) ch(d['format'] == 'digital' ? '☁️' : '💿', _opt(c, it, 'format') + (has('vollst') ? ' · ${_opt(c, it, 'vollst')}' : ''));
+      if (has('inhalt')) ch('🎁', d['inhalt']!);
       if (!has('format') && has('vollst')) ch('📦', _opt(c, it, 'vollst'));
       if (has('zustand')) ch('🔍', _opt(c, it, 'zustand'));
       final r = [if (has('region')) _opt(c, it, 'region').split(' ').first, if (has('jahr')) d['jahr']!, if (has('usk')) 'USK ${d['usk']}'];

@@ -337,75 +337,10 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     );
   }
 
-  /// Games: NEXUS erscheint auf einem alten Röhrenmonitor – Einschalt-Linie, Buchstaben tippen sich mit blinkendem Cursor ein,
-  /// danach laufen Bildzeilen durch und ab und zu gibt es einen kurzen Farb-Glitch
+  /// Games: NEXUS baut sich aus Klötzchen auf – Erde unten, Gras obendrauf (Klötzchen-Spiel-Look)
   Widget _games(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
-    const word = 'NEXUS';
     final h = widget.height;
-    // Ablauf: 0–0,35 s Linie wächst in die Breite, 0,35–0,7 s in die Höhe, 0,7–2,0 s Buchstaben erscheinen
-    final wOn = (t / .35).clamp(0.0, 1.0), hOn = ((t - .35) / .35).clamp(0.0, 1.0);
-    final n = t < .8 ? 0 : math.min(word.length, ((t - .8) / .22).floor() + 1);
-    final typing = n < word.length;
-    final cursor = (t * 2.2).floor().isEven && (typing || t < 3.4);
-    // Glitch: alle ~6 s für 0,18 s Farben versetzt
-    final g = t > 2.4 && (t % 6.0) < .18;
-    final dx = g ? (math.sin(t * 90) * 3) : 0.0;
-    final shown = word.substring(0, n);
-    final txt = base.copyWith(fontSize: h * .66, letterSpacing: st.ls * .8);
-    Widget word0(Color c, Offset o) => Transform.translate(offset: o, child: Text(shown, style: txt.copyWith(color: c)));
-    final screen = Container(
-      padding: EdgeInsets.symmetric(horizontal: h * .22, vertical: h * .1),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(h * .18),
-        gradient: const RadialGradient(colors: [Color(0xFF15122E), Color(0xFF07060F)], radius: 1.1),
-        border: Border.all(color: const Color(0xFF3A3355), width: h * .06),
-        boxShadow: [BoxShadow(color: const Color(0xFF39F3FF).withValues(alpha: .25 * hOn), blurRadius: 18)],
-      ),
-      child: Stack(children: [
-        // Platzhalter, damit der Bildschirm von Anfang an die volle Breite hat
-        Opacity(opacity: 0, child: Text('${word}M', style: txt)),
-        if (g) word0(const Color(0xCCFF3DCB), Offset(dx + 2.5, 0)),
-        if (g) word0(const Color(0xCC39F3FF), Offset(dx - 2.5, 0)),
-        // Leuchten + wandernder Neon-Verlauf
-        Transform.translate(
-          offset: Offset(dx, 0),
-          child: Text.rich(
-            TextSpan(children: [
-              WidgetSpan(
-                child: ShaderMask(
-                  blendMode: BlendMode.srcIn,
-                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 4, 0), end: Alignment(p * 4, 0), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
-                  child: Text(shown, style: txt.copyWith(color: Colors.white, shadows: st.glow)),
-                ),
-              ),
-              WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: Container(width: h * .3, height: h * .5, margin: EdgeInsets.only(left: h * .06), color: cursor ? const Color(0xD939F3FF) : Colors.transparent)),
-            ]),
-          ),
-        ),
-        // Bildzeilen (Scanlines), laufen langsam nach unten
-        Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ScanFx(t)))),
-      ]),
-    );
-    return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-      // Einschalten wie ein Röhrenbildschirm: erst eine helle Linie, dann öffnet sich das Bild
-      ClipRect(
-        child: Align(
-          alignment: Alignment.center,
-          widthFactor: hOn > 0 ? 1 : math.max(.02, wOn),
-          heightFactor: math.max(.04, hOn),
-          child: Stack(children: [
-            screen,
-            if (hOn < 1) Positioned.fill(child: ColoredBox(color: Colors.white.withValues(alpha: 1 - hOn))),
-          ]),
-        ),
-      ),
-      SizedBox(width: h * .08),
-      // Betriebs-LED
-      Padding(
-        padding: EdgeInsets.only(bottom: h * .12),
-        child: Container(width: h * .09, height: h * .09, decoration: BoxDecoration(shape: BoxShape.circle, color: t > .1 ? const Color(0xFF39FF88) : const Color(0xFF1C3A28), boxShadow: [if (t > .1) const BoxShadow(color: Color(0xAA39FF88), blurRadius: 6)])),
-      ),
-    ]);
+    return SizedBox(width: h * .62 * 5 + h * .08, height: h * 1.05, child: CustomPaint(painter: _PixelWord(t)));
   }
 
   @override
@@ -483,7 +418,7 @@ const nxFieldEmoji = <String, String>{
   'note': '🎯', 'cert': '📜', 'anzahl': '📦', 'wert': '📈',
   'plattform': '🎮', 'vollst': '📦', 'region': '🌍', 'publisher': '🏢', 'usk': '🔞', 'gespielt': '🏆',
   'art': '📖', 'autor': '✍️', 'band': '🔢', 'verlag': '🏢', 'isbn': '🔢', 'einband': '📘', 'besonders': '⭐', 'gelesen': '🔖',
-  'serie': '🎬', 'massstab': '📐', 'verpackung': '📦',
+  'serie': '🎬', 'massstab': '📐', 'verpackung': '📦', 'inhalt': '🎁', 'limnr': '🔢',
   '_sensor': '📡', '_name': '✏️', '_note': '📝',
 };
 
@@ -731,4 +666,91 @@ class _TopHalf extends CustomClipper<Rect> {
   Rect getClip(Size s) => Rect.fromLTWH(0, 0, s.width, s.height * .42);
   @override
   bool shouldReclip(covariant _TopHalf o) => false;
+}
+
+
+/// NEXUS aus Klötzchen (5×7 je Buchstabe): Erde unten, Gras obendrauf – fallen von oben und stapeln sich
+class _PixelWord extends CustomPainter {
+  _PixelWord(this.t);
+  final double t;
+  static const _f = <String, List<String>>{
+    'N': ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+    'E': ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+    'X': ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+    'U': ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+    'S': ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  };
+
+  @override
+  void paint(Canvas c, Size s) {
+    final h = s.height / 1.05;
+    final px = h * .118; // ein Klötzchen
+    final cell = h * .62;
+    const word = 'NEXUS';
+    final base = s.height * .97; // Boden
+    final rnd = math.Random(7);
+    for (var i = 0; i < 5; i++) {
+      final g = _f[word[i]]!;
+      final x0 = h * .04 + i * cell + (cell - 5 * px) / 2;
+      for (var r = 6; r >= 0; r--) {
+        for (var q = 0; q < 5; q++) {
+          if (g[r][q] != '1') continue;
+          final row = 6 - r; // 0 = unterste Reihe
+          // Klötzchen fallen von oben und stapeln sich: unten zuerst, Buchstaben leicht versetzt
+          final t0 = .15 + row * .16 + i * .07 + rnd.nextDouble() * .06;
+          final f = ((t - t0) / .35).clamp(0.0, 1.0);
+          if (f <= 0) continue;
+          final land = Curves.bounceOut.transform(f);
+          final yT = base - (row + 1) * px;
+          final y = yT - (1 - land) * h * 1.2;
+          final rr = Rect.fromLTWH(x0 + q * px, y, px, px);
+          // oben offen (kein Klötzchen darüber) = Gras-Klötzchen, sonst Erde
+          final grass = r == 0 || g[r - 1][q] != '1';
+          _block(c, rr, grass, i * 31 + r * 7 + q, t);
+        }
+      }
+    }
+    // kleine Funken, wenn die letzten Klötzchen gelandet sind, danach ab und zu Glitzern auf dem Gras
+    if (t > 2.2) {
+      for (var j = 0; j < 3; j++) {
+        final ph = (t * .7 + j * .37) % 1.0;
+        final n = (t * .7 + j * .37).floor();
+        final li = (n * 3 + j) % 5;
+        final sx = h * .04 + li * cell + (cell - 5 * px) / 2 + ((n * 7 + j * 3) % 5 + .5) * px;
+        final sy = base - 7 * px - px * .2;
+        final a = math.sin(ph * math.pi);
+        final sp = Paint()..color = Colors.white.withValues(alpha: .85 * a);
+        c.drawRect(Rect.fromCenter(center: Offset(sx, sy), width: px * .18, height: px * .9 * a), sp);
+        c.drawRect(Rect.fromCenter(center: Offset(sx, sy), width: px * .9 * a, height: px * .18), sp);
+      }
+    }
+  }
+
+  /// ein Klötzchen: Erde (braun, mit Steinchen) oder Gras-Klötzchen (grüne Oberseite mit Fransen)
+  void _block(Canvas c, Rect r, bool grass, int seed, double t) {
+    final q = r.width / 8; // Pixel im Klötzchen (8×8)
+    final rnd = math.Random(seed);
+    const dirt = [Color(0xFF8B5A2B), Color(0xFF7A4B22), Color(0xFF9C6A3A), Color(0xFF6B4020)];
+    const grassC = [Color(0xFF5DBB3F), Color(0xFF4FA534), Color(0xFF6CC94A), Color(0xFF468F2E)];
+    for (var y = 0; y < 8; y++) {
+      for (var x = 0; x < 8; x++) {
+        final fr = grass && (y < 2 || (y == 2 && rnd.nextBool()) || (y == 3 && rnd.nextDouble() < .25));
+        final pal = fr ? grassC : dirt;
+        var col = pal[rnd.nextInt(pal.length)];
+        if (!fr && rnd.nextDouble() < .06) col = const Color(0xFF9A9A9A); // Steinchen
+        c.drawRect(Rect.fromLTWH(r.left + x * q, r.top + y * q, q + .4, q + .4), Paint()..color = col);
+      }
+    }
+    // Kanten: oben hell, unten/rechts dunkel – wirkt wie ein 3D-Klötzchen
+    c.drawRect(Rect.fromLTWH(r.left, r.top, r.width, q * .6), Paint()..color = Colors.white.withValues(alpha: .18));
+    c.drawRect(Rect.fromLTWH(r.left, r.bottom - q * .6, r.width, q * .6), Paint()..color = Colors.black.withValues(alpha: .3));
+    c.drawRect(Rect.fromLTWH(r.right - q * .6, r.top, q * .6, r.height), Paint()..color = Colors.black.withValues(alpha: .22));
+    c.drawRect(r, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .8
+      ..color = Colors.black.withValues(alpha: .35));
+  }
+
+  @override
+  bool shouldRepaint(covariant _PixelWord o) => true;
 }
