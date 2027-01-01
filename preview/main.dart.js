@@ -138592,7 +138592,7 @@ b=new A.bA(B.H,B.J,B.M,B.U,B.I)
 b.r=B.Sx.ai(0.62).gp()
 b4.bl(d,b)
 break
-case 3:b2.aC0(b4,a0*0.06,0.62)
+case 3:b2.aC0(b4,a0/80,0.62)
 break
 default:d=a0*0.5
 c=e[5]
