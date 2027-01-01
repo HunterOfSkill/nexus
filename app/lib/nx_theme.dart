@@ -340,7 +340,61 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
   /// Games: NEXUS baut sich aus Klötzchen auf – Erde unten, Gras obendrauf (Klötzchen-Spiel-Look)
   Widget _games(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
     final h = widget.height;
-    return SizedBox(width: h * .62 * 5 + h * .08, height: h * 1.05, child: CustomPaint(painter: _PixelWord(t)));
+    final w = h * .62 * 5 + h * .08;
+    const load = 2.6; // so lange „lädt“ der Monitor
+    if (t < load) {
+      // 1) Monitor schaltet sich ein, neongrün „Loading NEXUS.exe…“ mit Ladebalken
+      final on = (t / .3).clamp(0.0, 1.0);
+      final dots = '.' * ((t * 3).floor() % 4);
+      final prog = ((t - .4) / (load - .7)).clamp(0.0, 1.0);
+      final fade = t > load - .25 ? (load - t) / .25 : 1.0;
+      const green = Color(0xFF39FF6A);
+      return Opacity(
+        opacity: fade.clamp(0.0, 1.0),
+        child: SizedBox(
+          width: w,
+          height: h * 1.05,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ClipRect(
+              child: Align(
+                heightFactor: math.max(.05, on),
+                child: Container(
+                  width: w,
+                  height: h * .95,
+                  padding: EdgeInsets.symmetric(horizontal: h * .16, vertical: h * .1),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF05100A),
+                    borderRadius: BorderRadius.circular(h * .14),
+                    border: Border.all(color: const Color(0xFF3A4048), width: h * .07),
+                    boxShadow: const [BoxShadow(color: Color(0x5539FF6A), blurRadius: 16)],
+                  ),
+                  child: Stack(children: [
+                    Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('> Loading NEXUS.exe$dots', style: TextStyle(fontFamily: 'monospace', fontFamilyFallback: const ['Courier', 'Menlo'], color: green, fontSize: h * .26, fontWeight: FontWeight.w700, shadows: const [Shadow(color: green, blurRadius: 8)])),
+                      ),
+                      SizedBox(height: h * .1),
+                      Container(
+                        height: h * .12,
+                        decoration: BoxDecoration(border: Border.all(color: green.withValues(alpha: .7), width: 1.2)),
+                        alignment: Alignment.centerLeft,
+                        padding: const EdgeInsets.all(1.5),
+                        child: FractionallySizedBox(widthFactor: prog, child: Container(color: green)),
+                      ),
+                    ]),
+                    Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ScanFx(t)))),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    // 2) danach baut sich NEXUS aus Klötzchen auf – mit Schwert und Schild
+    return SizedBox(width: w, height: h * 1.05, child: CustomPaint(painter: _PixelWord(t - load)));
   }
 
   @override
@@ -710,6 +764,15 @@ class _PixelWord extends CustomPainter {
         }
       }
     }
+    // Schwert steckt im E, Schild lehnt am S – erscheinen, wenn die Klötzchen liegen
+    final sw = Curves.easeOutBack.transform(((t - 1.9) / .5).clamp(0.0, 1.0));
+    if (sw > 0) {
+      final topY = base - 7 * px;
+      final ex = h * .04 + 1 * cell + (cell - 5 * px) / 2 + 2.5 * px;
+      _sword(c, Offset(ex, topY + px * .6), px * .34, sw, t);
+      final sx = h * .04 + 4 * cell + (cell - 5 * px) / 2 + 4.6 * px;
+      _shield(c, Offset(sx, base - px * .2), px * .3, sw);
+    }
     // kleine Funken, wenn die letzten Klötzchen gelandet sind, danach ab und zu Glitzern auf dem Gras
     if (t > 2.2) {
       for (var j = 0; j < 3; j++) {
@@ -724,6 +787,48 @@ class _PixelWord extends CustomPainter {
         c.drawRect(Rect.fromCenter(center: Offset(sx, sy), width: px * .9 * a, height: px * .18), sp);
       }
     }
+  }
+
+  /// Pixel-Schwert (steckt schräg mit der Spitze im Klötzchen), p = Pixelgröße
+  void _sword(Canvas c, Offset tip, double p, double k, double t) {
+    c.save();
+    c.translate(tip.dx, tip.dy);
+    c.rotate(-.18);
+    c.scale(1, k);
+    // Zeilen von oben (Knauf) nach unten (Spitze): 0 leer, 1 Kontur, 2 Klinge, 3 Griff, 4 Parierstange/Knauf, 5 Glanz
+    const rows = ['0014100', '0013100', '0013100', '1444441', '0012500', '0012500', '0012500', '0012500', '0012500', '0012500', '0012500', '0012500', '0001100'];
+    const cols = {1: Color(0xFF1E1E2A), 2: Color(0xFFC9D4E0), 3: Color(0xFF6A3FB5), 4: Color(0xFFE6B422), 5: Color(0xFFFFFFFF)};
+    final hgt = rows.length * p;
+    for (var r = 0; r < rows.length; r++) {
+      for (var x = 0; x < 7; x++) {
+        final v = int.parse(rows[r][x]);
+        if (v == 0) continue;
+        c.drawRect(Rect.fromLTWH((x - 3.5) * p, -hgt + r * p, p + .3, p + .3), Paint()..color = cols[v]!);
+      }
+    }
+    // Glanz wandert die Klinge entlang
+    final gy = -hgt + (4 + ((t * .6) % 1.0) * 8) * p;
+    c.drawRect(Rect.fromLTWH(-1.5 * p, gy, p * 2, p * 1.2), Paint()..color = Colors.white.withValues(alpha: .45));
+    c.restore();
+  }
+
+  /// Pixel-Schild, lehnt am letzten Buchstaben
+  void _shield(Canvas c, Offset foot, double p, double k) {
+    const rows = ['011111110', '122222221', '123343321', '123444321', '123343321', '122333221', '012232210', '001222100', '000121000', '000010000'];
+    const cols = {1: Color(0xFF1B1F2E), 2: Color(0xFFB8C2CC), 3: Color(0xFF2F5FD0), 4: Color(0xFFE6B422)};
+    c.save();
+    c.translate(foot.dx, foot.dy);
+    c.rotate(.2);
+    c.scale(k);
+    final hgt = rows.length * p;
+    for (var r = 0; r < rows.length; r++) {
+      for (var x = 0; x < 9; x++) {
+        final v = int.parse(rows[r][x]);
+        if (v == 0) continue;
+        c.drawRect(Rect.fromLTWH((x - 4.5) * p, -hgt + r * p, p + .3, p + .3), Paint()..color = cols[v]!);
+      }
+    }
+    c.restore();
   }
 
   /// ein Klötzchen: Erde (braun, mit Steinchen) oder Gras-Klötzchen (grüne Oberseite mit Fransen)
