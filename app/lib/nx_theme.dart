@@ -238,31 +238,60 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     }
   }
 
-  /// Bücher: ein Buch klappt auf, das rote Lesebändchen schlängelt sich heraus und „schreibt“ NEXUS in Gold
+  /// Bücher/Comics: ein Buch klappt auf, dann knallt NEXUS im Comic-Stil heraus –
+  /// roter Sprechblasen-Stern mit Rasterpunkten, dicke schwarze Kontur, Buchstaben hüpfen nacheinander herein
   Widget _book(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
+    const word = 'NEXUS';
     final h = widget.height;
-    final open = Curves.easeOutBack.transform((t / .8).clamp(0.0, 1.0));
-    final write = Curves.easeInOut.transform(((t - .7) / 1.6).clamp(0.0, 1.0));
-    final txt = base.copyWith(fontSize: h * .8);
-    final gold = ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (r) => LinearGradient(begin: Alignment(-1 + p * 4 - 1, -.4), end: Alignment(1 + p * 4 - 1, .4), colors: st.cols, tileMode: TileMode.mirror).createShader(r),
-      child: Text('NEXUS', style: txt.copyWith(color: Colors.white)),
-    );
+    final open = Curves.easeOutBack.transform((t / .7).clamp(0.0, 1.0));
+    final burst = Curves.elasticOut.transform(((t - .6) / .9).clamp(0.0, 1.0));
+    final fs = h * .86;
+    final txt = base.copyWith(fontSize: fs, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: 1, height: 1);
+    // alle ~8 s ein kleiner „Pop“: Stern zuckt, Buchstaben hüpfen kurz
+    final pop = t > 2.5 ? math.max(0.0, 1 - ((t - 2.5) % 8.0) / .35) : 0.0;
     return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
-      SizedBox(width: h * 1.05, height: h, child: CustomPaint(painter: _BookFx(open, write, t))),
-      SizedBox(width: h * .08),
-      Stack(clipBehavior: Clip.none, children: [
-        Text('NEXUS', style: txt.copyWith(color: Colors.transparent, shadows: st.glow.map((s) => Shadow(color: s.color.withValues(alpha: s.color.a * write), blurRadius: s.blurRadius, offset: s.offset)).toList())),
-        // Schrift erscheint von links nach rechts, wo das Bändchen gerade „schreibt“
-        ClipRect(clipper: _RevealX(write), child: gold),
-        if (write > 0 && write < 1)
-          Positioned.fill(
-            child: LayoutBuilder(builder: (c, bc) {
-              final x = bc.maxWidth * write;
-              return CustomPaint(painter: _RibbonTip(x, h, t));
-            }),
+      SizedBox(width: h * .95, height: h, child: CustomPaint(painter: _BookFx(open, 0, t))),
+      SizedBox(width: h * .04),
+      Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+        // Sprechblasen-Stern hinter der Schrift
+        Positioned.fill(
+          left: -h * .35,
+          right: -h * .35,
+          top: -h * .18,
+          bottom: -h * .18,
+          child: Transform.scale(
+            scale: burst * (1 + pop * .08),
+            child: Transform.rotate(angle: math.sin(t * .8) * .03 - .04, child: CustomPaint(painter: _ComicBurst(t))),
           ),
+        ),
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < word.length; i++)
+            Builder(builder: (_) {
+              final li = Curves.elasticOut.transform(((t - .9 - i * .12) / .8).clamp(0.0, 1.0));
+              final bob = math.sin(t * 2.4 + i * .9) * h * .025 - pop * math.sin(i * 1.3 + 1) * h * .08;
+              return Transform.translate(
+                offset: Offset(0, bob),
+                child: Transform.rotate(
+                  angle: (i.isEven ? -.06 : .05) * li,
+                  child: Transform.scale(
+                    scale: li,
+                    child: Stack(children: [
+                      // versetzter Schatten + dicke schwarze Kontur, darüber gelb-orange Füllung
+                      Transform.translate(offset: Offset(h * .05, h * .05), child: Text(word[i], style: txt.copyWith(foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = h * .16..color = const Color(0xFF1A0E08)))),
+                      Text(word[i], style: txt.copyWith(foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = h * .13..strokeJoin = StrokeJoin.round..color = const Color(0xFF1A0E08))),
+                      ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFF36B), Color(0xFFFFC21A), Color(0xFFFF7A1A)], stops: [0, .55, 1]).createShader(r),
+                        child: Text(word[i], style: txt.copyWith(color: Colors.white)),
+                      ),
+                      // Glanzlicht oben links
+                      ClipRect(clipper: _TopHalf(), child: Text(word[i], style: txt.copyWith(color: Colors.white.withValues(alpha: .28)))),
+                    ]),
+                  ),
+                ),
+              );
+            }),
+        ]),
       ]),
     ]);
   }
@@ -643,4 +672,63 @@ class FeatherFx {
       drawFeather(c, Offset(x, y), q[2], rot, col, t + q[5], alpha: .55);
     }
   }
+}
+
+
+/// roter Comic-Stern („POW!“-Form) mit Rasterpunkten und Speedlines
+class _ComicBurst extends CustomPainter {
+  _ComicBurst(this.t);
+  final double t;
+  @override
+  void paint(Canvas c, Size s) {
+    final o = s.center(Offset.zero);
+    final rx = s.width / 2, ry = s.height / 2;
+    const n = 18;
+    final path = Path();
+    for (var i = 0; i <= n * 2; i++) {
+      final a = i * math.pi / n;
+      final k = i.isEven ? 1.0 : (.74 + .06 * math.sin(i * 2.3));
+      final pt = o + Offset(math.cos(a) * rx * k, math.sin(a) * ry * k);
+      i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+    }
+    path.close();
+    c.drawPath(path.shift(const Offset(3, 3)), Paint()..color = const Color(0x661A0E08));
+    c.drawPath(path, Paint()..shader = ui.Gradient.radial(o, rx, const [Color(0xFFFF4A3D), Color(0xFFD81E2A)]));
+    // Rasterpunkte wie im gedruckten Comic
+    c.save();
+    c.clipPath(path);
+    final dot = Paint()..color = const Color(0x33FFD2C8);
+    for (var y = 0.0; y < s.height; y += 6) {
+      for (var x = (y / 6).floor().isEven ? 0.0 : 3.0; x < s.width; x += 6) {
+        final d = (Offset(x, y) - o).distance / rx;
+        c.drawCircle(Offset(x, y), 1.6 * (1.1 - d).clamp(.2, 1.0), dot);
+      }
+    }
+    c.restore();
+    c.drawPath(path, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeJoin = StrokeJoin.round
+      ..color = const Color(0xFF1A0E08));
+    // Speedlines außen
+    final sp = Paint()
+      ..color = const Color(0x88FFF1C2)
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 10; i++) {
+      final a = i * math.pi / 5 + .2 + math.sin(t * 1.5 + i) * .04;
+      final r0 = 1.04 + .04 * math.sin(t * 3 + i);
+      c.drawLine(o + Offset(math.cos(a) * rx * r0, math.sin(a) * ry * r0), o + Offset(math.cos(a) * rx * (r0 + .16), math.sin(a) * ry * (r0 + .16)), sp);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ComicBurst o) => true;
+}
+
+class _TopHalf extends CustomClipper<Rect> {
+  @override
+  Rect getClip(Size s) => Rect.fromLTWH(0, 0, s.width, s.height * .42);
+  @override
+  bool shouldReclip(covariant _TopHalf o) => false;
 }
