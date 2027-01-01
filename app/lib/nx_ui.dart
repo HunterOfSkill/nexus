@@ -940,6 +940,12 @@ CardInfo cardInfo(Item it, NxCategory? c, String? p42a) {
   }
 
   bool has(String k) => (d[k] ?? '').isNotEmpty;
+  // limitierte Stücke hervorheben (Messer, Figuren, Bücher/Comics …)
+  if (d['limitiert'] == 'ja') {
+    final a = d['auflage'] ?? '', n = d['limnr'] ?? '';
+    ch('⭐', 'Limitiert${n.isNotEmpty && a.isNotEmpty ? ' · $n/$a' : (a.isNotEmpty ? ' · $a Stück' : (n.isNotEmpty ? ' · Nr. $n' : ''))}', hi: true);
+  }
+  if (it.cat == 'buecher' && has('baende')) ch('📚', 'Bände ${d['baende']}${has('anzahl') ? ' (${d['anzahl']})' : ''}');
   switch (it.cat) {
     case 'filme': {
       if (has('teil')) ch('🎞️', 'Teil ${d['teil']}', hi: true);

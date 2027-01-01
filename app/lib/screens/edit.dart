@@ -673,6 +673,9 @@ class _EditScreenState extends State<EditScreen> {
     const money = {'preis', 'wert', 'anzahl', 'stueck'};
     final plant = c.key == 'pflanzen';
     final water = plant ? fields.where((f) => f.key == 'giessen' || f.key == 'gegossen').toList() : <Field>[];
+    // „Limitiert auf“ und „Eigene Nummer“ nur zeigen, wenn „Limitiert: Ja“ gewählt ist
+    final hasLim = fields.any((f) => f.key == 'limitiert');
+    fields.removeWhere((f) => hasLim && (f.key == 'auflage' || f.key == 'limnr') && sel['limitiert'] != 'ja');
     final props = fields.where((f) => !money.contains(f.key) && !water.contains(f)).toList();
     final value = fields.where((f) => money.contains(f.key)).toList();
     final withSensor = plant && sensors.on && (sensor ?? '').isNotEmpty;

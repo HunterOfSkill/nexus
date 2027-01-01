@@ -472,7 +472,7 @@ const nxFieldEmoji = <String, String>{
   'note': '🎯', 'cert': '📜', 'anzahl': '📦', 'wert': '📈',
   'plattform': '🎮', 'vollst': '📦', 'region': '🌍', 'publisher': '🏢', 'usk': '🔞', 'gespielt': '🏆',
   'art': '📖', 'autor': '✍️', 'band': '🔢', 'verlag': '🏢', 'isbn': '🔢', 'einband': '📘', 'besonders': '⭐', 'gelesen': '🔖',
-  'serie': '🎬', 'massstab': '📐', 'verpackung': '📦', 'inhalt': '🎁', 'limnr': '🔢',
+  'serie': '🎬', 'massstab': '📐', 'verpackung': '📦', 'inhalt': '🎁', 'limnr': '🔢', 'auflage': '🔢', 'baende': '📚',
   '_sensor': '📡', '_name': '✏️', '_note': '📝',
 };
 
