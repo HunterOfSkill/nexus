@@ -161,30 +161,46 @@ class Sensors extends ChangeNotifier {
     final ns = now / slot;
     final mv = num.parse('${s['m']}').toDouble();
     if (pts.isEmpty || ns - pts.last[0] >= 1) pts.add([ns, mv]);
-    var i0 = 0;
+    // Gießen = Sprung um ≥ 5 % (oder Lücke > 1 Woche) – davon die letzten beiden suchen
+    bool jump(int i) => pts[i][1] - pts[i - 1][1] >= 5 || pts[i][0] - pts[i - 1][0] > 84;
+    var i0 = 0, i1 = 0;
     for (var i = pts.length - 1; i > 0; i--) {
-      if (pts[i][1] - pts[i - 1][1] >= 5 || pts[i][0] - pts[i - 1][0] > 84) {
+      if (jump(i)) {
         i0 = i;
         break;
       }
     }
-    var seg = pts.sublist(i0);
-    if (seg.length >= 8 && seg.last[0] - seg.first[0] > 9) {
-      final s0 = seg.first[0];
-      seg = seg.where((p) => p[0] - s0 >= 3).toList();
+    for (var i = i0 - 1; i > 0; i--) {
+      if (jump(i)) {
+        i1 = i;
+        break;
+      }
     }
-    if (seg.length < 4 || seg.last[0] - seg.first[0] < 6) return Prog.few();
-    final n = seg.length;
-    double sx = 0, sy = 0, sxx = 0, sxy = 0;
-    for (final p in seg) {
-      sx += p[0];
-      sy += p[1];
-      sxx += p[0] * p[0];
-      sxy += p[0] * p[1];
+    // Nach dem Gießen verteilt sich das Wasser erst in der Erde (die Feuchte fällt die ersten Stunden steil) –
+    // deshalb die ersten 24 Stunden (12 Werte à 2 h) nach jedem Gießen nicht mitrechnen
+    double? rateOf(List<List<double>> seg0) {
+      if (seg0.isEmpty) return null;
+      final s0 = seg0.first[0];
+      final seg = seg0.where((p) => p[0] - s0 >= 12).toList();
+      if (seg.length < 4 || seg.last[0] - seg.first[0] < 6) return null;
+      final n = seg.length;
+      double sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (final p in seg) {
+        sx += p[0];
+        sy += p[1];
+        sxx += p[0] * p[0];
+        sxy += p[0] * p[1];
+      }
+      final den = n * sxx - sx * sx;
+      if (den == 0) return null;
+      return -((n * sxy - sx * sy) / den) * 12;
     }
-    final den = n * sxx - sx * sx;
-    if (den == 0) return Prog.few();
-    final rate = -((n * sxy - sx * sy) / den) * 12;
+
+    // aktuelles Gieß-Intervall; ist es noch zu frisch, das Tempo vom letzten Mal nehmen
+    final cur = pts.sublist(i0).map((e) => e.map((x) => x.toDouble()).toList()).toList();
+    var rate = rateOf(cur);
+    if (rate == null && i0 > 0) rate = rateOf(pts.sublist(i1, i0).map((e) => e.map((x) => x.toDouble()).toList()).toList());
+    if (rate == null) return Prog.few();
     if (!(rate >= .5)) return Prog.flat();
     final days = math.max(0.0, (mv - minOf(it)) / rate);
     return Prog(rate, days, now + days * 864e5);
@@ -201,7 +217,7 @@ class Sensors extends ChangeNotifier {
 
   static String progTxt(Prog? p, {bool short = false}) {
     if (p == null) return '';
-    if (p.few) return short ? '' : 'Noch zu wenig Verlauf seit dem letzten Gießen';
+    if (p.few) return short ? '' : 'Frisch gegossen – Prognose ab ca. 1 Tag danach';
     if (p.flat) return short ? '' : 'Trocknet kaum – keine Prognose';
     final d = p.days!;
     if (d < .5) return short ? 'heute' : 'Heute gießen';
