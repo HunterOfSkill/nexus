@@ -557,10 +557,17 @@ class _HomeState extends State<Home> {
                               delay: const Duration(milliseconds: 450),
                               hapticFeedbackOnStart: true,
                               onDragStarted: () => setState(() => dragPill = k),
-                              onDragEnd: (_) => setState(() {
-                                dragPill = null;
-                                overPill = null;
-                              }),
+                              // irgendwo losgelassen (nicht genau auf einem Knopf): die gezeigte Vorschau übernehmen
+                              onDragEnd: (d) {
+                                if (!d.wasAccepted && overPill != null && overPill != dragPill) {
+                                  apply();
+                                } else {
+                                  setState(() {
+                                    dragPill = null;
+                                    overPill = null;
+                                  });
+                                }
+                              },
                               feedback: Material(color: Colors.transparent, child: Transform.rotate(angle: -.03, child: Opacity(opacity: .95, child: IgnorePointer(child: pills[k]!)))),
                               childWhenDragging: DragTarget<_PillDrag>(
                                 onWillAcceptWithDetails: (d) => d.data.id == k,
@@ -660,12 +667,18 @@ class _HomeState extends State<Home> {
                                     dragging = true;
                                     dragCat = c.key;
                                   }),
-                                  onDragEnd: (_) => setState(() {
-                                    dragging = false;
-                                    overBin = false;
-                                    overCat = null;
-                                    dragCat = null;
-                                  }),
+                                  onDragEnd: (d) {
+                                    if (!d.wasAccepted && !overBin && overCat != null && overCat != dragCat) {
+                                      _applyOrder(order);
+                                    } else {
+                                      setState(() {
+                                        dragging = false;
+                                        overBin = false;
+                                        overCat = null;
+                                        dragCat = null;
+                                      });
+                                    }
+                                  },
                                   feedback: Material(
                                     color: Colors.transparent,
                                     child: Transform.rotate(
