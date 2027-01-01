@@ -197,7 +197,7 @@ class ThemedLogo extends StatefulWidget {
 }
 
 class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 8)) // eine volle Farbrunde – nahtlos, ohne Sprung;
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 8)); // eine volle Farbrunde – nahtlos, ohne Sprung
 
   final Stopwatch _sw = Stopwatch()..start(); // Zeit seit dem Einblenden (Intro-Animation)
 
