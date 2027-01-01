@@ -892,7 +892,7 @@ class GamesFx {
         case 2:
           _coin(c, s * .55, a, t + q[5]);
         case 3:
-          _heart(c, s * .06, a);
+          _heart(c, s / 80, a);
         default:
           _gem(c, s * .5, a, t + q[5]);
       }
