@@ -100,10 +100,57 @@ List<String> nxEmojiFor(String key) {
 }
 
 /// schwebende Gegenstände (Emoji) – steigen langsam auf, schaukeln und drehen sich leicht
+
+/// durchgehende Uhr für alle Hintergründe (springt nie zurück)
+final Stopwatch _nxSw = Stopwatch()..start();
+double nxClock() => _nxSw.elapsedMicroseconds / 1e6;
+
+/// ein frei schwebendes Teilchen: ungleichmäßiges Tempo, verschlungenes Pendeln, beim Neueintritt
+/// jedes Mal neue Position/Größe/Art – dadurch wiederholt sich nichts an derselben Stelle.
+class Drifter {
+  double x = 0, y = 0, s = 0, v = 0, sw = 0, ph = 0, rot = 0;
+  int k = 0;
+
+  void spawn(math.Random r, {required bool initial, required bool up, required int kinds, required double minS, required double maxS, int avoid = -1}) {
+    x = .03 + r.nextDouble() * .94;
+    y = initial ? r.nextDouble() * 1.2 - .1 : (up ? 1.1 + r.nextDouble() * .15 : -.1 - r.nextDouble() * .15);
+    s = minS + math.pow(r.nextDouble(), 1.6) * (maxS - minS); // eher kleine, ab und zu große
+    v = .018 + r.nextDouble() * .03;
+    sw = 10 + r.nextDouble() * 34;
+    ph = r.nextDouble() * 100;
+    rot = (r.nextDouble() - .5) * .9;
+    k = kinds <= 1 ? 0 : r.nextInt(kinds);
+    if (k == avoid && kinds > 1) k = (k + 1 + r.nextInt(kinds - 1)) % kinds;
+  }
+
+  /// true, wenn das Teilchen den Bildschirm verlassen hat
+  bool step(double dt, double t, bool up) {
+    final speed = v * (1 + .45 * math.sin(t * .31 + ph) + .2 * math.sin(t * .83 + ph * 1.7)); // mal schneller, mal langsamer
+    y += (up ? -1 : 1) * speed * dt;
+    return up ? y < -.15 : y > 1.15;
+  }
+
+  Offset pos(Size size, double t) => Offset(x * size.width + math.sin(t * .43 + ph) * sw + math.sin(t * .17 + ph * 2.3) * sw * .8, y * size.height + math.sin(t * .29 + ph * .7) * 8);
+  double angle(double t) => rot + math.sin(t * .5 + ph) * .22 + math.sin(t * .21 + ph * 1.3) * .16;
+}
+
+/// Takt-Helfer: liefert die vergangene Zeit seit dem letzten Bild (gedeckelt, nie negativ)
+class _Dt {
+  double? last;
+  double call(double sec) {
+    var dt = last == null ? .016 : sec - last!;
+    if (dt < 0 || dt > .1) dt = .016;
+    last = sec;
+    return dt;
+  }
+}
+
 class FloatFx {
   String _key = '';
   List<String> _em = const [];
-  final List<List<double>> _p = []; // x y size speed sway phase rot emojiIndex
+  final List<Drifter> _p = [];
+  final _clk = _Dt();
+  double _w = 0;
   final _r = math.Random(9);
   final Map<String, ui.Picture> _pics = {};
   double acc = 0;
@@ -139,9 +186,14 @@ class FloatFx {
       _lastClear = -1;
       _em = nxEmojiFor(key);
       _p.clear();
-      final n = size.width >= 600 ? 18 : 13;
+    }
+    final big = size.width >= 600;
+    final n = big ? 30 : 20;
+    if (_p.length != n || _w != size.width) {
+      _w = size.width;
+      _p.clear();
       for (var i = 0; i < n; i++) {
-        _p.add([_r.nextDouble(), _r.nextDouble(), [26.0, 34.0, 44.0, 56.0][_r.nextInt(4)] * (size.width >= 600 ? 1.3 : 1), .012 + _r.nextDouble() * .02, 10 + _r.nextDouble() * 22, _r.nextDouble() * 6.28, (_r.nextDouble() - .5) * .8, (_r.nextInt(_em.length)).toDouble()]);
+        _p.add(Drifter()..spawn(_r, initial: true, up: true, kinds: _em.length, minS: big ? 30 : 24, maxS: big ? 74 : 56));
       }
     }
     final ms = tt * 1000;
@@ -156,21 +208,21 @@ class FloatFx {
       _lastClear = (_since * 2).floor();
       _pics.clear();
     }
-    final T = acc, W = size.width, H = size.height;
+    final T = acc, W = size.width;
     final col = nxCatColor?.call(key) ?? const Color(0xFFE6C34A);
+    final step = still ? 0.0 : _clk(tt);
     for (final q in _p) {
-      var y = (q[1] - T * q[3]) % 1.15;
-      if (y < 0) y += 1.15;
-      final py = (y - .075) * H;
-      final px = q[0] * W + math.sin(T * .5 + q[5]) * q[4];
-      final s = q[2];
+      if (q.step(step, T, true)) q.spawn(_r, initial: false, up: true, kinds: _em.length, minS: W >= 600 ? 30 : 24, maxS: W >= 600 ? 74 : 56, avoid: q.k);
+      final o = q.pos(size, T);
+      final px = o.dx, py = o.dy;
+      final s = q.s;
       // weicher Schein in Kategoriefarbe hinter dem Gegenstand
       c.drawCircle(Offset(px, py), s * .9, Paint()..shader = ui.Gradient.radial(Offset(px, py), s * .9, [col.withValues(alpha: .22), col.withValues(alpha: 0)]));
       c.save();
       c.translate(px, py);
-      c.rotate(q[6] + math.sin(T * .7 + q[5]) * .25);
+      c.rotate(q.angle(T));
       c.saveLayer(Rect.fromCircle(center: Offset.zero, radius: s), Paint()..color = const Color(0x8C000000));
-      final e = _em[q[7].toInt() % _em.length];
+      final e = _em[q.k % _em.length];
       if (kIsWeb) {
         final im = _img(e);
         if (im != null) {
@@ -804,30 +856,30 @@ void drawFeather(Canvas c, Offset o, double len, double rot, Color? color, doubl
 /// Hintergrund Vögel: Federn segeln von oben nach unten (pendeln, drehen sich), einige schimmern wie eine Elsterfeder
 class FeatherFx {
   final _r = math.Random(31);
-  final List<List<double>> _p = []; // x, yPhase, len, speed, swayAmp, phase, kind
-  Size _s = Size.zero;
+  final List<Drifter> _p = [];
+  final _clk = _Dt();
+  double _w = 0;
 
   void paint(Canvas c, Size size, double sec, {bool still = false}) {
-    if (_s != size) {
-      _s = size;
+    final big = size.width > 700;
+    final n = big ? 24 : 16;
+    if (_p.length != n || _w != size.width) {
+      _w = size.width;
       _p.clear();
-      final n = size.width > 700 ? 14 : 10;
       for (var i = 0; i < n; i++) {
-        _p.add([_r.nextDouble(), _r.nextDouble(), 34 + _r.nextDouble() * 46, .018 + _r.nextDouble() * .02, 24 + _r.nextDouble() * 40, _r.nextDouble() * 6.3, _r.nextDouble()]);
+        _p.add(Drifter()..spawn(_r, initial: true, up: false, kinds: 7, minS: 30, maxS: 84));
       }
     }
     final t = still ? 0.0 : sec;
+    final dt = still ? 0.0 : _clk(sec);
     const cols = [Color(0xFFB08A6E), Color(0xFF8C6A52), Color(0xFFD8C8B0), Color(0xFF6B7A8C)];
     for (final q in _p) {
-      final span = size.height + 160;
-      final y = ((q[1] + t * q[3]) % 1.0) * span - 80;
-      // Pendeln wie eine echte Feder: hin und her, dabei kippt sie mit
-      final sw = math.sin(t * .9 + q[5]);
-      final x = q[0] * size.width + sw * q[4];
-      final rot = sw * .55 + .25;
-      final magpie = q[6] < .35;
-      final col = magpie ? null : cols[(q[6] * 10).floor() % cols.length];
-      drawFeather(c, Offset(x, y), q[2], rot, col, t + q[5], alpha: .55);
+      if (q.step(dt * .9, t, false)) q.spawn(_r, initial: false, up: false, kinds: 7, minS: 30, maxS: 84);
+      final o = q.pos(size, t);
+      // Pendeln wie eine echte Feder: kippt beim Hin- und Herschwingen mit
+      final rot = math.sin(t * .9 + q.ph) * .55 + .25 + q.rot * .3;
+      final col = q.k < 3 ? null : cols[(q.k - 3) % cols.length]; // Farbe bleibt pro Feder fest
+      drawFeather(c, o, q.s, rot, col, t + q.ph, alpha: .55);
     }
   }
 }
@@ -1358,41 +1410,42 @@ class _PixelWord extends CustomPainter {
 /// Hintergrund Games: schwebende Gras-Klötzchen, Erfolgs-Abzeichen, Münzen, Pixel-Herzen und Edelsteine
 class GamesFx {
   final _r = math.Random(12);
-  final List<List<double>> _p = []; // x, yPhase, size, speed, sway, phase, kind, spin
-  Size _s = Size.zero;
+  final List<Drifter> _p = [];
+  final _clk = _Dt();
+  double _w = 0;
 
   void paint(Canvas c, Size size, double sec, {bool still = false}) {
-    if (_s != size) {
-      _s = size;
+    final big = size.width > 700;
+    final n = big ? 34 : 24;
+    if (_p.length != n || _w != size.width) {
+      _w = size.width;
       _p.clear();
-      final n = size.width > 700 ? 30 : 20;
       for (var i = 0; i < n; i++) {
-        // gleichmäßig über die Höhe verteilt, damit immer viele zu sehen sind
-        _p.add([(i * .618) % 1.0 * .92 + .04, i / n, 30 + _r.nextDouble() * 34, .02 + _r.nextDouble() * .02, 12 + _r.nextDouble() * 28, _r.nextDouble() * 6.3, (i % 5).toDouble(), (_r.nextDouble() - .5) * .6]);
+        _p.add(Drifter()..spawn(_r, initial: true, up: true, kinds: 5, minS: 26, maxS: big ? 72 : 60));
       }
     }
     final t = still ? 0.0 : sec;
+    final dt = still ? 0.0 : _clk(sec);
     _scene(c, size, t);
     for (final q in _p) {
-      final span = size.height + 120;
-      final y = size.height + 60 - ((q[1] + t * q[3]) % 1.0) * span; // steigen langsam auf
-      final x = q[0] * size.width + math.sin(t * .6 + q[5]) * q[4];
-      final s = q[2];
+      if (q.step(dt, t, true)) q.spawn(_r, initial: false, up: true, kinds: 5, minS: 26, maxS: big ? 72 : 60, avoid: q.k);
+      final o = q.pos(size, t);
+      final s = q.s;
       c.save();
-      c.translate(x, y);
-      c.rotate(math.sin(t * .5 + q[5]) * .15 + q[7] * t * .2 % (2 * math.pi) * 0);
+      c.translate(o.dx, o.dy);
+      c.rotate(q.angle(t) * .6);
       const a = .82;
-      switch (q[6].toInt()) {
+      switch (q.k) {
         case 0:
           _grassCube(c, s, a);
         case 1:
-          _badge(c, s * .9, a, t + q[5]);
+          _badge(c, s * .9, a, t + q.ph);
         case 2:
-          _coin(c, s * .55, a, t + q[5]);
+          _coin(c, s * .55, a, t + q.ph);
         case 3:
           _heart(c, s / 80, a);
         default:
-          _gem(c, s * .5, a, t + q[5]);
+          _gem(c, s * .5, a, t + q.ph);
       }
       c.restore();
     }

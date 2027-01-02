@@ -346,8 +346,8 @@ class _Fx extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final t = a.value; // 0..1 in 60 s
-    final sec = t * 60;
+    final t = a.value; // 0..1 in 60 s (nur Takt fürs Neuzeichnen)
+    final sec = nxClock(); // durchlaufende Zeit – kein Sprung mehr nach 60 s
     final rnd = math.Random(cat.hashCode);
     switch (cat) {
       case 'alle':
