@@ -869,12 +869,14 @@ class GamesFx {
     if (_s != size) {
       _s = size;
       _p.clear();
-      final n = size.width > 700 ? 16 : 11;
+      final n = size.width > 700 ? 30 : 20;
       for (var i = 0; i < n; i++) {
-        _p.add([_r.nextDouble(), _r.nextDouble(), 26 + _r.nextDouble() * 26, .012 + _r.nextDouble() * .014, 10 + _r.nextDouble() * 24, _r.nextDouble() * 6.3, (i % 5).toDouble(), (_r.nextDouble() - .5) * .6]);
+        // gleichmäßig über die Höhe verteilt, damit immer viele zu sehen sind
+        _p.add([(i * .618) % 1.0 * .92 + .04, i / n, 30 + _r.nextDouble() * 34, .02 + _r.nextDouble() * .02, 12 + _r.nextDouble() * 28, _r.nextDouble() * 6.3, (i % 5).toDouble(), (_r.nextDouble() - .5) * .6]);
       }
     }
     final t = still ? 0.0 : sec;
+    _scene(c, size, t);
     for (final q in _p) {
       final span = size.height + 120;
       final y = size.height + 60 - ((q[1] + t * q[3]) % 1.0) * span; // steigen langsam auf
@@ -883,7 +885,7 @@ class GamesFx {
       c.save();
       c.translate(x, y);
       c.rotate(math.sin(t * .5 + q[5]) * .15 + q[7] * t * .2 % (2 * math.pi) * 0);
-      final a = .62;
+      const a = .82;
       switch (q[6].toInt()) {
         case 0:
           _grassCube(c, s, a);
@@ -898,6 +900,51 @@ class GamesFx {
       }
       c.restore();
     }
+  }
+
+  /// Pixel-Nachthimmel mit funkelnden Sternen, ziehenden Pixel-Wolken und Klötzchen-Hügeln unten (Parallaxe)
+  void _scene(Canvas c, Size size, double t) {
+    final w = size.width, h = size.height;
+    // Sterne (kleine Quadrate, funkeln)
+    final sr = math.Random(3);
+    for (var i = 0; i < (w > 700 ? 70 : 45); i++) {
+      final x = sr.nextDouble() * w, y = sr.nextDouble() * h * .6;
+      final tw = (math.sin(t * (1 + sr.nextDouble() * 2) + i) + 1) / 2;
+      final sz = sr.nextBool() ? 2.0 : 3.0;
+      c.drawRect(Rect.fromLTWH(x, y, sz, sz), Paint()..color = Colors.white.withValues(alpha: .15 + .55 * tw));
+    }
+    // Pixel-Wolken
+    for (var i = 0; i < 4; i++) {
+      final cw = 90.0 + i * 24, cy = h * (.12 + i * .13);
+      final x = ((t * (6 + i * 3) + i * 260) % (w + cw * 2)) - cw;
+      final px = 10.0;
+      final cp = Paint()..color = Colors.white.withValues(alpha: .08 + i * .015);
+      for (final r in [
+        [2, 0, 4],
+        [1, 1, 7],
+        [0, 2, 9],
+      ]) {
+        c.drawRect(Rect.fromLTWH(x + r[0] * px, cy + r[1] * px, r[2] * px, px), cp);
+      }
+    }
+    // Klötzchen-Hügel unten, zwei Ebenen, ziehen langsam vorbei
+    void hills(double speed, double baseY, double amp, double bs, Color grass, Color dirt, int seed) {
+      final off = (t * speed) % bs;
+      final cols = (w / bs).ceil() + 2;
+      final start = ((t * speed) / bs).floor();
+      for (var i = 0; i < cols; i++) {
+        final k = start + i;
+        final hh = (math.sin(k * .45 + seed) * .5 + math.sin(k * .17 + seed * 2) * .5 + 1) / 2;
+        final top = baseY - (hh * amp / bs).round() * bs;
+        final x = i * bs - off;
+        c.drawRect(Rect.fromLTWH(x, top + bs, bs + .5, h - top), Paint()..color = dirt);
+        c.drawRect(Rect.fromLTWH(x, top, bs + .5, bs), Paint()..color = grass);
+        c.drawRect(Rect.fromLTWH(x, top, bs + .5, bs * .25), Paint()..color = Colors.white.withValues(alpha: .08));
+      }
+    }
+
+    hills(8, h * .86, h * .12, 18, const Color(0x552F7A2A), const Color(0x553B2410), 1);
+    hills(18, h * .93, h * .08, 26, const Color(0x995DBB3F), const Color(0x99603A18), 5);
   }
 
   // Gras-Klötzchen schräg von oben (3 Seiten)
