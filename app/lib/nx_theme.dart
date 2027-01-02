@@ -247,7 +247,8 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     final fs = h * .86;
     final txt = base.copyWith(fontSize: fs, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: 1, height: 1);
     // alle ~8 s ein kleiner „Pop“: Stern zuckt, Buchstaben hüpfen kurz
-    final pop = t > 2.5 ? math.max(0.0, 1 - ((t - 2.5) % 8.0) / .35) : 0.0;
+    final pph = t > 2.5 ? (t - 2.5) % 8.0 : 9.0;
+    final pop = pph < .7 ? math.sin(pph / .7 * math.pi) : 0.0; // weich rein und raus (kein Ruck)
     return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
       SizedBox(width: h * .3),
       Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
