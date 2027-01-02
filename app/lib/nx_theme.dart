@@ -1416,7 +1416,7 @@ class GamesFx {
 
   void paint(Canvas c, Size size, double sec, {bool still = false}) {
     final big = size.width > 700;
-    final n = big ? 34 : 24;
+    final n = big ? 44 : 32;
     if (_p.length != n || _w != size.width) {
       _w = size.width;
       _p.clear();
