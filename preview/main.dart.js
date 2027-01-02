@@ -138336,13 +138336,13 @@ q.toString
 s=A.M(r,B.n,0.25)
 s.toString
 return new A.v1([A.b([s,q,r,q,s],t.O),null,A.b([new A.fP(r.Y(0.6),B.j,16)],t.kO),3,B.dJ])}},
-ar1(a,b,c,d){var s,r,q=null,p=this.a.d,o=B.t1.a9(B.c.a0((c-0.1)/0.9,0,1)),n=a.aPS(p*0.86,B.vT,B.dJ,1,1),m=c>2.5?Math.max(0,1-B.c.P(c-2.5,8)/0.35):0,l=A.bT(q,q,p*0.3),k=-p,j=k*0.35
-k*=0.18
-k=A.Dt(k,A.aIS(A.n1(B.x,Math.sin(c*0.8)*0.03-0.04,A.d9(q,q,q,new A.a6o(c,q),B.P)),o*(1+m*0.08)),j,j,k)
-j=t.p
-s=A.b([],j)
-for(r=0;r<5;++r)s.push(new A.de(new A.b1p(c,r,p,m,n),q))
-return A.c3(A.b([l,A.cR(B.x,A.b([k,A.c3(s,B.J,B.q,B.ak,0,q)],j),B.m,B.at,q)],j),B.J,B.q,B.ak,0,q)},
+ar1(a,b,c,d){var s,r,q=null,p=this.a.d,o=B.t1.a9(B.c.a0((c-0.1)/0.9,0,1)),n=a.aPS(p*0.86,B.vT,B.dJ,1,1),m=c>2.5?B.c.P(c-2.5,8):9,l=m<0.7?Math.sin(m/0.7*3.141592653589793):0,k=A.bT(q,q,p*0.3),j=-p,i=j*0.35
+j*=0.18
+j=A.Dt(j,A.aIS(A.n1(B.x,Math.sin(c*0.8)*0.03-0.04,A.d9(q,q,q,new A.a6o(c,q),B.P)),o*(1+l*0.08)),i,i,j)
+i=t.p
+s=A.b([],i)
+for(r=0;r<5;++r)s.push(new A.de(new A.b1p(c,r,p,l,n),q))
+return A.c3(A.b([k,A.cR(B.x,A.b([j,A.c3(s,B.J,B.q,B.ak,0,q)],i),B.m,B.at,q)],i),B.J,B.q,B.ak,0,q)},
 avY(a,b,a0,a1){var s,r,q,p,o,n,m,l,k,j,i,h,g=null,f=this.a,e=f.d,d=$.Ag,c=d==null?g:d.$1(f.c)
 if(c==null)c=B.nh
 f=A.M(c,B.i,0.55)
