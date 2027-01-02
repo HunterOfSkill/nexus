@@ -388,7 +388,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
             final ang = fl * math.pi + tilt * .5;
             final front = fl >= .5;
             final lift = math.sin(fl * math.pi) * h * .12;
-            final sh = (t * .35 + i * .12) % 1.0; // Holo-Verlauf wandert
+            final sh = t * .22 + i * .15 + tilt * .4; // Holo-Verlauf wandert stufenlos (kein Sprung)
             final face = ClipRRect(
               borderRadius: BorderRadius.circular(h * .08),
               child: SizedBox(
@@ -400,17 +400,18 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
                         // Holo-Folie
                         Opacity(
                           opacity: .28,
-                          child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment(-1 + sh * 2 - 1, -1), end: Alignment(1 + sh * 2 - 1, 1), colors: holo, tileMode: TileMode.mirror))),
+                          child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: holo, tileMode: TileMode.mirror, transform: _GradSlide(sh)))),
                         ),
+                        Text(word[i], style: txt.copyWith(foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = h * .05..color = const Color(0xCC0E0820))),
                         ShaderMask(
                           blendMode: BlendMode.srcIn,
-                          shaderCallback: (r) => LinearGradient(begin: Alignment(-1 - sh * 2, -1), end: Alignment(1 - sh * 2, 1), colors: holo, tileMode: TileMode.mirror).createShader(r),
-                          child: Text(word[i], style: txt.copyWith(color: Colors.white, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 8)])),
+                          shaderCallback: (r) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: holo, tileMode: TileMode.mirror, transform: _GradSlide(-sh * .8)).createShader(r),
+                          child: Text(word[i], style: txt.copyWith(color: Colors.white)),
                         ),
                         // Glanzstreifen
                         Positioned.fill(
                           child: FractionallySizedBox(
-                            alignment: Alignment(-2 + ((t * .5 + i * .2) % 2.0) * 2, 0),
+                            alignment: Alignment(-4 + ((t * .35 + i * .18) % 2.0) * 4, 0),
                             widthFactor: .35,
                             child: Transform.rotate(angle: .4, child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .45 + tilt * .3), Colors.white.withValues(alpha: 0)])))),
                           ),
@@ -956,6 +957,14 @@ class _CabinetFrame extends CustomPainter {
 }
 
 /// Kartenrücken: dunkelblau, goldener Innenrahmen, Raute mit Kreis, leichter Schimmer
+/// verschiebt einen Verlauf stufenlos (mit TileMode.mirror endlos ohne Sprung)
+class _GradSlide extends GradientTransform {
+  final double f;
+  const _GradSlide(this.f);
+  @override
+  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(bounds.width * f, bounds.height * f, 0);
+}
+
 class _CardBack extends CustomPainter {
   final double t;
   _CardBack(this.t);
@@ -968,7 +977,7 @@ class _CardBack extends CustomPainter {
     final cx = s.width / 2, cy = s.height / 2;
     c.drawPath(Path()..moveTo(cx, cy - s.height * .28)..lineTo(cx + s.width * .26, cy)..lineTo(cx, cy + s.height * .28)..lineTo(cx - s.width * .26, cy)..close(), g);
     c.drawCircle(Offset(cx, cy), s.width * .16, g);
-    final sw = (t * .6) % 1.6 - .3;
+    final sw = (t * .3) % 1.6 - .3;
     c.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.transparent, Colors.white.withValues(alpha: .18), Colors.transparent], stops: [(sw - .15).clamp(0.0, 1.0), sw.clamp(0.0, 1.0), (sw + .15).clamp(0.0, 1.0)]).createShader(r));
   }
 

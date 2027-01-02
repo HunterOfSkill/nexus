@@ -1485,9 +1485,7 @@ class HoloFx {
   double acc = 0;
   double? last;
 
-  static const _rainbow = [
-    Color(0x00FFFFFF), Color(0x66FF5EC4), Color(0x66FFD25E), Color(0x6670FFB0), Color(0x665EC8FF), Color(0x66B38BFF), Color(0x00FFFFFF),
-  ];
+  static const _holo = [Color(0xFFFF5EC4), Color(0xFFFFD25E), Color(0xFF70FFB0), Color(0xFF5EC8FF), Color(0xFFB38BFF)];
 
   void paint(Canvas c, Size size, double tt, {bool still = false}) {
     final ms = tt * 1000;
@@ -1506,7 +1504,7 @@ class HoloFx {
       c.save();
       c.translate(cx, cy);
       c.rotate(rot);
-      c.scale(.82 + .18 * flip.abs(), 1);
+      c.scale(.86 + .14 * flip * flip, 1); // weich (kein Knick bei 0)
       final r = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: w, height: h), Radius.circular(w * .07));
       c.drawRRect(r.shift(const Offset(3, 6)), Paint()
         ..color = const Color(0x66000000)
@@ -1527,14 +1525,22 @@ class HoloFx {
             ..lineTo(-w * .3, 0)
             ..close(),
           gold..color = const Color(0x80E6C34A));
-      // Holoschimmer wandert diagonal über die Karte
-      final p = ((T * .18 * q[5] + q[4] / 6.28) % 1.4) - .2;
+      // Holoschimmer: endloser Regenbogen, der sich mit dem Kippen stufenlos verschiebt (kein Springen)
+      final ph = T * .12 * q[5] + q[4] + flip * .35;
+      final off = (ph % 2.0) * w * 1.1; // eine volle Periode (mirror) = 2 × Länge → nahtlos
+      final ga = .30 + .22 * (.5 + .5 * math.sin(T * .5 * q[5] + q[4])); // Stärke atmet weich
       c.save();
       c.clipRRect(r);
-      final sx = -w + p * w * 3;
       c.drawRect(r.outerRect, Paint()
         ..blendMode = BlendMode.plus
-        ..shader = ui.Gradient.linear(Offset(sx, -h / 2), Offset(sx + w * 1.2, h / 2), _rainbow, const [0, .2, .35, .5, .65, .8, 1]));
+        ..shader = ui.Gradient.linear(Offset(-w / 2 - off, -h / 2 - off * .6), Offset(-w / 2 - off + w * 1.1, -h / 2 - off * .6 + w * .66), [for (final col in _holo) col.withValues(alpha: ga)], null, TileMode.mirror));
+      // weicher Glanzstreifen, läuft kontinuierlich
+      final gp = (T * .09 * q[5] + q[4] / 6.28) % 1.0;
+      final gx = -w * 1.5 + gp * w * 3;
+      final gAlpha = math.sin(gp * math.pi); // an den Enden unsichtbar → kein Sprung beim Neustart
+      c.drawRect(r.outerRect, Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = ui.Gradient.linear(Offset(gx, -h / 2), Offset(gx + w * .6, h / 2), [const Color(0x00FFFFFF), Color.fromRGBO(255, 255, 255, .28 * gAlpha), const Color(0x00FFFFFF)], const [0, .5, 1]));
       c.restore();
       c.restore();
     }
