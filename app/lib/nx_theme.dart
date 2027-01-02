@@ -188,7 +188,7 @@ class FloatFx {
       _p.clear();
     }
     final big = size.width >= 600;
-    final n = big ? 30 : 20;
+    final n = key == 'buecher' ? (big ? 20 : 14) : (big ? 30 : 20); // Bücher: Platz für die Comic-Wörter
     if (_p.length != n || _w != size.width) {
       _w = size.width;
       _p.clear();
@@ -884,6 +884,76 @@ class FeatherFx {
   }
 }
 
+
+/// Comic-Lautwörter (POW!, BAM! …) schweben im Bücher/Comics-Hintergrund – im Stil des NEXUS-Comic-Logos:
+/// roter Zackenstern mit Rasterpunkten, gelb-orange Schrift mit dicker schwarzer Kontur; ploppen beim Auftauchen auf.
+class ComicWordsFx {
+  static const _words = ['POW!', 'BAM!', 'WOW!', 'ZACK!', 'BOOM!', 'WHAM!', 'BÄM!', 'KRACH!', 'ZAP!', 'BANG!'];
+  final _r = math.Random(77);
+  final List<Drifter> _p = [];
+  final List<double> _born = [];
+  final _clk = _Dt();
+  final Map<String, List<TextPainter>> _tp = {};
+  double _w = 0;
+
+  List<TextPainter> _text(String w, double fs) => _tp.putIfAbsent('$w$fs', () {
+        final st = TextStyle(fontSize: fs, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, height: 1, letterSpacing: 1);
+        final out = TextPainter(text: TextSpan(text: w, style: st.copyWith(foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = fs * .16..strokeJoin = StrokeJoin.round..color = const Color(0xFF1A0E08))), textDirection: TextDirection.ltr)..layout();
+        final box = Rect.fromLTWH(0, 0, out.width, out.height);
+        final fill = TextPainter(
+            text: TextSpan(text: w, style: st.copyWith(foreground: Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFF36B), Color(0xFFFFC21A), Color(0xFFFF7A1A)], stops: [0, .55, 1]).createShader(box))),
+            textDirection: TextDirection.ltr)
+          ..layout();
+        return [out, fill];
+      });
+
+  void paint(Canvas c, Size size, double sec, {bool still = false}) {
+    final big = size.width > 700;
+    final n = big ? 9 : 6;
+    if (_p.length != n || _w != size.width) {
+      _w = size.width;
+      _p.clear();
+      _born.clear();
+      for (var i = 0; i < n; i++) {
+        _p.add(Drifter()..spawn(_r, initial: true, up: true, kinds: _words.length, minS: 0, maxS: 1));
+        _born.add(-10);
+      }
+    }
+    final t = still ? 0.0 : sec;
+    final dt = still ? 0.0 : _clk(sec);
+    final k = big ? 1.35 : 1.0;
+    for (var i = 0; i < _p.length; i++) {
+      final q = _p[i];
+      if (q.step(dt * .8, t, true)) {
+        q.spawn(_r, initial: false, up: true, kinds: _words.length, minS: 0, maxS: 1, avoid: q.k);
+        _born[i] = t;
+      }
+      final o = q.pos(size, t);
+      final fs = (20 + q.s * 16) * k;
+      final tp = _text(_words[q.k], fs.roundToDouble());
+      // Aufploppen beim Reinkommen + sanftes Pulsieren
+      final age = t - _born[i];
+      final pop = age < .6 ? Curves.elasticOut.transform((age / .6).clamp(0.0, 1.0)) : 1.0;
+      final sc = pop * (1 + .05 * math.sin(t * 2.2 + q.ph));
+      final bw = tp[0].width * 1.5, bh = tp[0].height * 1.9;
+      c.save();
+      c.translate(o.dx, o.dy);
+      c.rotate(q.rot * .5 + math.sin(t * .6 + q.ph) * .08);
+      c.scale(sc);
+      c.saveLayer(Rect.fromCenter(center: Offset.zero, width: bw * 1.3, height: bh * 1.3), Paint()..color = const Color(0xB3000000));
+      c.save();
+      c.translate(-bw / 2, -bh / 2);
+      _ComicBurst(t + q.ph).paint(c, Size(bw, bh));
+      c.restore();
+      final off = Offset(-tp[0].width / 2, -tp[0].height / 2);
+      tp[0].paint(c, off + Offset(fs * .06, fs * .06));
+      tp[0].paint(c, off);
+      tp[1].paint(c, off);
+      c.restore();
+      c.restore();
+    }
+  }
+}
 
 /// roter Comic-Stern („POW!“-Form) mit Rasterpunkten und Speedlines
 class _ComicBurst extends CustomPainter {

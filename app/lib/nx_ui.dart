@@ -304,6 +304,7 @@ class _Fx extends CustomPainter {
   static final HoloFx _holo = HoloFx();
   static final FloatFx _float = FloatFx();
   static final FeatherFx _feather = FeatherFx();
+  static final ComicWordsFx _comic = ComicWordsFx();
   static final GamesFx _games = GamesFx();
   static String _lastCat = '';
 
@@ -450,6 +451,8 @@ class _Fx extends CustomPainter {
         // Gras-Klötzchen, Abzeichen, Münzen, Herzen, Edelsteine
         _games.paint(canvas, size, sec, still: still);
       case 'buecher':
+        _float.paint(canvas, size, sec, cat, still: still);
+        _comic.paint(canvas, size, sec, still: still); // POW! BAM! im Stil des Comic-Logos
       case 'figuren':
         _float.paint(canvas, size, sec, cat, still: still);
       default:
