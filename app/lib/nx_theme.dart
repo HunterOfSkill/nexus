@@ -1096,8 +1096,9 @@ class _KnifeLogo extends CustomPainter {
     c.clipRect(Rect.fromLTWH(o.dx - 3, o.dy - 4, w + 3, o0.height + 8));
     hi.paint(c, o + const Offset(.7, 1));
     dk.paint(c, o);
-    // frisch graviert: glüht kurz nach
-    c.drawRect(Rect.fromLTWH(o.dx + w - h * .25, o.dy, h * .25, o0.height), Paint()..shader = LinearGradient(colors: [Colors.transparent, const Color(0x66FF9A3C)]).createShader(Rect.fromLTWH(o.dx + w - h * .25, o.dy, h * .25, o0.height))..blendMode = BlendMode.srcATop);
+    // frisch graviert: glüht kurz nach (verblasst nach dem Ende)
+    final glow = (1 - (t - 3.05) / .8).clamp(0.0, 1.0);
+    if (glow > 0) c.drawRect(Rect.fromLTWH(o.dx + w - h * .25, o.dy, h * .25, o0.height), Paint()..shader = LinearGradient(colors: [Colors.transparent, Color.fromRGBO(255, 154, 60, .4 * glow)]).createShader(Rect.fromLTWH(o.dx + w - h * .25, o.dy, h * .25, o0.height))..blendMode = BlendMode.srcATop);
     c.restore();
     if (e < 1) {
       final tip = Offset(o.dx + w, o.dy + o0.height * (.25 + .5 * (math.sin(t * 38) + 1) / 2));
