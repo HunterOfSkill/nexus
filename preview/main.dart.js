@@ -138810,7 +138810,7 @@ a.b9(s,n)
 J.aq(f.save())
 a.rN(s)
 n=m.a
-p=r*0.08
+p=r*0.13
 o=m.c
 l=m.d
 k=A.S()
@@ -138820,27 +138820,27 @@ a.ba(new A.v(n,p,o,l),k)
 k=A.S()
 k.r=B.Ss.gp()
 k.c=0.8
-a.cw(new A.c(r*0.25,p),new A.c(r*2.55,p),k)
+a.cw(new A.c(r*0.25,p),new A.c(r*2.5,p),k)
 if(d<0.05)this.avA(a)
-k=this.b
-i=k>3.2?B.c.P(k-3.2,6)/0.9:-1
-if(i>=0&&i<=1){k=r*0.5
-h=n+(o-n+r)*i-k
+p=this.b
+i=p>3.2?B.c.P(p-3.2,6)/0.9:-1
+if(i>=0&&i<=1){p=r*0.5
+h=n+(o-n+r)*i-p
 n=A.S()
 o=m.b
-n.sbO(new A.d7(B.bI,B.dy,B.z,A.b([B.j.Z(0),B.j.Z(0.7),B.j.Z(0)],j),g,g).fO(new A.v(h,o,h+k,o+(l-o))))
+n.sbO(new A.d7(B.bI,B.dy,B.z,A.b([B.j.Z(0),B.j.Z(0.7),B.j.Z(0)],j),g,g).fO(new A.v(h,o,h+p,o+(l-o))))
 a.ba(m,n)}f.restore()
-o=A.S()
-o.b=B.W
-o.c=0.8
-o.r=B.Te.gp()
-a.b9(s,o)
-r=A.fu(new A.c(r*0.55,q*0.08),p,r*0.18)
 p=A.S()
 p.b=B.W
 p.c=0.8
-p.r=B.QS.gp()
-a.JQ(r,0,6.283185307179586,!1,p)
+p.r=B.Te.gp()
+a.b9(s,p)
+r=A.fu(new A.c(r*0.55,q*0.08),r*0.08,r*0.18)
+q=A.S()
+q.b=B.W
+q.c=0.8
+q.r=B.QS.gp()
+a.JQ(r,0,6.283185307179586,!1,q)
 f.restore()},
 avA(a0){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c=null,b=this.b,a=B.c.a0((b-1.15)/1.6,0,1)
 if(a<=0)return
@@ -138851,7 +138851,7 @@ q.nz()
 p=A.mZ(c,B.bt,c,c,c,A.dL(c,c,c,c,c,c,c,c,c,r.bG(B.RN),"NEXUS"),B.ah,B.a4,c,B.ch,B.aH)
 p.nz()
 o=s*0.78
-n=-s*0.02-p.b.a.c.gar()/2
+n=-s*0.035-p.b.a.c.gar()/2
 m=new A.c(o,n)
 l=p.b.c*a
 k=a0.c
