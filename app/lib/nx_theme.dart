@@ -1029,8 +1029,8 @@ class _KnifeLogo extends CustomPainter {
     c.save();
     c.clipPath(path);
     // Schliff (Schneide) unten, heller
-    c.drawRect(Rect.fromLTRB(b.left, h * .08, b.right, b.bottom), Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFD9DDE3), Colors.white.withValues(alpha: .95)]).createShader(Rect.fromLTRB(b.left, h * .08, b.right, b.bottom)));
-    c.drawLine(Offset(h * .25, h * .08), Offset(h * 2.55, h * .08), Paint()..color = const Color(0xFF8E949E)..strokeWidth = .8);
+    c.drawRect(Rect.fromLTRB(b.left, h * .13, b.right, b.bottom), Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFD9DDE3), Colors.white.withValues(alpha: .95)]).createShader(Rect.fromLTRB(b.left, h * .13, b.right, b.bottom)));
+    c.drawLine(Offset(h * .25, h * .13), Offset(h * 2.5, h * .13), Paint()..color = const Color(0xFF8E949E)..strokeWidth = .8);
     // Gravur
     if (ang < .05) _engrave(c);
     // Glanz, der über die Klinge zieht (alle 6 s)
@@ -1052,7 +1052,7 @@ class _KnifeLogo extends CustomPainter {
     final st = TextStyle(fontSize: h * .34, fontWeight: FontWeight.w900, letterSpacing: h * .09, height: 1);
     final hi = TextPainter(text: TextSpan(text: 'NEXUS', style: st.copyWith(color: Colors.white.withValues(alpha: .9))), textDirection: TextDirection.ltr)..layout();
     final dk = TextPainter(text: TextSpan(text: 'NEXUS', style: st.copyWith(color: const Color(0xFF474C55))), textDirection: TextDirection.ltr)..layout();
-    final o = Offset(h * .78, -h * .02 - dk.height / 2);
+    final o = Offset(h * .78, -h * .035 - dk.height / 2);
     final w = dk.width * e;
     c.save();
     c.clipRect(Rect.fromLTWH(o.dx - 2, o.dy - 4, w + 2, dk.height + 8));
