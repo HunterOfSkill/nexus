@@ -139710,7 +139710,9 @@ if(r<=0)return b
 s=Math.min(r+40,300)/860
 return A.Ee(B.LK,b,new A.aWP(s,Math.min(s+0.10465116279069768,1)))},
 L(a0){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c=this,b=null,a=c.a.c
-if(a!=="alle"&&!$.a_W.aB(a)){a=c.a
+if(a!=="alle")a=a==="messer"||!$.a_W.aB(a)
+else a=!1
+if(a){a=c.a
 s=a.c
 r=new A.Pa(s,a.d,$.d3().b,new A.dW("tl"+s,t.kK))
 if(A.bQ(new A.cs(Date.now(),0,!1))!==12)return r
