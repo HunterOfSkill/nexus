@@ -14,7 +14,7 @@ Color? Function(String key)? nxCatColor;
 const nxThemeEmoji = <String, List<String>>{
   'games': ['🎮', '🕹️', '👾', '💿', '🏆', '🎲', '⭐'],
   'buecher': ['📚', '📖', '📕', '✒️', '🔖', '📜', '💭'],
-  'figuren': ['🦸', '🤖', '🧸', '🐉', '👽', '🗿', '⭐'],
+  'figuren': ['🦸', '🦹', '🥷', '🦸\u200d♀️', '🧙', '🧛', '🦸\u200d♂️', '🧟', '🧚', '🐲', '🧞', '🦄', '🤖', '👾', '🦖'],
 };
 
 const nxEmoMap = <List<Object>>[
