@@ -294,6 +294,78 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     ]);
   }
 
+  /// Figuren: Vitrine – Sockel fahren hoch, Spots gehen flackernd an, die Buchstaben landen wie Figuren
+  /// auf ihren Sockeln (mit Squash & Stretch), Vinyl-Glanz; Glasscheiben-Schimmer zieht drüber.
+  Widget _figures(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
+    const word = 'NEXUS';
+    final h = widget.height;
+    final col = nxCatColor?.call(widget.cat) ?? const Color(0xFFE0A030);
+    final light = Color.lerp(col, Colors.white, .55)!, dark = Color.lerp(col, Colors.black, .45)!;
+    final txt = base.copyWith(fontSize: h * .74, fontWeight: FontWeight.w900, height: 1, letterSpacing: 0);
+    final sweep = t > 2.6 ? ((t - 2.6) % 6.0) / 1.2 : -1.0; // Glas-Schimmer
+    return SizedBox(
+      height: h + 8,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (var i = 0; i < word.length; i++)
+            Builder(builder: (_) {
+              final b = Curves.easeOutBack.transform(((t - i * .1) / .5).clamp(0.0, 1.0)); // Sockel
+              final sp = t - .5 - i * .1; // Spot flackert an
+              final spot = sp < 0 ? 0.0 : (sp < .35 ? ((sp * 40).floor().isEven ? 1.0 : .2) : 1.0);
+              final dt = t - .9 - i * .16; // Landung
+              final fall = (dt / .35).clamp(0.0, 1.0);
+              final y = -h * 1.4 * (1 - Curves.easeIn.transform(fall));
+              final land = dt > .35 ? math.max(0.0, 1 - (dt - .35) / .3) : 0.0;
+              final sq = math.sin(land * math.pi) * .22; // platt drücken nach Aufprall
+              final pose = t > 3.5 && ((t - 3.5 - i * .15) % 8.0) < .5 ? math.sin(((t - 3.5 - i * .15) % 8.0) / .5 * math.pi) : 0.0; // alle 8 s kurzer Sprung
+              return SizedBox(
+                width: h * .62,
+                height: h + 8,
+                child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
+                  // Spotlicht-Kegel
+                  Positioned(left: -h * .1, right: -h * .1, top: -h * .3, bottom: h * .06, child: CustomPaint(painter: _SpotCone(spot * (.9 + math.sin(t * 3 + i) * .1), light))),
+                  // Sockel
+                  Positioned(bottom: 0, left: h * .03, right: h * .03, height: h * .2, child: Transform.scale(scaleY: b, alignment: Alignment.bottomCenter, child: CustomPaint(painter: _Pedestal(col, dark)))),
+                  // Figur (Buchstabe)
+                  if (dt > 0)
+                    Positioned(
+                      bottom: h * .13,
+                      child: Transform.translate(
+                        offset: Offset(0, y - pose * h * .22),
+                        child: Transform(
+                          alignment: Alignment.bottomCenter,
+                          transform: Matrix4.diagonal3Values(1 + sq, (1 - sq) * (fall < 1 ? 1.12 : 1), 1)..rotateZ(pose * (i.isEven ? .25 : -.25)),
+                          child: Stack(children: [
+                            Transform.translate(offset: Offset(h * .03, h * .04), child: Text(word[i], style: txt.copyWith(color: Colors.black.withValues(alpha: .45)))),
+                            ShaderMask(
+                              blendMode: BlendMode.srcIn,
+                              shaderCallback: (r) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, col, dark], stops: const [0, .5, 1]).createShader(r),
+                              child: Text(word[i], style: txt.copyWith(color: Colors.white)),
+                            ),
+                            ClipRect(clipper: _TopHalf(), child: Text(word[i], style: txt.copyWith(color: Colors.white.withValues(alpha: .3)))),
+                          ]),
+                        ),
+                      ),
+                    ),
+                ]),
+              );
+            }),
+        ]),
+        // Vitrinen-Glas: schräger Lichtstreifen zieht drüber
+        if (sweep >= 0 && sweep <= 1)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: FractionallySizedBox(
+                alignment: Alignment(-1.4 + sweep * 2.8, 0),
+                widthFactor: .18,
+                child: Transform.rotate(angle: .35, child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .35), Colors.white.withValues(alpha: 0)])))),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
   /// Vögel: Federn segeln von oben herab, landen und werden zu den Buchstaben von NEXUS
   Widget _birds(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
     const word = 'NEXUS';
@@ -411,6 +483,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
             final t = widget.still ? 99.0 : _sw.elapsedMilliseconds / 1000;
             if (widget.cat == 'games') return _games(base, st, t, p);
             if (widget.cat == 'buecher') return _book(base, st, t, p);
+            if (widget.cat == 'figuren') return _figures(base, st, t, p);
             if (nxIsBirds(widget.cat)) return _birds(base, st, t, p);
             return Stack(children: [
               // Leuchten
@@ -711,6 +784,47 @@ class _ComicBurst extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ComicBurst o) => true;
+}
+
+class _SpotCone extends CustomPainter {
+  final double a;
+  final Color c;
+  _SpotCone(this.a, this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    if (a <= 0) return;
+    final path = Path()
+      ..moveTo(s.width * .44, 0)
+      ..lineTo(s.width * .56, 0)
+      ..lineTo(s.width, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+    canvas.drawPath(path, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .28 * a), c.withValues(alpha: .12 * a)]).createShader(Offset.zero & s));
+    canvas.drawOval(Rect.fromLTWH(0, s.height - s.height * .08, s.width, s.height * .16), Paint()..color = c.withValues(alpha: .25 * a)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+  }
+
+  @override
+  bool shouldRepaint(_SpotCone o) => o.a != a;
+}
+
+/// runder Vitrinen-Sockel (Zylinder mit Deckel-Ellipse)
+class _Pedestal extends CustomPainter {
+  final Color c, d;
+  _Pedestal(this.c, this.d);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final eh = s.height * .45;
+    final body = Rect.fromLTWH(0, eh / 2, s.width, s.height - eh / 2);
+    canvas.drawRect(body, Paint()..shader = LinearGradient(colors: [const Color(0xFF1C1C24), const Color(0xFF4A4A58), const Color(0xFF1C1C24)]).createShader(body));
+    canvas.drawOval(Rect.fromLTWH(0, s.height - eh, s.width, eh), Paint()..color = const Color(0xFF121218));
+    canvas.drawRect(Rect.fromLTWH(0, s.height * .62, s.width, s.height * .08), Paint()..color = c.withValues(alpha: .85)); // Zierband
+    final top = Rect.fromLTWH(0, 0, s.width, eh);
+    canvas.drawOval(top, Paint()..shader = RadialGradient(colors: [const Color(0xFF6A6A7A), const Color(0xFF2A2A34)]).createShader(top));
+    canvas.drawOval(top, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = Colors.white.withValues(alpha: .35));
+  }
+
+  @override
+  bool shouldRepaint(_Pedestal o) => false;
 }
 
 class _TopHalf extends CustomClipper<Rect> {
