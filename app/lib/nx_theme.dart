@@ -570,7 +570,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
             if (widget.cat == 'buecher') return _book(base, st, t, p);
             if (widget.cat == 'figuren') return _figures(base, st, t, p);
             if (widget.cat == 'sammelkarten') return _cards(base, st, t, p);
-            if (widget.cat == 'messer') return SizedBox(width: widget.height * 4.1, height: widget.height + 8, child: CustomPaint(painter: _KnifeLogo(t, widget.height)));
+            if (widget.cat == 'messer') return SizedBox(width: widget.height * 4.35, height: widget.height + 8, child: CustomPaint(painter: _KnifeLogo(t, widget.height)));
             if (nxIsBirds(widget.cat)) return _birds(base, st, t, p);
             return Stack(children: [
               // Leuchten
@@ -976,46 +976,55 @@ class _CardBack extends CustomPainter {
   bool shouldRepaint(_CardBack o) => o.t != t;
 }
 
-/// Messer: Taschenmesser klappt auf (Klick + Glanz), dann wird NEXUS mit Funken in die Klinge graviert.
+/// Messer: Klappmesser liegt schräg (Perspektive), Klinge schwingt auf und rastet ein, das Messer
+/// richtet sich zur Kamera auf, dann brennt ein Laser NEXUS mit Funken und Rauch in die Klinge.
 class _KnifeLogo extends CustomPainter {
   final double t, h;
   _KnifeLogo(this.t, this.h);
+
   @override
   void paint(Canvas c, Size s) {
-    final cy = s.height / 2;
-    final px = h * 1.12; // Drehpunkt
-    final inT = Curves.easeOutCubic.transform((t / .35).clamp(0.0, 1.0));
-    final open = Curves.easeOutBack.transform(((t - .35) / .6).clamp(0.0, 1.0));
-    final ang = math.pi * .97 * (1 - open);
+    final cy = s.height / 2 + h * .02;
+    final px = h * 1.32; // Drehpunkt
+    final inT = Curves.easeOutCubic.transform((t / .4).clamp(0.0, 1.0));
+    final open = Curves.easeOutBack.transform(((t - .35) / .55).clamp(0.0, 1.0));
+    final rise = Curves.easeInOutCubic.transform(((t - .8) / .5).clamp(0.0, 1.0));
+    final ang = -math.pi * .985 * (1 - open); // schwingt über oben auf
+    // Perspektive: Messer liegt erst flach (stark gestaucht), richtet sich dann auf
+    final tilt = (1 - rise) * 1.15;
+    final m = Matrix4.identity()
+      ..setEntry(3, 2, .0018)
+      ..translate(s.width * .35, cy)
+      ..rotateX(tilt)
+      ..rotateZ((1 - rise) * -.12)
+      ..translate(-s.width * .35, -cy);
     c.save();
-    c.translate(-h * .6 * (1 - inT), 0);
-    final bladeBehind = ang > math.pi / 2;
-    if (bladeBehind) _blade(c, px, cy, ang);
-    _handle(c, cy);
-    if (!bladeBehind) _blade(c, px, cy, ang);
-    // Achsschraube
-    c.drawCircle(Offset(px, cy), h * .075, Paint()..shader = RadialGradient(colors: const [Color(0xFFF4F4F8), Color(0xFF7A7F88)]).createShader(Rect.fromCircle(center: Offset(px, cy), radius: h * .075)));
-    c.drawCircle(Offset(px, cy), h * .03, Paint()..color = const Color(0xFF3A3D44));
-    // „Klick“-Blitz beim Einrasten
+    c.translate(-h * .8 * (1 - inT), 0);
+    c.transform(m.storage);
+    final behind = ang < -math.pi / 2;
+    if (behind) _blade(c, px, cy, ang);
+    _handle(c, px, cy);
+    if (!behind) _blade(c, px, cy, ang);
+    _pivot(c, px, cy);
+    // Einrast-Blitz
     final k = t - .9;
-    if (k > 0 && k < .3) {
-      final a = 1 - k / .3;
-      final sp = Paint()..color = Colors.white.withValues(alpha: a)..strokeWidth = 1.4..strokeCap = StrokeCap.round;
-      for (var i = 0; i < 6; i++) {
-        final d = i * math.pi / 3 + .3;
-        c.drawLine(Offset(px + math.cos(d) * h * .12, cy + math.sin(d) * h * .12), Offset(px + math.cos(d) * h * (.18 + k * .5), cy + math.sin(d) * h * (.18 + k * .5)), sp);
-      }
+    if (k > 0 && k < .28) {
+      final a = 1 - k / .28;
+      c.drawCircle(Offset(px, cy), h * (.1 + k * .6), Paint()..color = Colors.white.withValues(alpha: a * .5)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     }
     c.restore();
   }
 
   Path _bladePath() => Path()
-    ..moveTo(-h * .12, -h * .17)
-    ..lineTo(h * 2.2, -h * .17)
-    ..quadraticBezierTo(h * 2.7, -h * .16, h * 2.92, -h * .04)
-    ..quadraticBezierTo(h * 2.75, h * .19, h * 2.3, h * .22)
-    ..lineTo(h * .2, h * .22)
-    ..quadraticBezierTo(-h * .05, h * .2, -h * .12, h * .06)
+    ..moveTo(-h * .16, -h * .14)
+    ..lineTo(h * .05, -h * .2) // Rücken
+    ..lineTo(h * 1.9, -h * .2)
+    ..lineTo(h * 2.35, -h * .14) // Swedge
+    ..quadraticBezierTo(h * 2.72, -h * .07, h * 2.9, -h * .03) // Spitze
+    ..quadraticBezierTo(h * 2.72, h * .2, h * 2.2, h * .24) // Bauch
+    ..lineTo(h * .3, h * .24)
+    ..quadraticBezierTo(h * .12, h * .24, h * .06, h * .16) // Fehlschärfe
+    ..quadraticBezierTo(-h * .12, h * .16, -h * .16, h * .02)
     ..close();
 
   void _blade(Canvas c, double px, double cy, double ang) {
@@ -1024,72 +1033,155 @@ class _KnifeLogo extends CustomPainter {
     c.rotate(ang);
     final path = _bladePath();
     final b = path.getBounds();
-    c.drawPath(path.shift(const Offset(0, 2)), Paint()..color = Colors.black.withValues(alpha: .35)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
-    c.drawPath(path, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFB8BDC6), Color(0xFFEDEFF3), Color(0xFF9AA0AA)], stops: [0, .45, 1]).createShader(b));
+    c.drawPath(path.shift(const Offset(1.5, 2.5)), Paint()..color = Colors.black.withValues(alpha: .4)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
+    // Grundstahl (Rücken dunkler)
+    c.drawPath(path, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF8D939C), Color(0xFFC9CDD4), Color(0xFFE9ECF0)], stops: [0, .35, 1]).createShader(b));
     c.save();
     c.clipPath(path);
-    // Schliff (Schneide) unten, heller
-    c.drawRect(Rect.fromLTRB(b.left, h * .13, b.right, b.bottom), Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFD9DDE3), Colors.white.withValues(alpha: .95)]).createShader(Rect.fromLTRB(b.left, h * .13, b.right, b.bottom)));
-    c.drawLine(Offset(h * .25, h * .13), Offset(h * 2.5, h * .13), Paint()..color = const Color(0xFF8E949E)..strokeWidth = .8);
-    // Gravur
-    if (ang < .05) _engrave(c);
-    // Glanz, der über die Klinge zieht (alle 6 s)
-    final g = t > 3.2 ? ((t - 3.2) % 6.0) / .9 : -1.0;
+    // Flachschliff ab der Schliffkante
+    final grind = Path()
+      ..moveTo(h * .2, -h * .05)
+      ..lineTo(h * 2.2, -h * .05)
+      ..quadraticBezierTo(h * 2.6, -h * .05, h * 2.9, -h * .03)
+      ..lineTo(h * 2.9, h * .3)
+      ..lineTo(h * .2, h * .3)
+      ..close();
+    c.drawPath(grind, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFD5D9DF), Color(0xFFF6F7F9), Color(0xFFBFC4CB)], stops: [0, .6, 1]).createShader(b));
+    c.drawLine(Offset(h * .2, -h * .05), Offset(h * 2.2, -h * .05), Paint()..color = const Color(0xFF7D838C)..strokeWidth = .7);
+    // Satinierung (feine Längsstriche)
+    final sat = Paint()..color = Colors.white.withValues(alpha: .07)..strokeWidth = .5;
+    for (var y = b.top; y < b.bottom; y += 1.6) {
+      c.drawLine(Offset(b.left, y), Offset(b.right, y), sat);
+    }
+    // Schneide (Mikrofase, hell)
+    c.drawPath(Path()
+      ..moveTo(h * .3, h * .235)
+      ..lineTo(h * 2.2, h * .235)
+      ..quadraticBezierTo(h * 2.72, h * .19, h * 2.9, -h * .03), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.6..color = Colors.white.withValues(alpha: .9));
+    if (ang > -.05) _engrave(c);
+    // Glanz alle 6 s
+    final g = t > 3.6 ? ((t - 3.6) % 6.0) / .9 : -1.0;
     if (g >= 0 && g <= 1) {
       final x = b.left + (b.width + h) * g - h * .5;
-      c.drawRect(b, Paint()..shader = LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .7), Colors.white.withValues(alpha: 0)]).createShader(Rect.fromLTWH(x, b.top, h * .5, b.height)));
+      c.drawRect(b, Paint()..shader = LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .75), Colors.white.withValues(alpha: 0)]).createShader(Rect.fromLTWH(x, b.top, h * .45, b.height)));
     }
     c.restore();
-    c.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = const Color(0xFF6A707A));
-    // Daumennagelkerbe
-    c.drawArc(Rect.fromCenter(center: Offset(h * .55, -h * .08), width: h * .18, height: h * .08), 0, math.pi * 2, false, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = const Color(0xFF8A909A));
+    c.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = .7..color = const Color(0xFF5E646D));
+    // Jimping auf dem Rücken
+    final jp = Paint()..color = const Color(0xFF5E646D)..strokeWidth = .8;
+    for (var i = 0; i < 6; i++) {
+      final x = h * (.12 + i * .06);
+      c.drawLine(Offset(x, -h * .2), Offset(x, -h * .165), jp);
+    }
+    // Daumenpin
+    final tp = Offset(h * .42, -h * .12);
+    c.drawCircle(tp, h * .045, Paint()..shader = RadialGradient(colors: const [Color(0xFFFFFFFF), Color(0xFF6E747D)]).createShader(Rect.fromCircle(center: tp, radius: h * .045)));
     c.restore();
   }
 
   void _engrave(Canvas c) {
-    final e = ((t - 1.15) / 1.6).clamp(0.0, 1.0);
+    final e = ((t - 1.35) / 1.7).clamp(0.0, 1.0);
     if (e <= 0) return;
-    final st = TextStyle(fontSize: h * .34, fontWeight: FontWeight.w900, letterSpacing: h * .09, height: 1);
-    final hi = TextPainter(text: TextSpan(text: 'NEXUS', style: st.copyWith(color: Colors.white.withValues(alpha: .9))), textDirection: TextDirection.ltr)..layout();
-    final dk = TextPainter(text: TextSpan(text: 'NEXUS', style: st.copyWith(color: const Color(0xFF474C55))), textDirection: TextDirection.ltr)..layout();
-    final o = Offset(h * .78, -h * .035 - dk.height / 2);
-    final w = dk.width * e;
+    final st = TextStyle(fontSize: h * .3, fontWeight: FontWeight.w800, letterSpacing: h * .11, height: 1);
+    final o0 = TextPainter(text: TextSpan(text: 'NEXUS', style: st), textDirection: TextDirection.ltr)..layout();
+    final o = Offset(h * .78, h * .085 - o0.height / 2);
+    final rect = Rect.fromLTWH(o.dx, o.dy, o0.width, o0.height);
+    final hi = TextPainter(text: TextSpan(text: 'NEXUS', style: st.copyWith(color: Colors.white.withValues(alpha: .85))), textDirection: TextDirection.ltr)..layout();
+    final dk = TextPainter(
+        text: TextSpan(text: 'NEXUS', style: st.copyWith(foreground: Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A2E35), Color(0xFF50565F)]).createShader(rect))),
+        textDirection: TextDirection.ltr)
+      ..layout();
+    final w = o0.width * e;
     c.save();
-    c.clipRect(Rect.fromLTWH(o.dx - 2, o.dy - 4, w + 2, dk.height + 8));
-    hi.paint(c, o + const Offset(.8, 1.1)); // Lichtkante = eingraviert
+    c.clipRect(Rect.fromLTWH(o.dx - 3, o.dy - 4, w + 3, o0.height + 8));
+    hi.paint(c, o + const Offset(.7, 1));
     dk.paint(c, o);
+    // frisch graviert: glüht kurz nach
+    c.drawRect(Rect.fromLTWH(o.dx + w - h * .25, o.dy, h * .25, o0.height), Paint()..shader = LinearGradient(colors: [Colors.transparent, const Color(0x66FF9A3C)]).createShader(Rect.fromLTWH(o.dx + w - h * .25, o.dy, h * .25, o0.height))..blendMode = BlendMode.srcATop);
     c.restore();
     if (e < 1) {
-      // Funken an der Gravurspitze
-      final tip = Offset(o.dx + w, o.dy + dk.height * (.3 + .4 * (math.sin(t * 40) + 1) / 2));
-      c.drawCircle(tip, h * .035, Paint()..color = const Color(0xFFFFF2B0)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
-      c.drawCircle(tip, h * .015, Paint()..color = Colors.white);
+      final tip = Offset(o.dx + w, o.dy + o0.height * (.25 + .5 * (math.sin(t * 38) + 1) / 2));
+      // Laserstrahl von oben
+      c.drawLine(Offset(tip.dx - h * .15, tip.dy - h * .9), tip, Paint()..color = const Color(0xAAFF4040)..strokeWidth = 1.4);
+      c.drawLine(Offset(tip.dx - h * .15, tip.dy - h * .9), tip, Paint()..color = const Color(0x55FF6060)..strokeWidth = 4..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+      c.drawCircle(tip, h * .05, Paint()..color = const Color(0xFFFFE7A0)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+      c.drawCircle(tip, h * .018, Paint()..color = Colors.white);
       final r = math.Random((t * 30).floor());
-      for (var i = 0; i < 5; i++) {
-        final d = -math.pi / 2 + (r.nextDouble() - .5) * 2.4;
-        final l = h * (.06 + r.nextDouble() * .12);
-        c.drawLine(tip, tip + Offset(math.cos(d) * l, math.sin(d) * l), Paint()..color = const Color(0xFFFFC34D)..strokeWidth = 1..strokeCap = StrokeCap.round);
+      for (var i = 0; i < 7; i++) {
+        final d = -math.pi / 2 + (r.nextDouble() - .5) * 2.6;
+        final l = h * (.06 + r.nextDouble() * .16);
+        c.drawLine(tip, tip + Offset(math.cos(d) * l, math.sin(d) * l), Paint()..color = (i.isEven ? const Color(0xFFFFC34D) : const Color(0xFFFFF2C0))..strokeWidth = 1..strokeCap = StrokeCap.round);
       }
+    }
+    // Rauchwölkchen steigen auf
+    for (var i = 0; i < 6; i++) {
+      final born = 1.35 + i * .28;
+      final a = t - born;
+      if (a < 0 || a > 1.4 || born > 1.35 + 1.7) continue;
+      final x = o.dx + o0.width * ((born - 1.35) / 1.7) + a * h * .2;
+      final y = o.dy - a * h * .5;
+      c.drawCircle(Offset(x, y), h * (.05 + a * .09), Paint()..color = Colors.white.withValues(alpha: .18 * (1 - a / 1.4))..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     }
   }
 
-  void _handle(Canvas c, double cy) {
-    final r = RRect.fromRectAndRadius(Rect.fromLTRB(h * .02, cy - h * .25, h * 1.3, cy + h * .25), Radius.circular(h * .25));
-    c.drawRRect(r.shift(const Offset(0, 2)), Paint()..color = Colors.black.withValues(alpha: .4)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
-    // Stahl-Platine
-    c.drawRRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFCBD0D8), Color(0xFF7D838D)]).createShader(r.outerRect));
-    // Griffschale (dunkles Holz)
-    final sc = RRect.fromRectAndRadius(Rect.fromLTRB(h * .065, cy - h * .205, h * 1.0, cy + h * .205), Radius.circular(h * .2));
-    c.drawRRect(sc, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF6B3A1E), Color(0xFF3B1E0E), Color(0xFF5A2E16)]).createShader(sc.outerRect));
-    final grain = Paint()..color = const Color(0x33000000)..strokeWidth = .8..style = PaintingStyle.stroke;
-    for (var i = 0; i < 4; i++) {
-      final y = sc.top + sc.height * (.25 + i * .17);
-      c.drawPath(Path()..moveTo(sc.left + h * .08, y)..quadraticBezierTo(sc.center.dx, y + (i.isEven ? 3 : -3), sc.right - h * .05, y + 1), grain);
+  void _handle(Canvas c, double px, double cy) {
+    // ergonomische Griffform (gewölbter Rücken, Fingermulde unten)
+    final hp = Path()
+      ..moveTo(px + h * .18, cy - h * .2)
+      ..quadraticBezierTo(px - h * .6, cy - h * .3, px - h * 1.22, cy - h * .2)
+      ..quadraticBezierTo(px - h * 1.34, cy - h * .02, px - h * 1.24, cy + h * .2)
+      ..quadraticBezierTo(px - h * .9, cy + h * .3, px - h * .55, cy + h * .2)
+      ..quadraticBezierTo(px - h * .3, cy + h * .14, px - h * .05, cy + h * .26)
+      ..quadraticBezierTo(px + h * .2, cy + h * .22, px + h * .22, cy + h * .02)
+      ..close();
+    final b = hp.getBounds();
+    c.drawPath(hp.shift(const Offset(1.5, 3)), Paint()..color = Colors.black.withValues(alpha: .45)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    // Stahl-Liner (Rand)
+    c.drawPath(hp, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFD3D7DD), Color(0xFF70767F)]).createShader(b));
+    // Griffschale: dunkles Holz, etwas kleiner
+    final sc = hp.transform((Matrix4.identity()
+          ..translate(b.center.dx - h * .06, b.center.dy)
+          ..scale(.86, .78)
+          ..translate(-b.center.dx, -b.center.dy))
+        .storage);
+    final sb = sc.getBounds();
+    c.drawPath(sc, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7A4322), Color(0xFF3E1F0F), Color(0xFF6A3719), Color(0xFF2E170A)], stops: [0, .4, .7, 1]).createShader(sb));
+    c.save();
+    c.clipPath(sc);
+    final grain = Paint()..color = const Color(0x2E000000)..strokeWidth = .9..style = PaintingStyle.stroke;
+    final gl = Paint()..color = const Color(0x18FFD7A8)..strokeWidth = .7..style = PaintingStyle.stroke;
+    for (var i = 0; i < 9; i++) {
+      final y = sb.top + sb.height * (i / 8);
+      c.drawPath(Path()..moveTo(sb.left, y)..cubicTo(sb.left + sb.width * .3, y + (i.isEven ? 4 : -3), sb.left + sb.width * .6, y - 3, sb.right, y + 2), i % 3 == 0 ? gl : grain);
     }
-    c.drawRRect(sc, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = Colors.white.withValues(alpha: .15));
-    // Nieten
-    for (final x in [h * .28, h * .8]) {
-      c.drawCircle(Offset(x, cy), h * .035, Paint()..color = const Color(0xFFD8DCE2));
+    // Lichtreflex oben
+    c.drawRect(Rect.fromLTWH(sb.left, sb.top, sb.width, sb.height * .3), Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .2), Colors.transparent]).createShader(Rect.fromLTWH(sb.left, sb.top, sb.width, sb.height * .3)));
+    c.restore();
+    // Stahl-Bolster am Drehpunkt
+    final bol = Path()
+      ..moveTo(px - h * .2, cy - h * .225)
+      ..quadraticBezierTo(px + h * .2, cy - h * .22, px + h * .22, cy + h * .02)
+      ..quadraticBezierTo(px + h * .2, cy + h * .22, px - h * .05, cy + h * .26)
+      ..quadraticBezierTo(px - h * .26, cy + h * .02, px - h * .2, cy - h * .225)
+      ..close();
+    c.drawPath(bol, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF2F4F7), Color(0xFF9CA2AB), Color(0xFF5E646D)]).createShader(bol.getBounds()));
+    // Fangriemen-Loch & Schrauben
+    c.drawCircle(Offset(px - h * 1.1, cy), h * .05, Paint()..color = const Color(0xFF15100C));
+    c.drawCircle(Offset(px - h * 1.1, cy), h * .05, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = const Color(0xFFBFC4CB));
+    for (final x in [px - h * .8, px - h * .35]) {
+      final o = Offset(x, cy - h * .01);
+      c.drawCircle(o, h * .04, Paint()..shader = RadialGradient(colors: const [Color(0xFFF0F2F5), Color(0xFF6E747D)]).createShader(Rect.fromCircle(center: o, radius: h * .04)));
+      c.drawLine(o - Offset(h * .022, 0), o + Offset(h * .022, 0), Paint()..color = const Color(0xFF4A4F57)..strokeWidth = .8);
+    }
+  }
+
+  void _pivot(Canvas c, double px, double cy) {
+    final o = Offset(px, cy);
+    c.drawCircle(o, h * .085, Paint()..shader = RadialGradient(center: const Alignment(-.3, -.3), colors: const [Color(0xFFFFFFFF), Color(0xFF8E949D), Color(0xFF4E535B)]).createShader(Rect.fromCircle(center: o, radius: h * .085)));
+    final tx = Paint()..color = const Color(0xFF3A3E45)..strokeWidth = 1.2..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 3; i++) {
+      final d = i * math.pi / 3;
+      c.drawLine(o + Offset(math.cos(d), math.sin(d)) * h * .035, o - Offset(math.cos(d), math.sin(d)) * h * .035, tx);
     }
   }
 
