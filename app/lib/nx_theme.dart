@@ -294,75 +294,77 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     ]);
   }
 
-  /// Figuren: Vitrine – Sockel fahren hoch, Spots gehen flackernd an, die Buchstaben landen wie Figuren
-  /// auf ihren Sockeln (mit Squash & Stretch), Vinyl-Glanz; Glasscheiben-Schimmer zieht drüber.
+  /// Figuren: echte Glasvitrine – Rahmen erscheint, Innenbeleuchtung flackert an, die Buchstaben werden
+  /// wie Figuren auf den Glasboden gestellt, dann gleitet die Glastür zu (Spiegelungen, Griff). Schimmer alle 6 s.
   Widget _figures(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
     const word = 'NEXUS';
     final h = widget.height;
-    final col = nxCatColor?.call(widget.cat) ?? const Color(0xFFE0A030);
+    final col = nxCatColor?.call(widget.cat) ?? const Color(0xFFFF5FA8);
     final light = Color.lerp(col, Colors.white, .55)!, dark = Color.lerp(col, Colors.black, .45)!;
-    final txt = base.copyWith(fontSize: h * .74, fontWeight: FontWeight.w900, height: 1, letterSpacing: 0);
-    final sweep = t > 2.6 ? ((t - 2.6) % 6.0) / 1.2 : -1.0; // Glas-Schimmer
+    final txt = base.copyWith(fontSize: h * .62, fontWeight: FontWeight.w900, height: 1, letterSpacing: 0);
+    final lw = h * .5; // Breite pro Figur
+    final pad = h * .14;
+    final W = lw * word.length + pad * 2, H = h + 8;
+    final frame = Curves.easeOutCubic.transform((t / .45).clamp(0.0, 1.0));
+    final ls = t - .45; // Licht flackert an
+    final lamp = ls < 0 ? 0.0 : (ls < .4 ? ((ls * 30).floor() % 3 == 0 ? .25 : 1.0) : 1.0);
+    final door = Curves.easeInOutCubic.transform(((t - 2.0) / .6).clamp(0.0, 1.0));
+    final sweep = t > 3.0 ? ((t - 3.0) % 6.0) / 1.0 : -1.0;
     return SizedBox(
-      height: h + 8,
-      child: Stack(clipBehavior: Clip.none, children: [
-        Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          for (var i = 0; i < word.length; i++)
-            Builder(builder: (_) {
-              final b = Curves.easeOutBack.transform(((t - i * .1) / .5).clamp(0.0, 1.0)); // Sockel
-              final sp = t - .5 - i * .1; // Spot flackert an
-              final spot = sp < 0 ? 0.0 : (sp < .35 ? ((sp * 40).floor().isEven ? 1.0 : .2) : 1.0);
-              final dt = t - .9 - i * .16; // Landung
-              final fall = (dt / .35).clamp(0.0, 1.0);
-              final y = -h * 1.4 * (1 - Curves.easeIn.transform(fall));
-              final land = dt > .35 ? math.max(0.0, 1 - (dt - .35) / .3) : 0.0;
-              final sq = math.sin(land * math.pi) * .22; // platt drücken nach Aufprall
-              final pose = t > 3.5 && ((t - 3.5 - i * .15) % 8.0) < .5 ? math.sin(((t - 3.5 - i * .15) % 8.0) / .5 * math.pi) : 0.0; // alle 8 s kurzer Sprung
-              return SizedBox(
-                width: h * .62,
-                height: h + 8,
-                child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
-                  // Spotlicht-Kegel
-                  Positioned(left: -h * .1, right: -h * .1, top: -h * .3, bottom: h * .06, child: CustomPaint(painter: _SpotCone(spot * (.9 + math.sin(t * 3 + i) * .1), light))),
-                  // Sockel
-                  Positioned(bottom: 0, left: h * .03, right: h * .03, height: h * .2, child: Transform.scale(scaleY: b, alignment: Alignment.bottomCenter, child: CustomPaint(painter: _Pedestal(col, dark)))),
-                  // Figur (Buchstabe)
-                  if (dt > 0)
-                    Positioned(
-                      bottom: h * .13,
-                      child: Transform.translate(
-                        offset: Offset(0, y - pose * h * .22),
-                        child: Transform(
-                          alignment: Alignment.bottomCenter,
-                          transform: Matrix4.diagonal3Values(1 + sq, (1 - sq) * (fall < 1 ? 1.12 : 1), 1)..rotateZ(pose * (i.isEven ? .25 : -.25)),
-                          child: Stack(children: [
-                            Transform.translate(offset: Offset(h * .03, h * .04), child: Text(word[i], style: txt.copyWith(color: Colors.black.withValues(alpha: .45)))),
+      width: W,
+      height: H,
+      child: Opacity(
+        opacity: frame,
+        child: Transform.scale(
+          scale: .9 + .1 * frame,
+          child: Stack(clipBehavior: Clip.none, children: [
+            Positioned.fill(child: CustomPaint(painter: _CabinetBack(lamp, light))),
+            for (var i = 0; i < word.length; i++)
+              Builder(builder: (_) {
+                final dt = t - .9 - i * .17;
+                if (dt <= 0) return const SizedBox.shrink();
+                final f = Curves.easeOutBack.transform((dt / .4).clamp(0.0, 1.0));
+                final pose = t > 4 && ((t - 4 - i * .15) % 8.0) < .5 ? math.sin(((t - 4 - i * .15) % 8.0) / .5 * math.pi) : 0.0;
+                return Positioned(
+                  left: pad + i * lw,
+                  width: lw,
+                  bottom: H * .17,
+                  child: Opacity(
+                    opacity: (dt / .2).clamp(0.0, 1.0),
+                    child: Transform.translate(
+                      offset: Offset(0, -h * .35 * (1 - f) - pose * h * .12),
+                      child: Transform.rotate(
+                        angle: pose * (i.isEven ? .15 : -.15),
+                        alignment: Alignment.bottomCenter,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Stack(children: [
                             ShaderMask(
                               blendMode: BlendMode.srcIn,
                               shaderCallback: (r) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, col, dark], stops: const [0, .5, 1]).createShader(r),
                               child: Text(word[i], style: txt.copyWith(color: Colors.white)),
                             ),
-                            ClipRect(clipper: _TopHalf(), child: Text(word[i], style: txt.copyWith(color: Colors.white.withValues(alpha: .3)))),
+                            ClipRect(clipper: _TopHalf(), child: Text(word[i], style: txt.copyWith(color: Colors.white.withValues(alpha: .3 * (.4 + .6 * lamp))))),
                           ]),
-                        ),
+                          // Figurensockel
+                          Container(width: lw * .78, height: h * .07, decoration: BoxDecoration(borderRadius: BorderRadius.circular(h), gradient: const LinearGradient(colors: [Color(0xFF15151C), Color(0xFF4C4C5C), Color(0xFF15151C)]), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .5), blurRadius: 3, offset: const Offset(0, 2))])),
+                        ]),
                       ),
                     ),
-                ]),
-              );
-            }),
-        ]),
-        // Vitrinen-Glas: schräger Lichtstreifen zieht drüber
-        if (sweep >= 0 && sweep <= 1)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: FractionallySizedBox(
-                alignment: Alignment(-1.4 + sweep * 2.8, 0),
-                widthFactor: .18,
-                child: Transform.rotate(angle: .35, child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .35), Colors.white.withValues(alpha: 0)])))),
-              ),
+                  ),
+                );
+              }),
+            // Glastür gleitet von rechts zu
+            Positioned(
+              top: H * .06,
+              bottom: H * .06,
+              left: pad * .55 + (W - pad * 1.1) * (1 - door),
+              width: W - pad * 1.1,
+              child: IgnorePointer(child: CustomPaint(painter: _CabinetGlass(door, sweep))),
             ),
-          ),
-      ]),
+            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _CabinetFrame(col)))),
+          ]),
+        ),
+      ),
     );
   }
 
@@ -786,45 +788,86 @@ class _ComicBurst extends CustomPainter {
   bool shouldRepaint(covariant _ComicBurst o) => true;
 }
 
-class _SpotCone extends CustomPainter {
-  final double a;
+/// Innenraum der Vitrine: dunkle Rückwand, LED-Leiste oben, Lichtkegel, Glasboden
+class _CabinetBack extends CustomPainter {
+  final double lamp;
   final Color c;
-  _SpotCone(this.a, this.c);
+  _CabinetBack(this.lamp, this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(s.height * .08));
+    canvas.drawRRect(r, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Color(0xFF14101C), c, .18 * lamp)!, const Color(0xFF0B0910)]).createShader(Offset.zero & s));
+    // Lichtkegel von der LED-Leiste
+    if (lamp > 0) {
+      canvas.drawRect(Rect.fromLTWH(0, 0, s.width, s.height * .85), Paint()..shader = RadialGradient(center: const Alignment(0, -1.1), radius: 1.2, colors: [Colors.white.withValues(alpha: .22 * lamp), c.withValues(alpha: .08 * lamp), Colors.transparent]).createShader(Offset.zero & s));
+    }
+    // LED-Leiste
+    final led = Rect.fromLTWH(s.width * .06, s.height * .07, s.width * .88, s.height * .035);
+    canvas.drawRRect(RRect.fromRectAndRadius(led, const Radius.circular(3)), Paint()..color = Color.lerp(const Color(0xFF3A3A44), Colors.white, lamp)!);
+    if (lamp > 0) canvas.drawRRect(RRect.fromRectAndRadius(led.inflate(2), const Radius.circular(4)), Paint()..color = Colors.white.withValues(alpha: .5 * lamp)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    // Glasboden mit heller Kante
+    final fy = s.height * .83;
+    canvas.drawRect(Rect.fromLTWH(s.width * .04, fy, s.width * .92, s.height * .06), Paint()..color = const Color(0x5590D8E8));
+    canvas.drawLine(Offset(s.width * .04, fy), Offset(s.width * .96, fy), Paint()..color = Colors.white.withValues(alpha: .6)..strokeWidth = 1.2);
+    canvas.drawLine(Offset(s.width * .04, fy + s.height * .06), Offset(s.width * .96, fy + s.height * .06), Paint()..color = const Color(0x8890D8E8)..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(_CabinetBack o) => o.lamp != lamp;
+}
+
+/// Glastür: leicht getönt, zwei schräge Spiegelstreifen, Griff; Schimmer läuft drüber
+class _CabinetGlass extends CustomPainter {
+  final double a, sweep;
+  _CabinetGlass(this.a, this.sweep);
   @override
   void paint(Canvas canvas, Size s) {
     if (a <= 0) return;
-    final path = Path()
-      ..moveTo(s.width * .44, 0)
-      ..lineTo(s.width * .56, 0)
-      ..lineTo(s.width, s.height)
-      ..lineTo(0, s.height)
-      ..close();
-    canvas.drawPath(path, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .28 * a), c.withValues(alpha: .12 * a)]).createShader(Offset.zero & s));
-    canvas.drawOval(Rect.fromLTWH(0, s.height - s.height * .08, s.width, s.height * .16), Paint()..color = c.withValues(alpha: .25 * a)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    final r = RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(s.height * .05));
+    canvas.save();
+    canvas.clipRRect(r);
+    canvas.drawRRect(r, Paint()..color = const Color(0x18BFEFFF));
+    void streak(double x, double w, double al) {
+      final path = Path()
+        ..moveTo(x, 0)
+        ..lineTo(x + w, 0)
+        ..lineTo(x + w - s.height * .6, s.height)
+        ..lineTo(x - s.height * .6, s.height)
+        ..close();
+      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: al));
+    }
+
+    streak(s.width * .18, s.width * .06, .10);
+    streak(s.width * .27, s.width * .02, .08);
+    streak(s.width * .72, s.width * .04, .07);
+    if (sweep >= 0 && sweep <= 1) streak(-s.width * .2 + sweep * s.width * 1.5, s.width * .12, .22);
+    canvas.restore();
+    canvas.drawRRect(r, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = Colors.white.withValues(alpha: .45));
+    // Griff links an der Tür
+    final g = Rect.fromLTWH(s.width * .02, s.height * .35, s.width * .012 + 2, s.height * .3);
+    canvas.drawRRect(RRect.fromRectAndRadius(g, const Radius.circular(3)), Paint()..color = const Color(0xFFD8D8E0));
   }
 
   @override
-  bool shouldRepaint(_SpotCone o) => o.a != a;
+  bool shouldRepaint(_CabinetGlass o) => o.a != a || o.sweep != sweep;
 }
 
-/// runder Vitrinen-Sockel (Zylinder mit Deckel-Ellipse)
-class _Pedestal extends CustomPainter {
-  final Color c, d;
-  _Pedestal(this.c, this.d);
+/// Rahmen der Vitrine (schwarz-metallisch, Zierkante in Kategorie-Farbe, kleine Füße)
+class _CabinetFrame extends CustomPainter {
+  final Color c;
+  _CabinetFrame(this.c);
   @override
   void paint(Canvas canvas, Size s) {
-    final eh = s.height * .45;
-    final body = Rect.fromLTWH(0, eh / 2, s.width, s.height - eh / 2);
-    canvas.drawRect(body, Paint()..shader = LinearGradient(colors: [const Color(0xFF1C1C24), const Color(0xFF4A4A58), const Color(0xFF1C1C24)]).createShader(body));
-    canvas.drawOval(Rect.fromLTWH(0, s.height - eh, s.width, eh), Paint()..color = const Color(0xFF121218));
-    canvas.drawRect(Rect.fromLTWH(0, s.height * .62, s.width, s.height * .08), Paint()..color = c.withValues(alpha: .85)); // Zierband
-    final top = Rect.fromLTWH(0, 0, s.width, eh);
-    canvas.drawOval(top, Paint()..shader = RadialGradient(colors: [const Color(0xFF6A6A7A), const Color(0xFF2A2A34)]).createShader(top));
-    canvas.drawOval(top, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = Colors.white.withValues(alpha: .35));
+    final r = RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(s.height * .08));
+    canvas.drawRRect(r.deflate(2), Paint()..style = PaintingStyle.stroke..strokeWidth = 4..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF6A6A78), Color(0xFF1A1A22), Color(0xFF55556A)]).createShader(Offset.zero & s));
+    canvas.drawRRect(r.deflate(4.5), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c.withValues(alpha: .7));
+    final fp = Paint()..color = const Color(0xFF2A2A34);
+    canvas.drawRect(Rect.fromLTWH(s.width * .08, s.height - 1, s.width * .06, 4), fp);
+    canvas.drawRect(Rect.fromLTWH(s.width * .86, s.height - 1, s.width * .06, 4), fp);
   }
 
   @override
-  bool shouldRepaint(_Pedestal o) => false;
+  bool shouldRepaint(_CabinetFrame o) => false;
 }
 
 class _TopHalf extends CustomClipper<Rect> {
