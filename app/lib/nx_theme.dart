@@ -399,7 +399,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
                         Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF241A3A), Color(0xFF120C22)]))),
                         // Holo-Folie
                         Opacity(
-                          opacity: .45,
+                          opacity: .28,
                           child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment(-1 + sh * 2 - 1, -1), end: Alignment(1 + sh * 2 - 1, 1), colors: holo, tileMode: TileMode.mirror))),
                         ),
                         ShaderMask(
@@ -570,6 +570,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
             if (widget.cat == 'buecher') return _book(base, st, t, p);
             if (widget.cat == 'figuren') return _figures(base, st, t, p);
             if (widget.cat == 'sammelkarten') return _cards(base, st, t, p);
+            if (widget.cat == 'messer') return SizedBox(width: widget.height * 4.1, height: widget.height + 8, child: CustomPaint(painter: _KnifeLogo(t, widget.height)));
             if (nxIsBirds(widget.cat)) return _birds(base, st, t, p);
             return Stack(children: [
               // Leuchten
@@ -973,6 +974,127 @@ class _CardBack extends CustomPainter {
 
   @override
   bool shouldRepaint(_CardBack o) => o.t != t;
+}
+
+/// Messer: Taschenmesser klappt auf (Klick + Glanz), dann wird NEXUS mit Funken in die Klinge graviert.
+class _KnifeLogo extends CustomPainter {
+  final double t, h;
+  _KnifeLogo(this.t, this.h);
+  @override
+  void paint(Canvas c, Size s) {
+    final cy = s.height / 2;
+    final px = h * 1.12; // Drehpunkt
+    final inT = Curves.easeOutCubic.transform((t / .35).clamp(0.0, 1.0));
+    final open = Curves.easeOutBack.transform(((t - .35) / .6).clamp(0.0, 1.0));
+    final ang = math.pi * .97 * (1 - open);
+    c.save();
+    c.translate(-h * .6 * (1 - inT), 0);
+    final bladeBehind = ang > math.pi / 2;
+    if (bladeBehind) _blade(c, px, cy, ang);
+    _handle(c, cy);
+    if (!bladeBehind) _blade(c, px, cy, ang);
+    // Achsschraube
+    c.drawCircle(Offset(px, cy), h * .075, Paint()..shader = RadialGradient(colors: const [Color(0xFFF4F4F8), Color(0xFF7A7F88)]).createShader(Rect.fromCircle(center: Offset(px, cy), radius: h * .075)));
+    c.drawCircle(Offset(px, cy), h * .03, Paint()..color = const Color(0xFF3A3D44));
+    // „Klick“-Blitz beim Einrasten
+    final k = t - .9;
+    if (k > 0 && k < .3) {
+      final a = 1 - k / .3;
+      final sp = Paint()..color = Colors.white.withValues(alpha: a)..strokeWidth = 1.4..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 6; i++) {
+        final d = i * math.pi / 3 + .3;
+        c.drawLine(Offset(px + math.cos(d) * h * .12, cy + math.sin(d) * h * .12), Offset(px + math.cos(d) * h * (.18 + k * .5), cy + math.sin(d) * h * (.18 + k * .5)), sp);
+      }
+    }
+    c.restore();
+  }
+
+  Path _bladePath() => Path()
+    ..moveTo(-h * .12, -h * .17)
+    ..lineTo(h * 2.2, -h * .17)
+    ..quadraticBezierTo(h * 2.7, -h * .16, h * 2.92, -h * .04)
+    ..quadraticBezierTo(h * 2.75, h * .19, h * 2.3, h * .22)
+    ..lineTo(h * .2, h * .22)
+    ..quadraticBezierTo(-h * .05, h * .2, -h * .12, h * .06)
+    ..close();
+
+  void _blade(Canvas c, double px, double cy, double ang) {
+    c.save();
+    c.translate(px, cy);
+    c.rotate(ang);
+    final path = _bladePath();
+    final b = path.getBounds();
+    c.drawPath(path.shift(const Offset(0, 2)), Paint()..color = Colors.black.withValues(alpha: .35)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+    c.drawPath(path, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFB8BDC6), Color(0xFFEDEFF3), Color(0xFF9AA0AA)], stops: [0, .45, 1]).createShader(b));
+    c.save();
+    c.clipPath(path);
+    // Schliff (Schneide) unten, heller
+    c.drawRect(Rect.fromLTRB(b.left, h * .08, b.right, b.bottom), Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFD9DDE3), Colors.white.withValues(alpha: .95)]).createShader(Rect.fromLTRB(b.left, h * .08, b.right, b.bottom)));
+    c.drawLine(Offset(h * .25, h * .08), Offset(h * 2.55, h * .08), Paint()..color = const Color(0xFF8E949E)..strokeWidth = .8);
+    // Gravur
+    if (ang < .05) _engrave(c);
+    // Glanz, der über die Klinge zieht (alle 6 s)
+    final g = t > 3.2 ? ((t - 3.2) % 6.0) / .9 : -1.0;
+    if (g >= 0 && g <= 1) {
+      final x = b.left + (b.width + h) * g - h * .5;
+      c.drawRect(b, Paint()..shader = LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .7), Colors.white.withValues(alpha: 0)]).createShader(Rect.fromLTWH(x, b.top, h * .5, b.height)));
+    }
+    c.restore();
+    c.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = const Color(0xFF6A707A));
+    // Daumennagelkerbe
+    c.drawArc(Rect.fromCenter(center: Offset(h * .55, -h * .08), width: h * .18, height: h * .08), 0, math.pi * 2, false, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = const Color(0xFF8A909A));
+    c.restore();
+  }
+
+  void _engrave(Canvas c) {
+    final e = ((t - 1.15) / 1.6).clamp(0.0, 1.0);
+    if (e <= 0) return;
+    final st = TextStyle(fontSize: h * .34, fontWeight: FontWeight.w900, letterSpacing: h * .09, height: 1);
+    final hi = TextPainter(text: TextSpan(text: 'NEXUS', style: st.copyWith(color: Colors.white.withValues(alpha: .9))), textDirection: TextDirection.ltr)..layout();
+    final dk = TextPainter(text: TextSpan(text: 'NEXUS', style: st.copyWith(color: const Color(0xFF474C55))), textDirection: TextDirection.ltr)..layout();
+    final o = Offset(h * .78, -h * .02 - dk.height / 2);
+    final w = dk.width * e;
+    c.save();
+    c.clipRect(Rect.fromLTWH(o.dx - 2, o.dy - 4, w + 2, dk.height + 8));
+    hi.paint(c, o + const Offset(.8, 1.1)); // Lichtkante = eingraviert
+    dk.paint(c, o);
+    c.restore();
+    if (e < 1) {
+      // Funken an der Gravurspitze
+      final tip = Offset(o.dx + w, o.dy + dk.height * (.3 + .4 * (math.sin(t * 40) + 1) / 2));
+      c.drawCircle(tip, h * .035, Paint()..color = const Color(0xFFFFF2B0)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+      c.drawCircle(tip, h * .015, Paint()..color = Colors.white);
+      final r = math.Random((t * 30).floor());
+      for (var i = 0; i < 5; i++) {
+        final d = -math.pi / 2 + (r.nextDouble() - .5) * 2.4;
+        final l = h * (.06 + r.nextDouble() * .12);
+        c.drawLine(tip, tip + Offset(math.cos(d) * l, math.sin(d) * l), Paint()..color = const Color(0xFFFFC34D)..strokeWidth = 1..strokeCap = StrokeCap.round);
+      }
+    }
+  }
+
+  void _handle(Canvas c, double cy) {
+    final r = RRect.fromRectAndRadius(Rect.fromLTRB(h * .02, cy - h * .25, h * 1.3, cy + h * .25), Radius.circular(h * .25));
+    c.drawRRect(r.shift(const Offset(0, 2)), Paint()..color = Colors.black.withValues(alpha: .4)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    // Stahl-Platine
+    c.drawRRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFCBD0D8), Color(0xFF7D838D)]).createShader(r.outerRect));
+    // Griffschale (dunkles Holz)
+    final sc = RRect.fromRectAndRadius(Rect.fromLTRB(h * .065, cy - h * .205, h * 1.0, cy + h * .205), Radius.circular(h * .2));
+    c.drawRRect(sc, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF6B3A1E), Color(0xFF3B1E0E), Color(0xFF5A2E16)]).createShader(sc.outerRect));
+    final grain = Paint()..color = const Color(0x33000000)..strokeWidth = .8..style = PaintingStyle.stroke;
+    for (var i = 0; i < 4; i++) {
+      final y = sc.top + sc.height * (.25 + i * .17);
+      c.drawPath(Path()..moveTo(sc.left + h * .08, y)..quadraticBezierTo(sc.center.dx, y + (i.isEven ? 3 : -3), sc.right - h * .05, y + 1), grain);
+    }
+    c.drawRRect(sc, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = Colors.white.withValues(alpha: .15));
+    // Nieten
+    for (final x in [h * .28, h * .8]) {
+      c.drawCircle(Offset(x, cy), h * .035, Paint()..color = const Color(0xFFD8DCE2));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_KnifeLogo o) => o.t != t;
 }
 
 class _TopHalf extends CustomClipper<Rect> {
