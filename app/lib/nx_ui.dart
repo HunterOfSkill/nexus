@@ -749,7 +749,7 @@ class _NxLogoState extends State<NxLogo> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     // Kategorien ohne gezeichnete Logo-Animation: NEXUS passend zur Kategorie gestaltet
-    if (widget.cat != 'alle' && !LogoMeta.all.containsKey(widget.cat)) {
+    if (widget.cat != 'alle' && (widget.cat == 'messer' || !LogoMeta.all.containsKey(widget.cat))) {
       final themed = ThemedLogo(key: ValueKey('tl${widget.cat}'), cat: widget.cat, height: widget.height, still: look.still);
       if (DateTime.now().month != 12) return themed;
       final hh = widget.height;
