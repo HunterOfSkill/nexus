@@ -368,6 +368,89 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
     );
   }
 
+  /// Sammelkarten: 5 Karten werden verdeckt ausgeteilt, drehen sich nacheinander um und zeigen je einen
+  /// Buchstaben auf einer Holo-Karte; Regenbogen-Schimmer wandert, alle 8 s kippen die Karten kurz ins Licht.
+  Widget _cards(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
+    const word = 'NEXUS';
+    final h = widget.height;
+    final ch = h * 1.0, cw = h * .7, gap = h * .07;
+    const holo = [Color(0xFFFF6FD8), Color(0xFFFFE066), Color(0xFF7CFFB2), Color(0xFF6FD3FF), Color(0xFFB48CFF), Color(0xFFFF6FD8)];
+    final txt = base.copyWith(fontSize: h * .6, fontWeight: FontWeight.w900, height: 1, letterSpacing: 0);
+    return SizedBox(
+      height: h + 8,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 0; i < word.length; i++)
+          Builder(builder: (_) {
+            final deal = Curves.easeOutCubic.transform(((t - i * .12) / .45).clamp(0.0, 1.0)); // austeilen
+            final fl = Curves.easeInOutCubic.transform(((t - 1.0 - i * .22) / .5).clamp(0.0, 1.0)); // umdrehen
+            final tc = t - 4.0 - i * .12;
+            final tilt = tc > 0 && (tc % 8.0) < .8 ? math.sin((tc % 8.0) / .8 * math.pi) : 0.0; // ins Licht kippen
+            final ang = fl * math.pi + tilt * .5;
+            final front = fl >= .5;
+            final lift = math.sin(fl * math.pi) * h * .12;
+            final sh = (t * .35 + i * .12) % 1.0; // Holo-Verlauf wandert
+            final face = ClipRRect(
+              borderRadius: BorderRadius.circular(h * .08),
+              child: SizedBox(
+                width: cw,
+                height: ch,
+                child: front
+                    ? Stack(alignment: Alignment.center, children: [
+                        Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF241A3A), Color(0xFF120C22)]))),
+                        // Holo-Folie
+                        Opacity(
+                          opacity: .45,
+                          child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment(-1 + sh * 2 - 1, -1), end: Alignment(1 + sh * 2 - 1, 1), colors: holo, tileMode: TileMode.mirror))),
+                        ),
+                        ShaderMask(
+                          blendMode: BlendMode.srcIn,
+                          shaderCallback: (r) => LinearGradient(begin: Alignment(-1 - sh * 2, -1), end: Alignment(1 - sh * 2, 1), colors: holo, tileMode: TileMode.mirror).createShader(r),
+                          child: Text(word[i], style: txt.copyWith(color: Colors.white, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 8)])),
+                        ),
+                        // Glanzstreifen
+                        Positioned.fill(
+                          child: FractionallySizedBox(
+                            alignment: Alignment(-2 + ((t * .5 + i * .2) % 2.0) * 2, 0),
+                            widthFactor: .35,
+                            child: Transform.rotate(angle: .4, child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .45 + tilt * .3), Colors.white.withValues(alpha: 0)])))),
+                          ),
+                        ),
+                      ])
+                    : CustomPaint(painter: _CardBack(t)),
+              ),
+            );
+            return Padding(
+              padding: EdgeInsets.only(right: gap),
+              child: Opacity(
+                opacity: deal,
+                child: Transform.translate(
+                  offset: Offset(-h * 2.2 * (1 - deal) - i * h * .3 * (1 - deal), -lift),
+                  child: Transform.rotate(
+                    angle: (1 - deal) * -.6 + (i - 2) * .03 * (1 - fl * .5),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, .0025)
+                        ..rotateY(ang),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(h * .08),
+                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .45), blurRadius: 5, offset: const Offset(0, 3))],
+                          border: Border.all(color: const Color(0xFFE8C766), width: 1.6),
+                        ),
+                        // Vorderseite gespiegelt zurückdrehen, damit der Buchstabe nicht seitenverkehrt ist
+                        child: front ? Transform(alignment: Alignment.center, transform: Matrix4.rotationY(math.pi), child: face) : face,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+      ]),
+    );
+  }
+
   /// Vögel: Federn segeln von oben herab, landen und werden zu den Buchstaben von NEXUS
   Widget _birds(TextStyle base, ({List<Color> cols, List<Shadow> glow, FontWeight w, double ls, String? family}) st, double t, double p) {
     const word = 'NEXUS';
@@ -486,6 +569,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
             if (widget.cat == 'games') return _games(base, st, t, p);
             if (widget.cat == 'buecher') return _book(base, st, t, p);
             if (widget.cat == 'figuren') return _figures(base, st, t, p);
+            if (widget.cat == 'sammelkarten') return _cards(base, st, t, p);
             if (nxIsBirds(widget.cat)) return _birds(base, st, t, p);
             return Stack(children: [
               // Leuchten
@@ -868,6 +952,27 @@ class _CabinetFrame extends CustomPainter {
 
   @override
   bool shouldRepaint(_CabinetFrame o) => false;
+}
+
+/// Kartenrücken: dunkelblau, goldener Innenrahmen, Raute mit Kreis, leichter Schimmer
+class _CardBack extends CustomPainter {
+  final double t;
+  _CardBack(this.t);
+  @override
+  void paint(Canvas c, Size s) {
+    final r = Offset.zero & s;
+    c.drawRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A2F6E), Color(0xFF15183A), Color(0xFF3A2466)]).createShader(r));
+    final g = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0xCCE8C766);
+    c.drawRRect(RRect.fromRectAndRadius(r.deflate(s.width * .1), Radius.circular(s.width * .05)), g);
+    final cx = s.width / 2, cy = s.height / 2;
+    c.drawPath(Path()..moveTo(cx, cy - s.height * .28)..lineTo(cx + s.width * .26, cy)..lineTo(cx, cy + s.height * .28)..lineTo(cx - s.width * .26, cy)..close(), g);
+    c.drawCircle(Offset(cx, cy), s.width * .16, g);
+    final sw = (t * .6) % 1.6 - .3;
+    c.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.transparent, Colors.white.withValues(alpha: .18), Colors.transparent], stops: [(sw - .15).clamp(0.0, 1.0), sw.clamp(0.0, 1.0), (sw + .15).clamp(0.0, 1.0)]).createShader(r));
+  }
+
+  @override
+  bool shouldRepaint(_CardBack o) => o.t != t;
 }
 
 class _TopHalf extends CustomClipper<Rect> {
