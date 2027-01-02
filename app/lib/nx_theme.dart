@@ -485,7 +485,7 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
                 opacity: m,
                 child: ShaderMask(
                   blendMode: BlendMode.srcIn,
-                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 4, -.3), end: Alignment(p * 4, .3), colors: [col, hi, const Color(0xFF6FC3FF), hi, col], tileMode: TileMode.mirror).createShader(r),
+                  shaderCallback: (r) => LinearGradient(begin: Alignment(-2 + p * 4, 0), end: Alignment(p * 4, 0), colors: [col, hi, const Color(0xFF6FC3FF), hi, col], tileMode: TileMode.mirror).createShader(r),
                   child: Text(word[i], style: txt.copyWith(color: Colors.white, shadows: [Shadow(color: col.withValues(alpha: .5), blurRadius: 12)])),
                 ),
               ),
@@ -590,8 +590,8 @@ class _ThemedLogoState extends State<ThemedLogo> with SingleTickerProviderStateM
               ShaderMask(
                 blendMode: BlendMode.srcIn,
                 shaderCallback: (r) => LinearGradient(
-                  begin: Alignment(-1 + p * 4 - 1, -.4),
-                  end: Alignment(1 + p * 4 - 1, .4),
+                  begin: Alignment(-1 + p * 4 - 1, 0),
+                  end: Alignment(1 + p * 4 - 1, 0), // waagrecht: eine Runde = genau eine Musterlänge → nahtlos
                   colors: st.cols,
                   tileMode: TileMode.mirror,
                 ).createShader(r),
@@ -772,7 +772,7 @@ void drawFeather(Canvas c, Offset o, double len, double rot, Color? color, doubl
   final Shader sh;
   if (color == null) {
     // Elster: dunkel mit wanderndem blau-grün-violetten Schimmer
-    final k = (t * .35) % 1.0;
+    final k = .5 + .5 * math.sin(t * .7); // pendelt weich statt zurückzuspringen
     sh = ui.Gradient.linear(Offset(-w, -len / 2), Offset(w, len / 2), [
       const Color(0xFF0E1420),
       Color.lerp(const Color(0xFF1E6F8F), const Color(0xFF2E8F5E), k)!,
