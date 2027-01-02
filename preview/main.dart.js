@@ -37395,7 +37395,7 @@ o=t.O
 m=a1/2
 l=t.SK
 k=l.i("ac.E")
-if(a3==null){j=B.c.P(a4*0.35,1)
+if(a3==null){j=0.5+0.5*Math.sin(a4*0.7)
 i=A.M(B.ur,B.Qw,j)
 i.toString
 h=A.M(B.RD,B.ur,j)
@@ -138512,7 +138512,7 @@ o.push(A.ox(A.n1(B.x,j*0.6*r+0.35,A.ft(A.bT(A.d9(m,m,m,new A.YV((l&1)===0?m:p,k,
 $S:795}
 A.b1m.prototype={
 $1(a){var s=this.a*4,r=this.b,q=this.c
-return new A.cO(new A.e0(-2+s,-0.3),new A.e0(s,0.3),B.jB,A.b([r,q,B.PQ,q,r],t.O),null,null).eB(a)},
+return new A.cO(new A.e0(-2+s,0),new A.e0(s,0),B.jB,A.b([r,q,B.PQ,q,r],t.O),null,null).eB(a)},
 $S:65}
 A.b1x.prototype={
 $2(a,b){var s,r,q,p=this,o=null,n="NEXUS",m=p.a,l=m.gHo().x
@@ -138532,7 +138532,7 @@ return A.cR(B.aj,A.b([A.a6(n,o,o,o,o,m.TN(B.r,r.a[2]),o,o,o),A.Eg(B.fI,A.a6(n,o,
 $S:48}
 A.b1v.prototype={
 $1(a){var s=this.a*4
-return new A.cO(new A.e0(-1+s-1,-0.4),new A.e0(1+s-1,0.4),B.jB,this.b.a[0],null,null).eB(a)},
+return new A.cO(new A.e0(-1+s-1,0),new A.e0(1+s-1,0),B.jB,this.b.a[0],null,null).eB(a)},
 $S:65}
 A.b1w.prototype={
 $1(a){var s=-0.3+B.c.P(this.a*1.6,1.6)
